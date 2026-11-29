@@ -36,6 +36,8 @@ export const CS226 = {
   rho: { coachTrust: 0.75, chemAdj: 0.7, rivalry: 0.8, momentum: 0.5 },
   w: { morale: 0.3, coachTrust: 0.25, teamChemistry: 0.2, momentum: 0.15, rivalry: 0.1 },
   kappa: 0.5,
+  /** Per-age maps (trByAge, addByAge) keep only the last 3 ages: the save field stays ~150 bytes. */
+  keepAges: 3,
   eventCap: 12,
   /** Implied morale of a choice that does not declare one (only ~26 of ~430 Fx do). */
   implied: { form: 0.35, coachTrust: 0.15, publicImage: 0.1, rivalry: 0.05 },
@@ -56,19 +58,28 @@ export const CS226 = {
   /** Soft overshoot of the talent ceiling: overCap(difficulty) * tanh(add * gain / overCap), positive state only. */
   overshoot: { gain: 0.6 },
   difficulty: {
-    // cBias: Dallak v3 medio (0.079 / 0.009 / -0.050 / -0.095) + 0.07 / 0.07 / 0.06 / 0.07, re-centred on the real 2.26
-    // engine (2.25 base + Career State) so random-choice careers keep the 2.24 mean OVR (see PR numbers).
-    // overCap: tuned so 8-12% of random-choice careers peak at potential+3 or more on every difficulty.
-    esordio: { trMax: 2.2, pos: 1.1, neg: 0.8, permCap: 3.0, totalCap: 4.5, cBias: 0.149, moraleRho: 0.5, overCap: 0.05 },
-    pro: { trMax: 2.0, pos: 1.0, neg: 1.0, permCap: 3.0, totalCap: 4.0, cBias: 0.079, moraleRho: 0.6, overCap: 0.15 },
-    allstar: { trMax: 1.8, pos: 0.95, neg: 1.1, permCap: 2.6, totalCap: 3.6, cBias: 0.01, moraleRho: 0.65, overCap: 0.35 },
-    leggenda: { trMax: 1.6, pos: 0.9, neg: 1.2, permCap: 2.2, totalCap: 3.2, cBias: -0.025, moraleRho: 0.7, overCap: 0.8 },
+    // cBias: Dallak v3 medio (0.079 / 0.009 / -0.050 / -0.095) re-centred on the real 2.26 engine (2.25 base + Career State)
+    // on 2,000 seeds per difficulty (7.3M + 8.3M sets), validated on an independent 9.3M set: random-choice careers keep the
+    // 2.24 mean OVR. overCap: 8-12% of random-choice careers peak at potential+3 or more, per difficulty.
+    // All-Star / Leggenda (review Dallak, 25 Nov): trMax 1.8/1.6 -> 2.2/2.2, pos 0.95/0.9 -> 1.15/1.1, neg 1.1/1.2 -> 1.55/1.45,
+    // permCap 2.6/2.2 -> 3.0 and totalCap 3.6/3.2 -> 4.0 (the Pro caps), so the good-minus-bad mean gap reaches 0.6 there too.
+    esordio: { trMax: 2.2, pos: 1.1, neg: 0.8, permCap: 3.0, totalCap: 4.5, cBias: 0.155, moraleRho: 0.5, overCap: 0.05 },
+    pro: { trMax: 2.0, pos: 1.0, neg: 1.0, permCap: 3.0, totalCap: 4.0, cBias: 0.079, moraleRho: 0.6, overCap: 0.1 },
+    allstar: { trMax: 2.2, pos: 1.15, neg: 1.55, permCap: 3.0, totalCap: 4.0, cBias: -0.02, moraleRho: 0.65, overCap: 0 },
+    leggenda: { trMax: 2.2, pos: 1.1, neg: 1.45, permCap: 3.0, totalCap: 4.0, cBias: -0.025, moraleRho: 0.7, overCap: 0.6 },
   } as Record<DifficultyId, Diff>,
 };
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const fin = (v: unknown, fb: number) => (typeof v === "number" && Number.isFinite(v) ? v : fb);
+/** Keep only the last `CS226.keepAges` ages of a per-age map (the next season only reads the previous age). */
+function recent(map: Record<number, number> | undefined, age: number, key: number, value: number): Record<number, number> {
+  const out: Record<number, number> = {};
+  for (const [k, v] of Object.entries(map ?? {})) if (+k > age - CS226.keepAges && +k !== key) out[+k] = v;
+  out[key] = value;
+  return out;
+}
 const diffId = (s: PlayerState): DifficultyId => (s.difficulty && CS226.difficulty[s.difficulty] ? s.difficulty : "pro");
 
 /** Defensive read: malformed or missing field -> fresh state. */
@@ -181,7 +192,7 @@ export function careerStateSummer(s: PlayerState, leagueGames: number): void {
   const P = CS226.potential;
   const potShift = age <= P.untilAge ? r2(clamp(cs.potShift + P.gain * ageWeight(age) * sh, -P.cap, P.cap)) : cs.potShift;
   const tr = r2(sp.trMax * sh);
-  cs = { ...cs, perm, potShift, trByAge: { ...(cs.trByAge ?? {}), [age]: tr } };
+  cs = { ...cs, perm, potShift, trByAge: recent(cs.trByAge, age, age, tr) };
   s.cs = cs;
 }
 
@@ -210,6 +221,6 @@ export function careerStateOvr(s: PlayerState, progress: number): { add: number;
   // Ceiling: the potential shift moves the talent cap; a positive state may sit a little above it (soft, capped).
   const oc = CS226.difficulty[d].overCap;
   const over = add > 0 && oc > 0 ? oc * Math.tanh((add * O.gain) / oc) : 0;
-  s.cs = { ...cs, addByAge: { ...(cs.addByAge ?? {}), [age]: add } };
+  s.cs = { ...cs, addByAge: recent(cs.addByAge, age, age, add) };
   return { add, ceilLift: r2(cs.potShift + over) };
 }

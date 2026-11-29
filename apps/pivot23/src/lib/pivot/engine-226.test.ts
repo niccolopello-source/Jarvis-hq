@@ -105,6 +105,19 @@ test("Career State save field: JSON round trip, malformed values fall back to a 
   assert.equal(cs.chemAdj, 0);
 });
 
+test("Career State save field stays small: per-age maps keep the last 3 ages only", () => {
+  with226(true, () => {
+    for (const i of [0, 1, 2, 3, 4, 5]) {
+      const s = playCareerSim(opts(i, "2.26.0"));
+      const cs = careerStateOf(s);
+      const ages = [...Object.keys(cs.trByAge ?? {}), ...Object.keys(cs.addByAge ?? {})].map(Number);
+      assert.ok(Object.keys(cs.trByAge ?? {}).length <= CS226.keepAges && Object.keys(cs.addByAge ?? {}).length <= CS226.keepAges);
+      assert.ok(ages.every((a) => a > s.age - CS226.keepAges), `ages ${ages} at ${s.age}`);
+      assert.ok(JSON.stringify(s.cs).length <= 200, `cs ${JSON.stringify(s.cs).length} B`);
+    }
+  });
+});
+
 test("choiceMorale: declared morale wins, otherwise implied; capped per event", () => {
   assert.equal(choiceMorale({ morale: 5 }), 5);
   assert.equal(choiceMorale({ morale: 40 }), CS226.eventCap);
