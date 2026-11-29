@@ -103,9 +103,22 @@ function drawFoil(ctx: CanvasRenderingContext2D, theme: CardTheme, W: number, H:
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
     }
-    const fade = ctx.createRadialGradient(W * 0.5, H * 0.42, 20, W * 0.5, H * 0.42, W * 0.72);
-    fade.addColorStop(0, "rgba(16,12,10,0.7)");
-    fade.addColorStop(1, "rgba(16,12,10,0)");
+    // Same as the screen: iridescent diagonal bands toward the corners, dark veil behind the text.
+    const sheen = ctx.createLinearGradient(0, 0, W, H * 0.62);
+    sheen.addColorStop(0.08, "rgba(126,224,255,0)");
+    sheen.addColorStop(0.16, "rgba(126,224,255,0.34)");
+    sheen.addColorStop(0.22, "rgba(201,160,255,0.30)");
+    sheen.addColorStop(0.3, "rgba(201,160,255,0)");
+    sheen.addColorStop(0.72, "rgba(240,162,74,0)");
+    sheen.addColorStop(0.8, "rgba(240,162,74,0.28)");
+    sheen.addColorStop(0.87, "rgba(126,224,255,0.30)");
+    sheen.addColorStop(0.93, "rgba(201,160,255,0.26)");
+    sheen.addColorStop(1, "rgba(201,160,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, W, H);
+    const fade = ctx.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, W * 0.62);
+    fade.addColorStop(0, "rgba(10,10,16,0.74)");
+    fade.addColorStop(1, "rgba(10,10,16,0)");
     ctx.fillStyle = fade;
     ctx.fillRect(0, 0, W, H);
   }
@@ -125,12 +138,16 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 
 function drawCourt(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, ink: string) {
   ctx.save();
+  // Keep the court inside the art panel: the centre circle must never cross into the meta line below.
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
   ctx.strokeStyle = ink;
   ctx.globalAlpha = 0.18;
   ctx.lineWidth = 3;
   roundRect(ctx, x + w * 0.1, y + h * 0.1, w * 0.8, h * 0.8, 8);
   ctx.stroke();
-  const cx = x + w / 2, cy = y + h * 0.58, rr = w * 0.23;
+  const cx = x + w / 2, cy = y + h * 0.58, rr = Math.min(w * 0.23, h * 0.42);
   ctx.beginPath();
   ctx.arc(cx, cy, rr, 0, Math.PI * 2);
   ctx.stroke();
@@ -159,13 +176,12 @@ function drawSealPill(ctx: CanvasRenderingContext2D, grade: string, themeId: str
   const tw = ctx.measureText(label).width;
   const bw = tw + 28, bh = 36;
   const x = right - bw, y = cy - bh / 2;
-  if (style.prism && typeof ctx.createConicGradient === "function") {
-    const g = ctx.createConicGradient(2.2, x + bw * 1.2, y - 8);
+  if (style.prism) {
+    const g = ctx.createLinearGradient(x, y, x + bw, y);
     g.addColorStop(0, "#F04030");
-    g.addColorStop(0.25, "#F0A24A");
-    g.addColorStop(0.5, "#7ee0ff");
-    g.addColorStop(0.75, "#c9a0ff");
-    g.addColorStop(1, "#F04030");
+    g.addColorStop(0.33, "#F0A24A");
+    g.addColorStop(0.66, "#7ee0ff");
+    g.addColorStop(1, "#c9a0ff");
     ctx.fillStyle = g;
   } else {
     const g = ctx.createLinearGradient(x, y, x + bw, y);
@@ -185,15 +201,38 @@ function drawHonorChips(ctx: CanvasRenderingContext2D, honors: string[], x: numb
   ctx.font = `700 22px ${FONT}`;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  const padX = 14, rowH = 40, gap = 10;
-  let cx = x, cy = y;
-  for (const honor of honors) {
-    const label = honor;
-    const bw = Math.min(maxW, ctx.measureText(label).width + padX * 2);
-    if (cx > x && cx + bw > x + maxW) {
-      cx = x;
-      cy += rowH + gap;
+  const padX = 14, rowH = 40, gap = 10, maxRows = 2;
+  const chipW = (label: string) => Math.min(maxW, ctx.measureText(label).width + padX * 2);
+  // Lay out at most two rows; whatever does not fit becomes a final «+N» chip.
+  const placed: Array<{ label: string; x: number; y: number; w: number }> = [];
+  let cx = x, row = 0;
+  for (let i = 0; i < honors.length; i++) {
+    const w = chipW(honors[i]!);
+    if (cx > x && cx + w > x + maxW) { row++; cx = x; }
+    if (row >= maxRows) break;
+    placed.push({ label: honors[i]!, x: cx, y: y + row * (rowH + gap), w });
+    cx += w + gap;
+  }
+  let rest = honors.length - placed.length;
+  if (rest > 0) {
+    // Make room for «+N» on the last row, dropping chips from the end if needed.
+    for (;;) {
+      const more = `+${rest}`;
+      const mw = chipW(more);
+      const last = placed[placed.length - 1];
+      const nx = last ? last.x + last.w + gap : x;
+      const ny = last ? last.y : y;
+      if (!last || nx + mw <= x + maxW) { placed.push({ label: more, x: nx, y: ny, w: mw }); break; }
+      placed.pop();
+      rest++;
     }
+  }
+  let cy = y;
+  for (const chip of placed) {
+    const label = chip.label;
+    const bw = chip.w;
+    cx = chip.x;
+    cy = chip.y;
     ctx.globalAlpha = 0.1;
     ctx.fillStyle = ink;
     roundRect(ctx, cx, cy, bw, rowH, 8);
@@ -205,10 +244,9 @@ function drawHonorChips(ctx: CanvasRenderingContext2D, honors: string[], x: numb
     ctx.globalAlpha = 1;
     ctx.fillStyle = ink;
     ctx.fillText(clampText(ctx, label, bw - padX * 2), cx + padX, cy + rowH / 2);
-    cx += bw + gap;
   }
   ctx.restore();
-  return honors.length ? cy + rowH : y;
+  return placed.length ? cy + rowH : y;
 }
 
 export function drawCard(ctx: CanvasRenderingContext2D, face: CardFace, theme: CardTheme, l: PngLabels) {

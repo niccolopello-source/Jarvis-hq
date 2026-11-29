@@ -40,10 +40,14 @@
     linear-gradient(160deg, var(--lc-bg1), var(--lc-bg2));
 }
 .legacy-card[data-foil="prism"] {
+  /* Mito: iridescent foil (red, amber, cyan, violet) kept to the corners; a dark veil sits
+     behind the text column so white type stays >= 4.5:1. */
   background:
-    radial-gradient(ellipse 90% 70% at 50% 42%, rgb(16 12 10 / 0.72), transparent 62%),
-    conic-gradient(from 200deg at 120% -10%, color-mix(in srgb, var(--lc-accent) 35%, #3a0a0a), #2a1a10, #0a2030, #201030, color-mix(in srgb, var(--lc-accent) 35%, #3a0a0a)),
-    linear-gradient(160deg, var(--lc-bg1), var(--lc-bg2));
+    radial-gradient(ellipse 78% 62% at 50% 50%, rgb(10 10 16 / 0.74), transparent 70%),
+    linear-gradient(118deg, transparent 8%, rgb(126 224 255 / 0.34) 16%, rgb(201 160 255 / 0.30) 22%, transparent 30%,
+      transparent 72%, rgb(240 162 74 / 0.28) 80%, rgb(126 224 255 / 0.30) 87%, rgb(201 160 255 / 0.26) 93%, transparent 100%),
+    conic-gradient(from 210deg at 110% -8%, #5a0e18, #3a1d06, #082c3c, #24124a, #5a0e18),
+    linear-gradient(160deg, #141018, #0c0e16);
 }
 .lc-inner { position: relative; z-index: 1; }
 .lc-serial { text-align: right; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lc-ink); }
@@ -80,7 +84,7 @@
 .lc-seal-bronze-frame { background: linear-gradient(90deg, #d7a25a, #f0d7a0); color: #1a0f06; }
 .lc-seal-obsidian { background: linear-gradient(90deg, #1a1614, #3a3228); color: #fff; }
 .lc-seal-holo-red { background: linear-gradient(90deg, #9a0400, #C10600); color: #fff; }
-.lc-seal-prisma { background: conic-gradient(from 200deg at 120% -10%, #F04030, #F0A24A, #7ee0ff, #c9a0ff, #F04030); color: #0e0e0f; }
+.lc-seal-prisma { background: linear-gradient(90deg, #F04030, #F0A24A, #7ee0ff, #c9a0ff); color: #0e0e0f; }
 
 .legacy-card .court-mark { color: var(--lc-ink); }
 .lc-top { display: flex; justify-content: space-between; align-items: flex-start; }
@@ -310,7 +314,7 @@
 .lc-banner:nth-child(3) { left: 58%; }
 .lc-banner:nth-child(4) { left: 80%; }
 .lc-ceremony-grid { position: relative; z-index: 1; display: grid; gap: 8px; }
-.lc-ceremony-kicker { margin: 28px 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #F0A24A; }
+.lc-ceremony-kicker { margin: 36px 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #F0A24A; }
 .lc-ceremony-title { margin: 0 0 20px; font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 8vw, 44px); line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .lc-jersey-wrap { display: grid; place-items: center; min-height: 240px; margin: 4px 0 12px; }
 .lc-jersey { width: min(260px, 72vw); height: auto; filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.55)); transform-origin: top center; animation: lc-jersey-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
