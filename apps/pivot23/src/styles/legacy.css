@@ -85,9 +85,12 @@
 .legacy-card .court-mark { color: var(--lc-ink); }
 .lc-top { display: flex; justify-content: space-between; align-items: flex-start; }
 .lc-number { font-family: var(--font-display); font-weight: 800; font-size: 56px; line-height: 0.9; color: var(--lc-accent); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.lc-meta { margin: 10px 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--lc-muted); display: flex; flex-wrap: wrap; row-gap: 2px; }
+.lc-meta { margin: 10px 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--lc-muted); overflow: hidden; }
+/* Separator sits before each segment; the row is pulled left by one separator width and the
+   paragraph clips it, so a wrapped line never starts or ends with an orphan «·». */
+.lc-meta-row { display: flex; flex-wrap: wrap; row-gap: 2px; margin-left: -1em; }
 .lc-meta-bit { white-space: nowrap; }
-.lc-meta-bit:not(:last-child)::after { content: "·"; margin: 0 0.35em; }
+.lc-meta-bit::before { content: "·"; display: inline-block; width: 1em; text-align: center; }
 .lc-name { margin: 4px 0 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 8.5vw, 38px); line-height: 1.02; letter-spacing: -0.02em; color: var(--lc-ink); overflow-wrap: anywhere; }
 .lc-rule { width: 54px; height: 3px; margin: 14px 0 12px; background: var(--lc-accent); border-radius: 2px; }
 .lc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 8px; margin: 0; }

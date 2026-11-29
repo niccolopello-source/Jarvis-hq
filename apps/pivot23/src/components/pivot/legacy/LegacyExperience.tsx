@@ -42,7 +42,9 @@ function MetaLine({ parts }: { parts: Array<string | null | undefined> }) {
   if (bits.length === 0) return null;
   return (
     <p className="lc-meta">
-      {bits.map((bit, i) => <span key={`${i}-${bit}`} className="lc-meta-bit">{bit}</span>)}
+      <span className="lc-meta-row">
+        {bits.map((bit, i) => <span key={`${i}-${bit}`} className="lc-meta-bit">{bit}</span>)}
+      </span>
     </p>
   );
 }
