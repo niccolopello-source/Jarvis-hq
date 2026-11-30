@@ -8,6 +8,7 @@ import { CAREER_NAME_MAX, careerName, chipsFromFx, chipsFromSnapshot, consequenc
 import { MiniGuide } from "@/components/pivot/Guide";
 import { InstagramLink } from "@/components/pivot/InstagramLink";
 import { FeedbackView } from "@/components/pivot/FeedbackView";
+import { SoonSocials } from "@/components/pivot/SoonSocials";
 import { SideRail, adBreakAtSeasonEnd } from "@/ads";
 import { DIFFICULTIES, diffOf } from "@/lib/pivot/difficulty";
 import { pathFeel, playoffNerves, draftWho, summerFeel, noAwardLine, doorLine, faDeskLine } from "@/lib/pivot/feel";
@@ -339,6 +340,7 @@ export function PivotApp() {
   const gestureToken = useRef("");
   const consumedDraftRound = useRef<number | null>(null);
   const finishedCareerKey = useRef<string | null>(null);
+  const homeHeroRef = useRef<HTMLElement>(null);
   const simTimer = useRef(0);
   const [archive, setArchive] = useState<ArchiveCareer[]>(() => {
     try {
@@ -412,6 +414,26 @@ export function PivotApp() {
   useLayoutEffect(() => {
     if (recoveryAtBoot) signalBootAttention("recovery");
   }, [recoveryAtBoot]);
+
+  // Fallback without :has(): mark the home hero (and the app) when 5 CTAs are present.
+  useLayoutEffect(() => {
+    const el = homeHeroRef.current;
+    if (!el) return;
+    const sync = () => {
+      const n = el.querySelectorAll(":scope > .primary-btn, :scope > .ghost-btn").length;
+      const five = n >= 5;
+      el.classList.toggle("home-five-cta", five);
+      el.closest(".pivot-app")?.classList.toggle("home-five-cta", five);
+    };
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(el, { childList: true });
+    return () => {
+      mo.disconnect();
+      el.classList.remove("home-five-cta");
+      el.closest(".pivot-app")?.classList.remove("home-five-cta");
+    };
+  }, [screen, feedbackOpen]);
 
   useEffect(() => {
     const lean =
@@ -1209,7 +1231,7 @@ export function PivotApp() {
         <FeedbackView archive={archive} onBack={() => setFeedbackOpen(false)} />
       )}
       {screen === "intro" && !feedbackOpen && (
-        <section className="intro-hero home-screen">
+        <section ref={homeHeroRef} className="intro-hero home-screen">
           <SoundToggle />
           {premiere ? (
             <button type="button" className="cine-skip" onClick={() => setPremiere(false)}>
@@ -1291,6 +1313,7 @@ export function PivotApp() {
           <div className="totem-row totem-row-home">
             <InstagramLink lang={lang} />
             <p className="totem-credit totem-home">Powered by Totem</p>
+            <SoonSocials lang={lang} />
           </div>
         </section>
       )}
@@ -1449,6 +1472,7 @@ export function PivotApp() {
         <div className="totem-row">
           <InstagramLink lang={lang} />
           <p className="totem-credit">Powered by Totem</p>
+          <SoonSocials lang={lang} />
         </div>
       </div>
     </div>
