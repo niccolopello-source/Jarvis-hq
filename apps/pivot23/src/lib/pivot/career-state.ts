@@ -64,10 +64,10 @@ export const CS226 = {
     // peak at potential+3 or more.
     // All-Star / Leggenda: Dallak's option C (review v2), keeps the difficulty scale monotone: All-Star trMax 2.0, pos 1.05,
     // neg 1.25, permCap 2.8, totalCap 3.8; Leggenda trMax 1.9, pos 1.0, neg 1.35, permCap 2.6, totalCap 3.6.
-    // All-Star potGain 0.3 (instead of potential.gain 0.4): the dynamic-potential share that pushed >= pot+3 above 12%.
+    // Optional per-difficulty potGain / potCap override the global potential lever; none is set (Dallak review v3).
     esordio: { trMax: 2.2, pos: 1.1, neg: 0.8, permCap: 3.0, totalCap: 4.5, cBias: 0.155, moraleRho: 0.5, overCap: 0.05 },
     pro: { trMax: 2.0, pos: 1.0, neg: 1.0, permCap: 3.0, totalCap: 4.0, cBias: 0.079, moraleRho: 0.6, overCap: 0.1 },
-    allstar: { trMax: 2.0, pos: 1.05, neg: 1.25, permCap: 2.8, totalCap: 3.8, cBias: -0.02, moraleRho: 0.65, overCap: 0, potGain: 0.3 },
+    allstar: { trMax: 2.0, pos: 1.05, neg: 1.25, permCap: 2.8, totalCap: 3.8, cBias: -0.02, moraleRho: 0.65, overCap: 0 },
     leggenda: { trMax: 1.9, pos: 1.0, neg: 1.35, permCap: 2.6, totalCap: 3.6, cBias: -0.025, moraleRho: 0.7, overCap: 0.6 },
   } as Record<DifficultyId, Diff>,
 };
