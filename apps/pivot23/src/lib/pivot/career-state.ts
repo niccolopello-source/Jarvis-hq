@@ -28,7 +28,7 @@ export interface CareerState226 {
   addByAge?: Record<number, number>;
 }
 
-type Diff = { trMax: number; pos: number; neg: number; permCap: number; totalCap: number; cBias: number; moraleRho: number; overCap: number };
+type Diff = { trMax: number; pos: number; neg: number; permCap: number; totalCap: number; cBias: number; moraleRho: number; overCap: number; potGain?: number; potCap?: number };
 
 export const CS226 = {
   center: { morale: 56, coachTrust: 57, teamChemistry: 58, momentum: 50, rivalry: 18 },
@@ -59,14 +59,16 @@ export const CS226 = {
   overshoot: { gain: 0.6 },
   difficulty: {
     // cBias: Dallak v3 medio (0.079 / 0.009 / -0.050 / -0.095) re-centred on the real 2.26 engine (2.25 base + Career State)
-    // on 2,000 seeds per difficulty (7.3M + 8.3M sets), validated on an independent 9.3M set: random-choice careers keep the
-    // 2.24 mean OVR. overCap: 8-12% of random-choice careers peak at potential+3 or more, per difficulty.
-    // All-Star / Leggenda (review Dallak, 25 Nov): trMax 1.8/1.6 -> 2.2/2.2, pos 0.95/0.9 -> 1.15/1.1, neg 1.1/1.2 -> 1.55/1.45,
-    // permCap 2.6/2.2 -> 3.0 and totalCap 3.6/3.2 -> 4.0 (the Pro caps), so the good-minus-bad mean gap reaches 0.6 there too.
+    // to 0.155 / 0.079 / -0.02 / -0.025 on the 7.3M + 8.3M seed sets (2,000 per difficulty), checked on 11.3M and on a clean
+    // 12.3M set: random-choice careers keep the 2.24 mean OVR. overCap 0.05 / 0.1 / 0 / 0.6: 8-12% of random-choice careers
+    // peak at potential+3 or more.
+    // All-Star / Leggenda: Dallak's option C (review v2), keeps the difficulty scale monotone: All-Star trMax 2.0, pos 1.05,
+    // neg 1.25, permCap 2.8, totalCap 3.8; Leggenda trMax 1.9, pos 1.0, neg 1.35, permCap 2.6, totalCap 3.6.
+    // All-Star potGain 0.3 (instead of potential.gain 0.4): the dynamic-potential share that pushed >= pot+3 above 12%.
     esordio: { trMax: 2.2, pos: 1.1, neg: 0.8, permCap: 3.0, totalCap: 4.5, cBias: 0.155, moraleRho: 0.5, overCap: 0.05 },
     pro: { trMax: 2.0, pos: 1.0, neg: 1.0, permCap: 3.0, totalCap: 4.0, cBias: 0.079, moraleRho: 0.6, overCap: 0.1 },
-    allstar: { trMax: 2.2, pos: 1.15, neg: 1.55, permCap: 3.0, totalCap: 4.0, cBias: -0.02, moraleRho: 0.65, overCap: 0 },
-    leggenda: { trMax: 2.2, pos: 1.1, neg: 1.45, permCap: 3.0, totalCap: 4.0, cBias: -0.025, moraleRho: 0.7, overCap: 0.6 },
+    allstar: { trMax: 2.0, pos: 1.05, neg: 1.25, permCap: 2.8, totalCap: 3.8, cBias: -0.02, moraleRho: 0.65, overCap: 0, potGain: 0.3 },
+    leggenda: { trMax: 1.9, pos: 1.0, neg: 1.35, permCap: 2.6, totalCap: 3.6, cBias: -0.025, moraleRho: 0.7, overCap: 0.6 },
   } as Record<DifficultyId, Diff>,
 };
 
@@ -190,7 +192,8 @@ export function careerStateSummer(s: PlayerState, leagueGames: number): void {
   const perm = r2(clamp(cs.perm + raw * (0.28 + 0.72 * clamp(room / sp.permCap, 0, 1)), -sp.permCap, sp.permCap));
   // Dynamic potential: only while young.
   const P = CS226.potential;
-  const potShift = age <= P.untilAge ? r2(clamp(cs.potShift + P.gain * ageWeight(age) * sh, -P.cap, P.cap)) : cs.potShift;
+  const pGain = sp.potGain ?? P.gain, pCap = sp.potCap ?? P.cap;
+  const potShift = age <= P.untilAge ? r2(clamp(cs.potShift + pGain * ageWeight(age) * sh, -pCap, pCap)) : cs.potShift;
   const tr = r2(sp.trMax * sh);
   cs = { ...cs, perm, potShift, trByAge: recent(cs.trByAge, age, age, tr) };
   s.cs = cs;
