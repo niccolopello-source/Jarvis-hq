@@ -313,4 +313,8 @@ export const ZH_CHROME: Record<Msg, string> = {
   feedbackStarN: "{n}星，共5星",
   feedbackChars: "{n} / {max}",
   feedbackSaveMiss: "反馈未能写入浏览器。已经保存的内容没有被删除。",
+  feedbackYourStars: "你的星级",
+  feedbackAverage: "{average} / 5",
+  feedbackAverageCount: "{n} 条评价",
+  feedbackAverageLabel: "平均评分 {average} 分（满分 5 分），共 {n} 条评价",
 };

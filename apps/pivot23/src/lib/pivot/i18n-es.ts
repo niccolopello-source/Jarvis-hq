@@ -312,4 +312,8 @@ export const ES_CHROME: Record<Msg, string> = {
   feedbackStarN: "{n} de 5",
   feedbackChars: "{n} de {max}",
   feedbackSaveMiss: "La opinión no se ha podido escribir en el navegador. Lo ya guardado no se ha borrado.",
+  feedbackYourStars: "Tus estrellas",
+  feedbackAverage: "{average} de 5",
+  feedbackAverageCount: "{n} opiniones",
+  feedbackAverageLabel: "Valoración media {average} de 5, de {n} opiniones",
 };

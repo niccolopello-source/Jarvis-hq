@@ -33,14 +33,17 @@ async function openHome(page: Page, store: Record<string, string> = {}) {
 }
 
 test("the Feedback button is absent on a device with no finished career", async ({ page }) => {
-  const requests: string[] = [];
-  page.on("request", (req) => requests.push(req.url()));
+  const posts: string[] = [];
+  page.on("request", (req) => {
+    if (req.method() !== "GET" && req.method() !== "HEAD") posts.push(`${req.method()} ${req.url()}`);
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await openHome(page);
   await expect(page.getByRole("button", { name: "Inizia", exact: true })).toBeVisible();
   await expect(page.locator("[data-feedback=open]")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Pareri" })).toHaveCount(0);
-  expect(requests.some((url) => url.includes("/api/feedback"))).toBe(false);
+  await expect(page.locator("[data-feedback=public-rating]")).toHaveCount(0);
+  expect(posts.some((line) => line.includes("/api/feedback"))).toBe(false);
 });
 
 test("after a finished career the button sits above the Totem row and opens the form", async ({ page }) => {
@@ -125,4 +128,51 @@ test("the review is capped at 500 characters, and the counter shows the limit", 
   await expect(page.locator("[data-feedback=saved]")).toBeVisible();
   const rec = JSON.parse(await page.evaluate(() => localStorage.getItem("pivot-v2-feedback")) as string) as { review: string };
   expect(rec.review.length).toBe(500);
+});
+
+async function mockSummary(page: Page, body: Record<string, unknown> | "error") {
+  await page.route("**/api/feedback/summary", (route) => {
+    if (body === "error") {
+      return route.fulfill({ status: 500, contentType: "application/json", body: "{\"ok\":false}" });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(body),
+    });
+  });
+}
+
+test("every visitor sees the public average when there are at least 10 real ratings, even before a first career", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockSummary(page, { ok: true, visible: true, average: 4.6, count: 23, threshold: 10 });
+  await openHome(page);
+  await expect(page.locator("[data-feedback=open]")).toHaveCount(0);
+  const rating = page.locator("[data-feedback=public-rating]");
+  await expect(rating).toBeVisible();
+  await expect(rating).toContainText("4,6 su 5");
+  await expect(rating).toContainText("23 pareri");
+  const totem = page.locator(".totem-row-home");
+  const b = (await rating.boundingBox())!;
+  const t = (await totem.boundingBox())!;
+  expect(b.y + b.height).toBeLessThanOrEqual(t.y + 1);
+});
+
+test("the public average stays hidden below the threshold, when collection is off, or when the request fails", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockSummary(page, { ok: true, visible: false, reason: "below-threshold", threshold: 10 });
+  await openHome(page);
+  await expect(page.locator("[data-feedback=public-rating]")).toHaveCount(0);
+});
+
+test("the public average also appears under the Feedback title, separate from the personal stars", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await mockSummary(page, { ok: true, visible: true, average: 4.6, count: 23, threshold: 10 });
+  await openHome(page, { "pivot-v2-archive": JSON.stringify(ARCHIVE) });
+  await expect(page.locator("[data-feedback=public-rating]")).toBeVisible();
+  await page.locator("[data-feedback=open]").click();
+  const pageRating = page.locator("[data-feedback=page] [data-feedback=public-rating]");
+  await expect(pageRating).toBeVisible();
+  await expect(pageRating).toContainText("4,6 su 5");
+  await expect(page.getByText("Le tue stelle")).toBeVisible();
 });

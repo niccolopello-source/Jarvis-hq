@@ -8,6 +8,7 @@ import { CAREER_NAME_MAX, careerName, chipsFromFx, chipsFromSnapshot, consequenc
 import { MiniGuide } from "@/components/pivot/Guide";
 import { InstagramLink } from "@/components/pivot/InstagramLink";
 import { FeedbackView } from "@/components/pivot/FeedbackView";
+import { FeedbackRating } from "@/components/pivot/FeedbackRating";
 import { SoonSocials } from "@/components/pivot/SoonSocials";
 import { SideRail, adBreakAtSeasonEnd } from "@/ads";
 import { DIFFICULTIES, diffOf } from "@/lib/pivot/difficulty";
@@ -1310,6 +1311,7 @@ export function PivotApp() {
               {t("feedback", lang)}
             </button>
           ) : null}
+          <FeedbackRating />
           <div className="totem-row totem-row-home">
             <InstagramLink lang={lang} />
             <p className="totem-credit totem-home">Powered by Totem</p>

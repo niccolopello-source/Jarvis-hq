@@ -341,6 +341,10 @@ const IT = {
     feedbackStarN: "{n} su 5",
     feedbackChars: "{n} su {max}",
     feedbackSaveMiss: "Il parere non è stato scritto nel browser. Quello già salvato non è stato cancellato.",
+    feedbackYourStars: "Le tue stelle",
+    feedbackAverage: "{average} su 5",
+    feedbackAverageCount: "{n} pareri",
+    feedbackAverageLabel: "Valutazione media {average} su 5, su {n} pareri",
   /*@@IT@@*/
 } as const;
 
@@ -652,6 +656,10 @@ const EN: Record<Msg, string> = {
     feedbackStarN: "{n} out of 5",
     feedbackChars: "{n} of {max}",
     feedbackSaveMiss: "Your feedback could not be written in the browser. Anything already saved was not deleted.",
+    feedbackYourStars: "Your stars",
+    feedbackAverage: "{average} out of 5",
+    feedbackAverageCount: "{n} ratings",
+    feedbackAverageLabel: "Average rating {average} out of 5, from {n} ratings",
   /*@@EN@@*/
 };
 

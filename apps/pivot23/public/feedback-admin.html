@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>PIVOT 23 — Lettura pareri (privato)</title>
+  <style>
+    :root { color-scheme: light; font-family: Figtree, "Segoe UI", sans-serif; }
+    body { margin: 0 auto; max-width: 960px; padding: 24px 16px 64px; color: #1a1a1a; }
+    h1 { font-size: 1.4rem; margin: 0 0 8px; }
+    .lede { color: #444; margin: 0 0 20px; }
+    form, .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 16px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #444; }
+    input, select, button, textarea { font: inherit; padding: 8px 10px; }
+    button { cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid #ddd; }
+    .review { white-space: pre-wrap; max-width: 28em; }
+    .err { color: #b00020; }
+    .ok { color: #0b6b2b; }
+    .hidden-row { opacity: 0.55; }
+  </style>
+</head>
+<body>
+  <h1>Lettura pareri (privato)</h1>
+  <p class="lede">Pagina non collegata dal gioco. I testi restano privati. Il token non va condiviso né salvato nel codice. Funziona solo dopo che Neon e <code>FEEDBACK_READ_TOKEN</code> sono attivi.</p>
+  <form id="auth">
+    <label>Token di lettura
+      <input id="token" type="password" autocomplete="off" required />
+    </label>
+    <label>Lingua
+      <select id="lang">
+        <option value="">Tutte</option>
+        <option value="it">it</option>
+        <option value="en">en</option>
+        <option value="es">es</option>
+        <option value="zh">zh</option>
+      </select>
+    </label>
+    <label>Stelle
+      <select id="stars">
+        <option value="">Tutte</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+      </select>
+    </label>
+    <label>Testo
+      <select id="hasReview">
+        <option value="">Tutti</option>
+        <option value="1">Solo con recensione</option>
+        <option value="0">Solo stelle</option>
+      </select>
+    </label>
+    <label>Nascosti
+      <select id="hidden">
+        <option value="exclude">Escludi</option>
+        <option value="only">Solo nascosti</option>
+        <option value="all">Tutti</option>
+      </select>
+    </label>
+    <button type="submit">Carica</button>
+    <button type="button" id="csv">Esporta CSV</button>
+    <button type="button" id="json">Esporta JSON</button>
+  </form>
+  <p id="status" role="status"></p>
+  <div id="out"></div>
+  <script>
+    const tokenInput = document.getElementById("token");
+    const statusEl = document.getElementById("status");
+    const out = document.getElementById("out");
+    const saved = sessionStorage.getItem("pivot-feedback-read-token");
+    if (saved) tokenInput.value = saved;
+
+    function token() {
+      const value = tokenInput.value.trim();
+      sessionStorage.setItem("pivot-feedback-read-token", value);
+      return value;
+    }
+
+    function filters() {
+      const params = new URLSearchParams();
+      const lang = document.getElementById("lang").value;
+      const stars = document.getElementById("stars").value;
+      const hasReview = document.getElementById("hasReview").value;
+      const hidden = document.getElementById("hidden").value;
+      if (lang) params.set("lang", lang);
+      if (stars) params.set("stars", stars);
+      if (hasReview) params.set("hasReview", hasReview);
+      if (hidden) params.set("hidden", hidden);
+      return params;
+    }
+
+    async function load(format) {
+      statusEl.textContent = "";
+      statusEl.className = "";
+      const headers = { authorization: "Bearer " + token(), accept: format === "csv" ? "text/csv" : "application/json" };
+      const params = filters();
+      if (format === "csv") params.set("format", "csv");
+      const res = await fetch("/api/feedback/admin?" + params.toString(), { headers });
+      if (format === "csv" || format === "json-file") {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = format === "csv" ? "pivot23-feedback.csv" : "pivot23-feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.reason || ("HTTP " + res.status));
+      statusEl.className = "ok";
+      statusEl.textContent = (data.total ?? (data.rows || []).length) + " pareri";
+      const rows = data.rows || [];
+      if (!rows.length) { out.innerHTML = "<p>Nessun parere con questi filtri.</p>"; return; }
+      out.innerHTML = "<table><thead><tr><th>Data</th><th>Stelle</th><th>Lingua</th><th>Recensione</th><th>Riepilogo</th><th></th></tr></thead><tbody></tbody></table>";
+      const tbody = out.querySelector("tbody");
+      for (const row of rows) {
+        const tr = document.createElement("tr");
+        if (row.hidden) tr.className = "hidden-row";
+        const date = row.updatedAt ? new Date(row.updatedAt).toLocaleString("it-IT") : "";
+        const summary = [row.seasons != null ? row.seasons + " st." : "", row.titles != null ? row.titles + " tit." : "", row.peak != null ? "picco " + row.peak : "", row.difficulty || "", row.role || ""].filter(Boolean).join(" · ");
+        tr.innerHTML = "<td>" + date + "</td><td>" + row.stars + "</td><td>" + (row.lang || "") + "</td><td class=review></td><td></td><td></td>";
+        tr.children[3].textContent = row.review || "—";
+        tr.children[4].textContent = summary;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = row.hidden ? "Ripristina" : "Nascondi";
+        btn.addEventListener("click", async () => {
+          const patch = await fetch("/api/feedback/admin", {
+            method: "PATCH",
+            headers: { authorization: "Bearer " + token(), "content-type": "application/json" },
+            body: JSON.stringify({ id: row.id, hidden: !row.hidden }),
+          });
+          if (!patch.ok) { statusEl.className = "err"; statusEl.textContent = "Impossibile aggiornare"; return; }
+          await load();
+        });
+        tr.children[5].appendChild(btn);
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById("auth").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try { await load(); } catch (err) { statusEl.className = "err"; statusEl.textContent = String(err.message || err); }
+    });
+    document.getElementById("csv").addEventListener("click", async () => {
+      try { await load("csv"); } catch (err) { statusEl.className = "err"; statusEl.textContent = String(err.message || err); }
+    });
+    document.getElementById("json").addEventListener("click", async () => {
+      const params = filters();
+      try {
+        const res = await fetch("/api/feedback/admin?" + params.toString(), { headers: { authorization: "Bearer " + token(), accept: "application/json" } });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const blob = new Blob([await res.text()], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "pivot23-feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (err) { statusEl.className = "err"; statusEl.textContent = String(err.message || err); }
+    });
+  </script>
+</body>
+</html>

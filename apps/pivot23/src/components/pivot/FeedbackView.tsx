@@ -13,6 +13,7 @@ import {
   type FeedbackStars,
 } from "@/lib/pivot/feedback";
 import { FLAGS } from "@/lib/pivot/flags";
+import { FeedbackRating } from "@/components/pivot/FeedbackRating";
 import { NUMBER_LOCALE, t, tf, useLang } from "@/lib/pivot/i18n";
 import type { ArchiveCareer } from "@/lib/pivot/types";
 
@@ -98,6 +99,7 @@ export function FeedbackView({
       <h2 className="page-title" id={titleId} ref={titleRef} tabIndex={-1}>
         {t("feedback", lang)}
       </h2>
+      <FeedbackRating />
       <p className="lede">{t("feedbackLede", lang)}</p>
       <form className="feedback-form" onSubmit={onSubmit} noValidate>
         <div
@@ -117,7 +119,7 @@ export function FeedbackView({
           </label>
         </div>
         <p className="group-label" id="feedback-stars-label">
-          {t("feedbackStars", lang)}
+          {t("feedbackYourStars", lang)}
         </p>
         <div className="feedback-stars" role="radiogroup" aria-labelledby="feedback-stars-label">
           {FEEDBACK_STARS.map((n) => {

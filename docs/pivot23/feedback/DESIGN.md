@@ -168,6 +168,17 @@ File principali:
 
 ## 7. Decisioni che spettano a Pello
 
+Aggiornamento 30 novembre 2026 (Pello, chat e widget «Attivazione feedback e stelle visibili»):
+
+1. Backend confermato: **Neon Free** (0 € nei limiti gratuiti) e funzioni Vercel sullo stesso dominio. Variabili previste: `DATABASE_URL` e `FEEDBACK_READ_TOKEN` (solo server, mai `VITE_`). Non sono ancora state create: restano da impostare prima di accendere l’invio.
+2. Media pubblica: **da 10 valutazioni in su**. Sotto quella soglia, o se la raccolta è spenta o in errore, non si mostra nessun numero.
+3. I testi delle recensioni restano **solo nel pannello/export privato** (token `FEEDBACK_READ_TOKEN`, filtri, CSV/JSON, nascondimento) e in Neon. Mai in pagina pubblica.
+4. La media (stelle, voto a un decimale, conteggio) è visibile **a tutti i visitatori** accanto a «Pareri» in home, anche prima dello sblocco del pulsante, e sotto il titolo della pagina Feedback (raggiungibile dopo almeno una carriera conclusa). Il form e il pulsante «Pareri» restano bloccati fino allo sblocco.
+5. Prima di accendere l’invio: aggiornamento privacy (bozza in `docs/pivot23/feedback/PRIVACY-FEEDBACK-DRAFT.md`, da far verificare a un legale) e ok esplicito di Pello. `FLAGS.feedbackSubmit` resta `false` in questa PR.
+
+Le voci sotto restano aperte solo per l’accensione (creare Neon e variabili, unire, pubblicare).
+
+
 Senza un ok esplicito non si unisce, non si pubblica, non si accende la raccolta, non si aggiungono variabili, non si modifica la CSP, non si spende.
 
 1. Va bene questo prototipo in bozza, in attesa della grafica di Lucille?

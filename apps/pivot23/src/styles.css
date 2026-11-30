@@ -2356,8 +2356,10 @@ img.court-mark-photo {
   }
   .intro-hero.home-screen > .primary-btn,
   .intro-hero.home-screen > .ghost-btn,
+  .intro-hero.home-screen > .fb-public,
   .feedback-page .primary-btn,
-  .feedback-page .feedback-review {
+  .feedback-page .feedback-review,
+  .feedback-page .fb-public {
     max-width: 640px;
     margin-inline: auto;
   }
@@ -2978,3 +2980,30 @@ img.court-mark-photo {
   height: 1px;
   overflow: hidden;
 }
+
+.fb-public {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px auto 2px;
+  color: var(--color-chalk);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.fb-public-stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--color-court);
+}
+.fb-public-star {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.fb-public-meta { font-variant-numeric: tabular-nums; }
+.fb-public-count { color: var(--color-muted); font-weight: 500; }
+.feedback-page .fb-public { justify-content: flex-start; margin-left: 0; margin-bottom: 10px; }
