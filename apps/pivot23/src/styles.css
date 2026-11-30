@@ -3007,3 +3007,58 @@ img.court-mark-photo {
 .fb-public-meta { font-variant-numeric: tabular-nums; }
 .fb-public-count { color: var(--color-muted); font-weight: 500; }
 .feedback-page .fb-public { justify-content: flex-start; margin-left: 0; margin-bottom: 10px; }
+
+/* P1 (Lucille review of #168): keep «Invia» fully above the 72px Totem foot
+ * at 1280x720 and 1280x800, including the saved-thanks state and the public
+ * average. Selectors are feedback-only, so home typography is unchanged.
+ */
+@media (min-width: 1180px) and (max-height: 860px) {
+  .feedback-page {
+    padding-bottom: 0;
+  }
+  .feedback-page .back-link {
+    min-height: 32px;
+    padding: 0;
+  }
+  .feedback-page .page-title {
+    font-size: clamp(28px, 4.2vh, 36px);
+    margin-bottom: 4px;
+  }
+  .feedback-page .lede {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+  .feedback-page .fb-public {
+    margin: 4px 0 6px;
+  }
+  .feedback-form {
+    margin-top: 0;
+  }
+  .feedback-stars {
+    margin: 2px 0 4px;
+  }
+  .feedback-note {
+    margin-top: 2px;
+  }
+  .feedback-form .group-label[for="feedback-review"],
+  .fb-locked-msg + .group-label {
+    margin-top: 10px;
+  }
+  .feedback-review {
+    min-height: 4.25rem;
+    height: 4.25rem;
+  }
+  .fb-meta {
+    margin-top: 4px;
+  }
+  .fb-thanks {
+    margin-top: 6px;
+    padding: 6px 12px;
+  }
+  .fb-privacy {
+    margin-top: 4px;
+  }
+  .feedback-page .primary-btn.mt-4 {
+    margin-top: 8px;
+  }
+}

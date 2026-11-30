@@ -176,3 +176,51 @@ test("the public average also appears under the Feedback title, separate from th
   await expect(pageRating).toContainText("4,6 su 5");
   await expect(page.getByText("Le tue stelle")).toBeVisible();
 });
+
+async function submitFeedback(page: Page, review = "Mi e piaciuto il ritmo delle stagioni.") {
+  await page.locator("[data-star='5']").click();
+  await page.locator("#feedback-review").fill(review);
+  await page.locator("[data-feedback=submit]").click();
+  await expect(page.locator("[data-feedback=saved]")).toBeVisible();
+}
+
+async function submitAboveFoot(page: Page) {
+  return page.evaluate(() => {
+    const btn = document.querySelector("[data-feedback=submit]")?.getBoundingClientRect();
+    const foot = document.querySelector(".ad-foot")?.getBoundingClientRect();
+    const app = document.querySelector(".pivot-app");
+    return {
+      btnTop: btn?.top ?? -1,
+      btnBottom: btn?.bottom ?? -1,
+      btnHeight: btn?.height ?? -1,
+      footTop: foot?.top ?? -1,
+      footHeight: foot?.height ?? -1,
+      overflow: app ? app.scrollHeight - app.clientHeight : -1,
+    };
+  });
+}
+
+test("Invia stays fully above the Totem foot on short desktops after saving a review", async ({ page }) => {
+  await mockSummary(page, { ok: true, visible: true, average: 4.6, count: 23, threshold: 10 });
+  for (const vp of [
+    { width: 1280, height: 800 },
+    { width: 1280, height: 720 },
+  ]) {
+    await page.setViewportSize(vp);
+    await openHome(page, { "pivot-v2-archive": JSON.stringify(ARCHIVE) });
+    await page.evaluate(() => localStorage.removeItem("pivot-v2-feedback"));
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "PIVOT", level: 1 })).toBeVisible({ timeout: 20_000 });
+    await page.locator("[data-feedback=open]").click();
+    await expect(page.locator("[data-feedback=page] [data-feedback=public-rating]")).toBeVisible();
+    await submitFeedback(page);
+    const fold = await submitAboveFoot(page);
+    const label = `${vp.width}x${vp.height}`;
+    expect(fold.footHeight, label).toBeGreaterThanOrEqual(70);
+    expect(fold.footHeight, label).toBeLessThanOrEqual(74);
+    expect(fold.btnHeight, label).toBeGreaterThanOrEqual(52);
+    expect(fold.btnTop, label).toBeGreaterThan(0);
+    expect(fold.btnBottom, label).toBeLessThanOrEqual(fold.footTop + 1);
+    expect(fold.overflow, label).toBeLessThanOrEqual(0);
+  }
+});
