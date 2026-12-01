@@ -194,11 +194,13 @@ export const TUNING = {
   },
   /** P1-ROLE: role-fit term on the realised peak. */
   rolePeak: "current" as "current" | "fit" | "fit-strong",
-  /** ENGINE 2.26 (25 Nov 2026), OFF. Only 2.26.0+ careers read it, and only when "on": Career State model
+  /** ENGINE 2.26 (25 Nov 2026), ON since 1 Dec 2026 (#172, Pello ok): ENGINE_VERSION 2.26.0-beta, so new careers run it.
+   *  Only 2.26.0+ careers read it: Career State model
    *  (career-state.ts, Dallak proposal v3, preset "medio" + moderate cap overshoot), Sixth Man exclusion of
    *  All-Star / All-NBA Third Team seasons, Leggenda MVP help -2.5. When on, Career State owns morale/coachTrust,
-   *  so the depth225 morale/coachTrust terms switch off (no double counting). Live careers (2.24) never read it. */
-  engine226: "off" as "off" | "on",
+   *  so the depth225 morale/coachTrust terms switch off (no double counting). Careers saved on 2.24 keep their
+   *  engineVersion and never read it (legacy-saves.test.ts: resume identical to main). */
+  engine226: "on" as "off" | "on",
   /** 2.26 award levers (only with engine226 "on" on a 2.26.0+ career). */
   awards226: { mvpHelpLeggenda: -2.5 },
 };
@@ -284,14 +286,14 @@ export function usesOvrCurve(career: { engineVersion?: string }): boolean {
 }
 
 /** 2.25 career shape (TUNING.ovrCurve225): later brake (26), smoother exits (median 34), soft weak-Pro floor.
- *  NOT active: ENGINE_VERSION stays 2.24, so only careers opened with engineVersion >= 2.25.0 (tests/sims) read it. */
+ *  Never shipped alone: 2.26.0 includes it (ENGINE_VERSION 2.26.0-beta); 2.25.0 careers exist only in tests/sims. */
 export const OVR_CURVE_225_SINCE = "2.25.0";
 
 export function usesOvrCurve225(career: { engineVersion?: string }): boolean {
   return versionAtLeast(career.engineVersion, OVR_CURVE_225_SINCE);
 }
 
-/** First engine version that can carry the 2.26 rules (still behind TUNING.engine226). */
+/** First engine version that carries the 2.26 rules (with TUNING.engine226 "on": default for new careers since #172). */
 export const ENGINE_226_SINCE = "2.26.0";
 
 /** ENGINE 2.26: TUNING.engine226 === "on" AND a 2.26.0+ career. Live careers (2.24.0-beta) never match. */

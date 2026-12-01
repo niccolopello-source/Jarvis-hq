@@ -1,6 +1,6 @@
 
 import { A1_BARS_SINCE, TUNING, usesStatsOvr, usesOvrCurve, usesOvrCurve225, usesDepthMood225, usesCareerState, seedUnit, scriptSlotFor, scriptWindowsOf, seedHash, versionAtLeast, worldOf } from "./tuning";
-import { careerStateSummer, choiceMorale } from "./career-state";
+import { careerStateOf, careerStateSummer, choiceMorale } from "./career-state";
 import { INJURY_KINDS, INJURY_SEVERITY, loadInjuryAt, usesInjuryEvents, type InjuryKind } from "./injuries";
 import {
   ATTR_LABELS,
@@ -407,6 +407,12 @@ export function addExperience(s: PlayerState, d: number) {
 export function settleCareerMemory(s: PlayerState, n: number): string[] {
   const notes = settleMemory(s, n, applyFx);
   if (usesOvrCurve225(s) && n > 1) {
+    if (usesCareerState(s)) {
+      // 2.26: the season's growth is settled once; a repeated settle (same season) changes nothing.
+      const cs = careerStateOf(s);
+      if (cs.settled === n) return notes;
+      s.cs = { ...cs, settled: n };
+    }
     // 2.25: how the last months felt (mood, trust, form) feeds this season's growth. Moderate, capped, no RNG.
     const dp = TUNING.depth225;
     const mood = usesDepthMood225(s) ? 1 : 0; // P5: Career State owns morale/coachTrust

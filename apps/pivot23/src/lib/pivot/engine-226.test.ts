@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { ENGINE_VERSION } from "./config";
 import { TUNING, usesCareerState, usesDepthMood225, usesEngine226 } from "./tuning";
 import { applyFx, advanceCareerSim, openCareerSim, playCareerSim, settleCareerMemory, simulateRegularSeason } from "./engine";
 import { careerStateOf, choiceMorale, CS226 } from "./career-state";
 import { fallbackDraws } from "./rng";
 import type { DifficultyId, PlayerState } from "./types";
 
-// ENGINE 2.26 (behind TUNING.engine226): Career State model + award fixes. Live careers stay on 2.24.
+// ENGINE 2.26 (TUNING.engine226 "on", default for new careers): Career State model + award fixes. Careers saved on 2.24/2.25 keep their own engine.
 function with226<T>(on: boolean, fn: () => T): T {
   const prev = TUNING.engine226;
   TUNING.engine226 = on ? "on" : "off";
@@ -23,9 +24,10 @@ function midCareer(engineVersion: string, seasons = 5): PlayerState {
   return job.s;
 }
 
-test("TUNING.engine226 ships off and gates only 2.26.0+ careers", () => {
-  assert.equal(TUNING.engine226, "off");
-  assert.equal(usesEngine226({ engineVersion: "2.26.0" }), false);
+test("TUNING.engine226 ships on (2.26 active for new careers) and gates only 2.26.0+ careers", () => {
+  assert.equal(TUNING.engine226, "on");
+  assert.equal(ENGINE_VERSION, "2.26.0-beta");
+  assert.equal(with226(false, () => usesEngine226({ engineVersion: "2.26.0" })), false);
   with226(true, () => {
     assert.equal(usesEngine226({ engineVersion: "2.24.0-beta" }), false);
     assert.equal(usesEngine226({ engineVersion: "2.25.0" }), false);
@@ -38,7 +40,7 @@ test("TUNING.engine226 ships off and gates only 2.26.0+ careers", () => {
 
 test("flag on never reaches live 2.24 or 2.25 careers, and draws nothing from the fallback RNG", () => {
   const before = fallbackDraws();
-  for (const v of [undefined, "2.25.0"]) {
+  for (const v of ["2.24.0-beta", "2.25.0"]) {
     const off = [0, 1, 2, 3].map((i) => fp(with226(false, () => playCareerSim(opts(i, v)))));
     const on = [0, 1, 2, 3].map((i) => fp(with226(true, () => playCareerSim(opts(i, v)))));
     assert.deepEqual(on, off, `engine ${v ?? "live"}`);
@@ -49,7 +51,7 @@ test("flag on never reaches live 2.24 or 2.25 careers, and draws nothing from th
 test("a 2.26 career with the flag off plays exactly like 2.25 (same seed)", () => {
   for (const i of [0, 1, 2, 3]) {
     const a = playCareerSim(opts(i, "2.25.0"));
-    const b = playCareerSim(opts(i, "2.26.0"));
+    const b = with226(false, () => playCareerSim(opts(i, "2.26.0")));
     assert.equal(b.cs, undefined);
     assert.equal(JSON.stringify([a.seasonHistory, a.peakOverall, a.mvpCount]), JSON.stringify([b.seasonHistory, b.peakOverall, b.mvpCount]));
   }

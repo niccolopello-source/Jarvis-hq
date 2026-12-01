@@ -112,7 +112,7 @@ test("persistence parser numeric, beta core, malformed separate from historical 
 });
 test("recognized future engine wins over invalid checksum, missing schema and incomplete player", () => {
   setup();
-  for (const version of ["2.25.0-beta", "2.25.0", "3.0.0"])
+  for (const version of ["2.27.0-beta", "2.27.0", "3.0.0"])
     assert.equal(
       classifyPersistedRaw(
         JSON.stringify({ player: { engineVersion: version } }),
@@ -169,7 +169,7 @@ test("raw export is exact UTF16LE even for lone surrogates, rejects stale choice
 test("incoming future payload never gains a first write to live keys, including DEV/lab", () => {
   const st = setup();
   const d = data();
-  d.player.engineVersion = "2.25.0-beta";
+  d.player.engineVersion = "2.27.0-beta";
   assert.equal(saveLive(d), false);
   assert.equal(st.local.getItem(SAVE_KEY), null);
   assert.equal(st.session.getItem(SAVE_KEY), null);

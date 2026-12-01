@@ -510,12 +510,21 @@ export function refreshOverall(s: PlayerState) {
     const { add, ceilLift } = careerStateOvr(s, progress);
     o += add;
     potCeil += ceilLift;
+    // The state share moves from year to year: the shown OVR keeps the same year-on-year cap as the base.
+    if (last0 && Number.isFinite(last0.overall)) {
+      const cap = yoyCap(s.age);
+      o = clamp(o, last0.overall - cap, last0.overall + cap);
+    }
   }
   let shown = displayOverall(Number.isFinite(o) ? o : startOverallOf(s));
   if (shown > potCeil) shown = Math.floor(potCeil);
   s.overall = clamp(shown, SIM.overall.min, SIM.overall.max);
   if (!Number.isFinite(s.peakOverall) || s.overall > s.peakOverall) s.peakOverall = s.overall;
-  if (s.peakOverall > potCeil) s.peakOverall = Math.floor(potCeil);
+  if (s.peakOverall > potCeil) {
+    s.peakOverall = Math.floor(potCeil);
+    // 2.26: the ceiling moves with the Career State, so a lower ceiling never erases a season already played.
+    if (cs226) s.peakOverall = Math.max(s.peakOverall, s.overall, ...(s.seasonHistory ?? []).map((r) => finite(r.overall, 0)));
+  }
   return s.overall;
 }
 

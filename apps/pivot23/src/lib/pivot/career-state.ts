@@ -26,6 +26,8 @@ export interface CareerState226 {
   trByAge?: Record<number, number>;
   /** Total state share applied to the OVR at each age, so the next season can strip it before the year-on-year clamp. */
   addByAge?: Record<number, number>;
+  /** Last season whose preseason growth was settled (a repeated settle for the same season is a no-op). */
+  settled?: number;
 }
 
 type Diff = { trMax: number; pos: number; neg: number; permCap: number; totalCap: number; cBias: number; moraleRho: number; overCap: number; potGain?: number; potCap?: number };
@@ -97,6 +99,7 @@ export function careerStateOf(s: PlayerState): CareerState226 {
     team: typeof o.team === "string" ? o.team : undefined,
     trByAge: o.trByAge && typeof o.trByAge === "object" ? o.trByAge : undefined,
     addByAge: o.addByAge && typeof o.addByAge === "object" ? o.addByAge : undefined,
+    settled: typeof o.settled === "number" && Number.isFinite(o.settled) ? o.settled : undefined,
   };
 }
 
