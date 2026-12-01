@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { playCareerSim } from '../../src/lib/pivot/engine.ts';
 import { buildLiveSave } from '../../src/lib/pivot/save.ts';
 const mode=process.argv[3]??'edge';
-const p=playCareerSim({name:mode==='natural'?'Copy natural replay':'Copy EDGE fixture',seed:777002,difficulty:'pro',draft:'random',retirement:'retire'});
+const p=playCareerSim({name:mode==='natural'?'Copy natural replay':'Copy EDGE fixture',seed:777002,difficulty:'pro',draft:'random',retirement:'retire',engineVersion:'2.24.0-beta'});// pinned when 2.26.0 opened: this seed's ROY/title/FMVP path is the 2.24 one
 p.careerId=`copy-${mode}-777002`;
 if(mode==='edge'){
 p.careerId='copy-synthetic-777002';p.rivalName='Elijah Voss';p.nationality='Italia';

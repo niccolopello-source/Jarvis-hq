@@ -265,3 +265,27 @@ una risalita ≤2 (mai sopra il picco di carriera); casi fissi «sano a 35 conti
 **Nota per i giocatori**
 - IT: «Nuove carriere: l'overall cresce e cala in modo più naturale, con stagioni calde e fredde e ritiri tra 33 e 36 anni. Le carriere in corso non cambiano.»
 - EN: "New careers: overall rises and falls more naturally, with hot and cold seasons and retirements between 33 and 36. Careers in progress don't change."
+
+## 9. Attivazione 2.26.0-beta (Career State, #172, 1 dic 2026)
+
+`ENGINE_VERSION` passa a `2.26.0-beta` e `TUNING.engine226` a `"on"`: solo le carriere nuove usano il Career State.
+`SAVE_VERSION` resta 11; i salvataggi 2.24 tengono il loro `engineVersion` e riprendono byte per byte come su main
+(`legacy-saves.test.ts`, hash registrati su main ffb6517 per 4 seed, una per difficoltà). Nessun salvataggio 2.25 esiste
+in produzione (main lo rifiutava come motore futuro).
+
+**Correzioni emerse dal bump (solo carriere 2.26):** con 2.26 di default il test delle invarianti (320 carriere) falliva:
+- «peak below a season overall»: il tetto si muove con il Career State e tagliava `peakOverall` sotto una stagione già
+  giocata (anche 2.25 ha lo stesso difetto; resta invariata perché non è mai stata attiva). Ora il taglio non scende sotto
+  il massimo OVR già registrato.
+- «overall moved 7 in a year»: la quota di stato cambiava da un anno all'altro fuori dal limite annuale. Ora l'OVR
+  mostrato rispetta lo stesso limite annuale (`yoyCap`) rispetto alla stagione precedente.
+- Il settle della stagione è idempotente (`cs.settled`): una seconda chiamata nella stessa stagione non cambia nulla.
+
+Misura 15.3M (1000 carriere per difficoltà) su 65f4707 e con le correzioni: OVR medio invariato (entro ±0,16 da 2.24);
+la quota di carriere con una stagione ≥ potenziale+3 resta 14,3/15,3/14,5/12,3% (prima 14,6/15,7/14,6/12,5%). Il
+11,3/12,4/10,7/10,7% misurato prima su `peakOverall` era sottostimato dal taglio del picco.
+
+**Test aggiornati per il bump:** golden 2.24 fissato a 2.24.0-beta (`GOLDEN_2_24`, uguale al vecchio `GOLDEN`), nuovi
+valori 2.26; fingerprint di `experiment.test.ts` fissati a 2.24.0-beta; test di versione su 2.26.0-beta; versione
+«futura» dei test di protezione portata a 2.27.0; il test di scambio di `replayability.test.ts` cerca il primo seed con
+un'offerta di scambio invece di un seed fisso.

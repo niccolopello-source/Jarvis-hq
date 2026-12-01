@@ -30,8 +30,14 @@ test("the same seed and the same decisions replay the same career identity", () 
 test("a different seed diverges, and a trade decision diverges from the same seed", () => {
   const base = playCareerSim({ ...FIXED, seed: 4242, trade: "accept" });
   const other = playCareerSim({ ...FIXED, seed: 4243, trade: "accept" });
-  const refused = playCareerSim({ ...FIXED, seed: 42, role: "PG", trade: "refuse" });
-  const accepted = playCareerSim({ ...FIXED, seed: 42, role: "PG", trade: "accept" });
+  // First seed from 42 whose career is offered a trade: a fixed seed breaks each time an engine change
+  // moves the career path (42 had one up to 2.24, not on 2.26). Fails loudly if none of 42..241 does.
+  const traded = (seed: number) => playCareerSim({ ...FIXED, seed, role: "PG", trade: "accept" }).choiceLog.some((c) => c.title === "Scambio");
+  let seed = 42;
+  while (seed < 242 && !traded(seed)) seed++;
+  assert.ok(seed < 242, "no career from seed 42..241 is offered a trade");
+  const refused = playCareerSim({ ...FIXED, seed, role: "PG", trade: "refuse" });
+  const accepted = playCareerSim({ ...FIXED, seed, role: "PG", trade: "accept" });
   assert.notEqual(identityKey(careerShape(base)), identityKey(careerShape(other)));
   assert.notEqual(identityKey(careerShape(refused)), identityKey(careerShape(accepted)));
   assert.ok(careerSimilarity(careerShape(base), careerShape(other)) < 1);

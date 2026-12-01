@@ -44,7 +44,8 @@ async function retireNow(page: Page) {
   await expect(page.getByRole("button", { name: /Un'altra vita/ })).toBeVisible({ timeout: 10_000 });
 }
 
-/** The app drops a second click at the same spot within 120 ms (ghost-tap guard). Real users are slower. */
+/** The app drops a second click at the same spot within 120 ms (ghost-tap guard). Real users are slower.
+ *  Wait before every click that may land where the previous one did (e.g. a dialog button over its opener). */
 const settle = (page: Page) => page.waitForTimeout(200);
 
 const liveSave = (page: Page) => page.evaluate(() => localStorage.getItem("pivot-v2-save"));
@@ -94,6 +95,9 @@ test("archive unwritable: live save kept, notice shown, dialog cancel keeps ever
   await settle(page);
 
   await page.getByRole("button", { name: /Un'altra vita/ }).click();
+  // The dialog can open with "Annulla" right where "Un'altra vita" was: a click within 120 ms is a ghost tap.
+  await expect(dialog).toBeVisible();
+  await settle(page);
   await dialog.getByRole("button", { name: "Annulla, tengo la carriera" }).click();
   await expect(dialog).toHaveCount(0);
   expect(await liveSave(page)).toBe(before);
@@ -102,6 +106,8 @@ test("archive unwritable: live save kept, notice shown, dialog cancel keeps ever
 
   // Retry while still blocked: an error, not a fake success.
   await page.getByRole("button", { name: /Un'altra vita/ }).click();
+  await expect(dialog).toBeVisible();
+  await settle(page);
   await dialog.getByRole("button", { name: "Riprova a salvare nell'archivio" }).click();
   await expect(dialog.getByRole("alert")).toContainText("non è ancora scrivibile");
   expect(await liveSave(page)).toBe(before);
