@@ -299,14 +299,16 @@ casuali chiudeva con il picco salvato ≥ potenziale+3.
 **Modifiche (solo carriere 2.26, `career-state.ts` / `peak.ts`):**
 - `liftSoft` per difficoltà (3,0 / 3,0 / 2,6 / 3,0): il sollevamento totale del tetto sopra potenziale+1,4 passa da
   `K·tanh(lift/K)`. Assente = comportamento precedente bit per bit.
-- All-Star: `overCap` 0,6 (come Leggenda), `pos` 1,15, `neg` 1,35, per tenere la scala degli scarti monotona.
+- All-Star: `overCap` 0,6 (come Leggenda), `pos` 1,15, `neg` 1,35, per alzare lo scarto di All-Star (prima sotto Leggenda).
 - `cBias` ricentrato: 0,15 / 0,074 / 0 / −0,039.
-- Regola post-apice: dopo l'età di apice la quota di stato non fa salire l'OVR di più di 2 sulla stagione prima
-  (stessa regola della curva 2.24; il test delle invarianti l'aveva trovata violata da un seed).
+- Regola post-apice: dopo l'età di apice la quota di stato non fa salire l'OVR di più di 2 sulla stagione prima.
+  È una regola nuova, solo 2.26, più stretta della curva 2.24 (dove dopo i 28 anni il limite annuo è `yoyOld` = 3);
+  il test delle invarianti aveva trovato un seed con +3 dopo l'apice.
 
-**Misura** (`/workspace/e226-sims/v2/tune.sh`, `measure.mts`, `analyze2.py`): tarata su 7,3M, verificata su 5 set mai
-usati 16,3M–20,3M, 5.000 carriere casuali e 2.000 coppie buone/cattive per difficoltà (circa 75.000 stagioni casuali
-per difficoltà). Esordio / Pro / All-Star / Leggenda:
+**Misura** (`/workspace/e226-sims/v2/tune.sh`, `measure.mts`, `analyze2.py`): tarata su 7,3M, poi verificata su
+16,3M–20,3M, 5.000 carriere casuali e 2.000 coppie buone/cattive per difficoltà (circa 75.000 stagioni casuali per
+difficoltà). **16,3M–20,3M non è un holdout pulito:** i set 16–18M sono stati guardati durante il ritocco di `cBias`.
+Esordio / Pro / All-Star / Leggenda:
 
 | | E | P | A | L |
 |---|---|---|---|---|
@@ -319,3 +321,17 @@ Sui singoli set da 1.000 carriere la quota va da 8,1% a 12,8% (2 casi su 20 a 12
 +0,23 (Leggenda 20,3M): rumore di campione (errore standard ~1 punto). Invarianti su 10.000 carriere di default
 (41M): 0 salti >6, 0 picchi sotto una stagione, 0 risalite >2 dopo l'apice, 0 età >36, `cs` ≤ 187 B.
 Carriere 2.24: golden `GOLDEN_2_24` e resume dei salvataggi invariati.
+
+**Holdout pulito (review v4 di Dallak, 21,3M–25,3M, semi mai visti in taratura; 5.000 carriere + 2.000 coppie per
+difficoltà, IC 95%):**
+
+| | E | P | A | L |
+|---|---|---|---|---|
+| ≥ potenziale+3 (Wilson 95%) | 8,7% (7,9–9,5) | 10,5% (9,7–11,4) | 10,3% (9,4–11,1) | 10,4% (9,5–11,2) |
+| OVR medio − 2.24 (IC 95%) | −0,04 (−0,10; 0,01) | −0,08 (−0,14; −0,02) | −0,10 (−0,17; −0,04) | +0,06 (−0,01; 0,13) |
+| scarto buone−cattive (media) | 0,87 | 0,56 | 0,62 | 0,58 |
+| scarto sul picco | 0,58 | 0,51 | 0,61 | 0,62 |
+
+Un solo set da 1.000 fuori fascia (Esordio 23,3M: 7,6%, compatibile con il rumore). Le stime puntuali dell'OVR medio sono
+entro ±0,15; l'IC di All-Star tocca −0,17. Gli scarti di Pro, All-Star e Leggenda sono di fatto piatti (~0,56–0,62) e
+il loro ordine cambia da un set all'altro: è rumore di campione, il margine non va allargato (Dallak, Q2).
