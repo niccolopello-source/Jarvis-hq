@@ -250,9 +250,15 @@ const ROUND_ZH: Record<string, string> = {
   Playoff: "季后赛",
 };
 
-/** Playoff round label (engine strings are Italian ids). */
+/** Italian display for the stored ids that read like a placeholder ("Semifinali Est/Ovest"). */
+const ROUND_IT: Readonly<Record<string, string>> = {
+  "Semifinali Est/Ovest": "Semifinali di conference",
+  "Finali Est/Ovest": "Finali di conference",
+};
+
+/** Playoff round label (engine strings are Italian ids). Display only: stored ids are unchanged. */
 export function roundLabel(label: string, lang: UiLang): string {
-  if (lang === "it") return label;
+  if (lang === "it") return ROUND_IT[label] ?? label;
   const table = byLang(lang, { it: ROUND_EN, en: ROUND_EN, es: ROUND_ES, zh: ROUND_ZH });
   return table[label] ?? ROUND_EN[label] ?? label;
 }

@@ -150,3 +150,23 @@ test("demo hardening 2026-10-16: ES raceNbaCap matches IT/EN (three All-NBA tier
   assert.doesNotMatch(es, /escalones/);
   assert.match(es, /tres niveles: primer, segundo y tercer quinteto All-NBA/);
 });
+
+// Text/UI review 2026-12-06: the league-leaders "VITTORIE" label stayed Italian in EN/ES/ZH, and the Italian
+// playoff header showed the raw round id "Semifinali Est/Ovest". Display only: stored ids are unchanged.
+test("text-ui review 2026-12-06: wins label translated, Italian round headers without 'Est/Ovest'", async () => {
+  const { loadNarrativeEn, loadNarrativeEs, loadNarrativeZh, nx } = await import("./narrative/index.ts");
+  await loadNarrativeEn();
+  await loadNarrativeEs();
+  await loadNarrativeZh();
+  assert.equal(nx("VITTORIE", "it"), "VITTORIE");
+  assert.equal(nx("VITTORIE", "en"), "WINS");
+  assert.equal(nx("VITTORIE", "es"), "VICTORIAS");
+  assert.equal(nx("VITTORIE", "zh"), "胜场");
+  assert.equal(roundLabel("Semifinali Est/Ovest", "it"), "Semifinali di conference");
+  assert.equal(roundLabel("Finali Est/Ovest", "it"), "Finali di conference");
+  assert.equal(roundLabel("Finali NBA", "it"), "Finali NBA");
+  assert.equal(roundLabel("Semifinali Est/Ovest", "en"), "Conference semifinals");
+  assert.equal(nx("Semifinali Est/Ovest", "it"), "Semifinali di conference");
+  assert.equal(nx("Finali Est/Ovest: Set lunghi, letture lente", "it"), "Finali di conference: Set lunghi, letture lente");
+  assert.equal(playoffResultLabel("Elim. Semifinali Est/Ovest 1-4", "it"), "Eliminato in semifinale di conference (1-4)");
+});
