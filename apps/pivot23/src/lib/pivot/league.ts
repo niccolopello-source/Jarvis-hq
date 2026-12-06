@@ -1328,6 +1328,13 @@ export const SERIES_LOSS_LINES = [
   `Fuori $SCORE da $OPP. La primavera si chiude in punta, senza discorso.`,
 ];
 
+/**
+ * 2.26 careers: the score token is written from our side ("1-4" after a lost series), so lines where the
+ * opponent is the subject of the score ("$OPP passa $SCORE" -> "Miami passa 1-4") read backwards. They are
+ * left out of the 2.26 pool; older careers keep the full pool (same text, same draw).
+ */
+export const SERIES_LOSS_LINES_226 = SERIES_LOSS_LINES.filter((line) => !/\$OPP (?:passa|chiude|va avanti)\b[^.]*\$SCORE/.test(line));
+
 export const TITLE_LINES = [
   `È il titolo. $OPP cede $SCORE, e l'anello pesa al dito.`,
   `$SCORE in finale. Confetti, ghiaccio, silenzio — poi il rumore.`,

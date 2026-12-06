@@ -19,6 +19,7 @@ import {
 } from "./data";
 import {
   SERIES_LOSS_LINES,
+  SERIES_LOSS_LINES_226,
   SERIES_WIN_LINES,
   SINGLE_GAME_LOSS_LINES,
   SINGLE_GAME_WIN_LINES,
@@ -2450,7 +2451,7 @@ function resolvePlayoffRoundInner(
   imprint(s, -0.1);
   const line = sayOr(
     s,
-    oneGame ? SINGLE_GAME_LOSS_LINES : SERIES_LOSS_LINES,
+    oneGame ? SINGLE_GAME_LOSS_LINES : usesCareerState(s) ? SERIES_LOSS_LINES_226 : SERIES_LOSS_LINES,
     { OPP: opponent.name, SCORE: lineScore },
     oneGame ? `Sconfitta $SCORE contro $OPP. Stagione finita.` : `Eliminati $SCORE da $OPP.`,
   );
