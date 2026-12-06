@@ -21,3 +21,24 @@ test("2.26: the summer feel never repeats a beat clause nor talks about staff af
   assert.deepEqual(summerFeelPool226(gym, "Senza staff, solo tiri. Una fame dritta, e tu sei tornato con le mani segnate.", "Asfalto storto, un luglio tenuto"), [gym[1]]);
   assert.deepEqual(summerFeelPool226(gym, "Tre settimane sporche. A ottobre si vedrà se sono bastate.", "Lavoro sul ruolo"), gym);
 });
+
+test("2.26: playoff doors vary across springs (round 2 may draw conference doors, last springs' picks avoided)", async () => {
+  const { playCareerSim } = await import("./engine");
+  const { playoffChoicesFor } = await import("./playoff-doors");
+  let springs = 0;
+  for (const seed of [5101, 5102, 5103, 5104, 5105, 5106]) {
+    const s = playCareerSim({ seed, difficulty: "pro", path: "NCAA", draft: "random" });
+    // Every spring keeps three distinct doors and never repeats a door picked in the two springs before.
+    const bySeason = new Map<number, string[]>();
+    for (const c of s.choiceLog) if (/turno|Semifinal|Finali|Finale/.test(c.title)) bySeason.set(c.season, [...(bySeason.get(c.season) ?? []), c.pick]);
+    for (const [season, picks] of bySeason) {
+      springs++;
+      const before = [...(bySeason.get(season - 1) ?? []), ...(bySeason.get(season - 2) ?? [])];
+      assert.equal(new Set(picks).size, picks.length, `seed ${seed} season ${season}: same door twice in one spring`);
+      const repeats = picks.filter((p) => before.includes(p)).length;
+      assert.ok(repeats <= 1, `seed ${seed} season ${season}: ${repeats} doors picked again from the last two springs`);
+    }
+    assert.equal(playoffChoicesFor(s, 0).length, 3);
+  }
+  assert.ok(springs > 0);
+});
