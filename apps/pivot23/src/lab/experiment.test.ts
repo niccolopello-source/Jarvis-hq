@@ -55,9 +55,9 @@ test("experiment absent keeps the no-hook fingerprints", () => {
   assert.equal(fp(23017, "2.24.0-beta"), "4909984f78f14b37");
   assert.equal(fp(23034, "2.24.0-beta"), "724c3c275f4cec8d");
   assert.equal(fp(23102, "2.24.0-beta"), "31d91edd56546a04");
-  assert.equal(fp(23017), "2cf838934158e24e");
-  assert.equal(fp(23034), "e5d5bb1df48c566f");
-  assert.equal(fp(23102), "4ac2c0f13207a5a5");
+  assert.equal(fp(23017), "b93c99fcc8444f08");
+  assert.equal(fp(23034), "cdad500def012102");
+  assert.equal(fp(23102), "f8760bcc9ad6bd01");
 });
 
 test("forced minutes move the recorded average without touching the played path", () => {
@@ -71,7 +71,7 @@ test("forced minutes move the recorded average without touching the played path"
   assert.equal(fp(23017, "2.22.0-beta"), "281950b4373c20fd");
   assert.equal(fp(23017, "2.23.0-beta"), "31e1e1c7f014d714");
   assert.equal(fp(23017, "2.24.0-beta"), "4909984f78f14b37");
-  assert.equal(fp(23017), "2cf838934158e24e");
+  assert.equal(fp(23017), "b93c99fcc8444f08");
 });
 
 test("work ethic stays locked and a forced injury costs games", () => {

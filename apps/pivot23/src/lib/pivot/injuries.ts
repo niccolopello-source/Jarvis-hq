@@ -10,7 +10,7 @@
  * Pure functions of seed + finished seasons + earlier injury ids: no RNG draw, so a reload or a
  * later recount gives the same answer, and older careers never reach this code.
  */
-import { RULES_INJURY_SINCE, seedHash, versionAtLeast } from "./tuning";
+import { RULES_INJURY_SINCE, TUNING, durabilityRef226, seedHash, usesExp226, versionAtLeast } from "./tuning";
 import { diffOf } from "./difficulty";
 import { NBA_TEAMS } from "./teams";
 import type { PlayerState } from "./types";
@@ -65,7 +65,7 @@ function seasonLoad(row: PlayerState["seasonHistory"][number] | undefined): numb
 }
 
 /** Probability that season n opens with a serious injury, from finished seasons only. */
-export function injuryHazard(s: Pick<PlayerState, "seasonHistory" | "usedEventIds" | "difficulty">, n: number): number {
+export function injuryHazard(s: Pick<PlayerState, "seasonHistory" | "usedEventIds" | "difficulty"> & Partial<Pick<PlayerState, "hidden" | "engineVersion">>, n: number): number {
   if (n < 2) return 0;
   const prev = s.seasonHistory[n - 2];
   if (!prev) return 0;
@@ -78,11 +78,16 @@ export function injuryHazard(s: Pick<PlayerState, "seasonHistory" | "usedEventId
   if (age >= 30) h += (age - 29) * 0.007; // age modifies the risk, it does not schedule it
   if (n - last <= 4) h += 0.03; // re-injury after a recent one
   // Harder difficulties hurt more often (sqrt: games lost already scale with d.injury).
+  // 2.26 expansion (durability lever): a fragile body breaks more often, a durable one less (bounded).
+  if (usesExp226(s, "durability") && Number.isFinite(s.hidden?.durability)) {
+    const D = TUNING.exp226.dur;
+    h *= Math.min(D.hazMax, Math.max(D.hazMin, 1 + (durabilityRef226(age) - s.hidden!.durability) * D.hazK));
+  }
   return Math.min(0.32, h * 1.15 * Math.sqrt(diffOf(s).injury));
 }
 
 /** The injury that opens season n of a 2.17+ career, or null. Rookie/rival/nation slots win. */
-export function loadInjuryAt(s: Pick<PlayerState, "seed" | "seasonHistory" | "usedEventIds" | "role" | "difficulty">, n: number): InjuryKind | null {
+export function loadInjuryAt(s: Pick<PlayerState, "seed" | "seasonHistory" | "usedEventIds" | "role" | "difficulty"> & Partial<Pick<PlayerState, "hidden" | "engineVersion">>, n: number): InjuryKind | null {
   const prior = priorInjuries(s, n);
   if (prior.length >= INJURY_MAX_PER_CAREER) return null;
   const last = prior.length ? Math.max(...prior.map((p) => p.season)) : -99;

@@ -203,6 +203,19 @@ export const TUNING = {
   engine226: "on" as "off" | "on",
   /** 2.26 award levers (only with engine226 "on" on a 2.26.0+ career). */
   awards226: { mvpHelpLeggenda: -2.5 },
+  /**
+   * 2.26 expansion levers (phase 2, Pello 6 Dec 2026: "continua ad espanderlo"). Each lever reads only 2.26.0+ careers with
+   * engine226 "on"; "off" gives the 2632082 behaviour bit for bit. Measured on clean holdouts (docs STATS-OVR-REBALANCE §11).
+   */
+  exp226: {
+    /** Durability moves games missed and the serious-injury hazard (it barely did: ±1 game a season). The reference is the
+     *  typical durability at that age (it rises with recovery summers: ~62 at 21, ~67 at 27, ~79 at 33, ~85 at 36; 1,200
+     *  careers, seeds 83.3M), so the lever separates fragile from durable peers without moving the average availability. */
+    durability: "on" as "off" | "on",
+    /** Also (Dallak review v4): the rookie roll is 48+randInt(0,12), so durability barely varies; 2.26 rolls rollBase+randInt(0,rollSpan)
+     *  (same single draw) and weighs it realW (2.24: 0.06) in realizationOf. */
+    dur: { c0: 62, k1: 0.9, k2: 2.0, missK: 0.35, hazK: 0.03, hazMin: 0.6, hazMax: 1.6, rollBase: 42, rollSpan: 24, realW: 0.06 },
+  },
 };
 
 export type Tuning = typeof TUNING;
@@ -299,6 +312,18 @@ export const ENGINE_226_SINCE = "2.26.0";
 /** ENGINE 2.26: TUNING.engine226 === "on" AND a 2.26.0+ career. Live careers (2.24.0-beta) never match. */
 export function usesEngine226(career: { engineVersion?: string }): boolean {
   return TUNING.engine226 === "on" && versionAtLeast(career.engineVersion, ENGINE_226_SINCE);
+}
+
+/** 2.26 durability lever: typical durability at this age (reference for games missed and the injury hazard). */
+export function durabilityRef226(age: number): number {
+  const D = TUNING.exp226.dur;
+  const a = Number.isFinite(age) ? age : 24;
+  return D.c0 + D.k1 * Math.min(6, Math.max(0, a - 21)) + D.k2 * Math.max(0, a - 27);
+}
+
+/** A phase-2 expansion lever of ENGINE 2.26 (TUNING.exp226): only 2.26.0+ careers with engine226 "on". */
+export function usesExp226(career: { engineVersion?: string }, lever: "durability"): boolean {
+  return usesEngine226(career) && TUNING.exp226[lever] === "on";
 }
 
 /** Career State model (career-state.ts): part of ENGINE 2.26. */

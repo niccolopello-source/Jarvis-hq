@@ -1,5 +1,5 @@
 
-import { A1_BARS_SINCE, TUNING, usesStatsOvr, usesOvrCurve, usesOvrCurve225, usesDepthMood225, usesCareerState, seedUnit, scriptSlotFor, scriptWindowsOf, seedHash, versionAtLeast, worldOf } from "./tuning";
+import { A1_BARS_SINCE, TUNING, usesStatsOvr, usesOvrCurve, usesOvrCurve225, usesDepthMood225, usesCareerState, seedUnit, scriptSlotFor, scriptWindowsOf, seedHash, versionAtLeast, worldOf, usesExp226, durabilityRef226 } from "./tuning";
 import { careerStateOf, careerStateSummer, choiceMorale } from "./career-state";
 import { INJURY_KINDS, INJURY_SEVERITY, loadInjuryAt, usesInjuryEvents, type InjuryKind } from "./injuries";
 import {
@@ -656,7 +656,9 @@ export function freshPlayer(
   }
   withPlayer(s, () => {
     s.hidden.clutch = 42 + randInt(0, 10);
-    s.hidden.durability = 48 + randInt(0, 12);
+    // 2.26 expansion (durability lever): a wider rookie roll, same single draw.
+    const durRoll = usesExp226({ engineVersion: potentialRulesVersion }, "durability") ? TUNING.exp226.dur : { rollBase: 48, rollSpan: 12 };
+    s.hidden.durability = durRoll.rollBase + randInt(0, durRoll.rollSpan);
     s.hidden.workEthic = 50 + randInt(0, 10);
     s.hidden.ego = 32 + randInt(0, 14);
     s.hidden.chemistry = 50 + randInt(0, 8);
@@ -1910,6 +1912,12 @@ export function draftOpportunity(pick: number, min: number): number {
   return 1 + (lot - 1) * minuteShare;
 }
 
+/** 2.26 expansion (durability lever): extra games missed (negative = fewer) against the typical durability at that age. */
+function durabilityMiss226(s: PlayerState): number {
+  if (!usesExp226(s, "durability")) return 0;
+  return (durabilityRef226(s.age) - s.hidden.durability) * TUNING.exp226.dur.missK;
+}
+
 function leagueGames(s: PlayerState) {
   return s.league === "EuroLega" ? 34 : 82;
 }
@@ -1943,7 +1951,8 @@ function simulateRegularSeasonInner(s: PlayerState, n: number): SeasonRow {
             (ovr >= 88 && s.age >= 31 ? 1.8 : 0) +
             ((100 - s.hidden.motor) / 100) * 3.2 +
             s.gamesPenalty +
-            missRoll) *
+            missRoll +
+            durabilityMiss226(s)) *
           d.injury *
           (games === 34 ? 0.55 : 1);
   const gp = Math.round(clamp(games - miss, games === 34 ? 16 : 24, games));
