@@ -335,3 +335,45 @@ difficoltà, IC 95%):**
 Un solo set da 1.000 fuori fascia (Esordio 23,3M: 7,6%, compatibile con il rumore). Le stime puntuali dell'OVR medio sono
 entro ±0,15; l'IC di All-Star tocca −0,17. Gli scarti di Pro, All-Star e Leggenda sono di fatto piatti (~0,56–0,62) e
 il loro ordine cambia da un set all'altro: è rumore di campione, il margine non va allargato (Dallak, Q2).
+
+## 11. Espansione 2.26 (fase 2, branch `grokbot/engine-226-expansion`, 6 dic 2026)
+
+Tutto vale solo per carriere 2.26 (`usesEngine226`); le carriere 2.24/2.25 restano identiche byte per byte
+(`GOLDEN_2_24`, pin 2.24, resume dei salvataggi). `SAVE_VERSION` resta 11: nessun campo nuovo nel salvataggio.
+
+**Leva 1, durabilità (`TUNING.exp226.durability`, on).** Prima la durabilità quasi non contava: tiro iniziale
+48+randInt(0,12) e peso 0,06 in `realizationOf` (review v4 di Dallak); le partite perse tra il terzo più fragile e il più
+resistente differivano di 1–2 punti percentuali. Ora:
+- tiro iniziale 42+randInt(0,24) (stessa singola estrazione, quindi gli altri tratti nascosti non cambiano);
+- partite perse: `(riferimento per età − durabilità) × 0,35` in più (o in meno) a stagione, dove il riferimento è la
+  durabilità tipica a quell'età (~62 a 21 anni, ~67 a 27, ~79 a 33): separa fragili e resistenti senza spostare la media;
+- il peso in `realizationOf` resta 0,06: a 0,12 nessun effetto misurabile sull'OVR (fragili/resistenti entro 0,1) e +0,03
+  sulla media;
+- il moltiplicatore sul rischio di infortunio serio è stato tolto (commit 989ffea): leggeva la durabilità corrente, e lo
+  slot ricalcolato a fine carriera non coincideva con quello giocato (`injuries.test` P1-INJ).
+
+Holdout 38,3M (mai usato; 5.000 carriere + 1.000 coppie per difficoltà, 2.24 sugli stessi semi). E / P / A / L:
+
+| | E | P | A | L |
+|---|---|---|---|---|
+| ≥ potenziale+3 | 9,6% | 10,7% | 10,1% | 10,3% |
+| OVR medio − 2.24 | −0,03 | −0,05 | −0,03 | +0,04 |
+| scarto buone−cattive | 0,86 | 0,60 | 0,55 | 0,57 |
+| quota partite giocate, terzo fragile / resistente | 0,916 / 0,968 | 0,838 / 0,930 | 0,793 / 0,909 | 0,742 / 0,886 |
+
+Disponibilità media rispetto alla 2.24: −0,6/−0,7 punti. Invarianti 0.
+
+**Leva 2, scambio accettato: NON tenuta.** Proposta di Dallak (morale dello spostamento −8 → −4, `chemAdj × 0,3` portato
+alla nuova squadra, `acceptTrade` invariato). Holdout 26,3M, 1.000 coppie accetta/rifiuta per difficoltà: −0,30/−0,20/−0,30/−0,21
+→ −0,26/−0,20/−0,26/−0,17. Nella 2.24 lo stesso confronto vale +0,04/+0,05; nella 2.25 circa −0,03. La penalità viene quasi
+tutta dalla fiducia del coach letta dal Career State (accettare la riporta a 48, rifiutare la alza di 5): con il peso della
+fiducia a zero scende a −0,12/−0,10/−0,07/−0,06. Una tregua sulla fiducia (lettura ≥ 64 per 3 stagioni in una squadra nuova)
+la porta a −0,13/−0,12/−0,05/−0,07 (holdout 28,3M), ma alza l'OVR medio di +0,24/+0,29/+0,34/+0,51 (fuori banda).
+La sola proposta di Dallak sposta l'OVR medio di +0,06/+0,08/+0,11/+0,11 (Leggenda +0,154, fuori da ±0,15; holdout 38,3M).
+Patch conservata fuori dal repository; decisione per Dallak e Pello.
+
+**Leva 3, spinta al ritiro 33–35: NON tenuta.** Bonus di uscita 33/34/35 = 0,03/0,06/0,09 avvicina l'età di ritiro alla 2.24
+(a 36 anni: 22% → 10% su Esordio), ma togliere le ultime stagioni basse alza l'OVR medio di +0,09/+0,13/+0,09/+0,25
+(insieme di taratura 60,3M). Servirebbe ricentrare `cBias`: è una ricalibrazione, non una leva.
+
+**Leva 4 (carico, salaryPct, budget di crescita):** solo proposta, nessuna modifica.
