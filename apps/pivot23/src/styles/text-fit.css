@@ -1,0 +1,32 @@
+/* Text/UI review 2026-12-06: small fit fixes on existing elements. No new layout or style. */
+
+/* Setup: the rounded name card (overflow: hidden) clipped the "10/32" counter at its right edge. */
+.group-card .name-count {
+  padding: 0 14px 8px;
+}
+
+/* Career header, last-season line: the numbers are bare text in a flex row. In Chinese
+   (overflow-wrap: anywhere) they broke one digit per line at 320 px ("10. / 0"). Keep the row on
+   one line; only the label gives way, with an ellipsis (as it already did under 360 px). */
+.career-chrome .hud-line {
+  white-space: nowrap;
+}
+.career-chrome .hud-line span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Narrow phones: Spanish tab labels ("Histo-ria") and nation names ("Es-paña", "Ale-ma-nia") were
+   hyphenated mid-word. Slightly tighter type and spacing so the words fit whole. */
+@media (max-width: 359px) {
+  .seg-track button {
+    font-size: 12.5px;
+    gap: 3px;
+  }
+  .nat-pill {
+    gap: 5px;
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+}
