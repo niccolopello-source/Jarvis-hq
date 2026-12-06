@@ -208,13 +208,13 @@ export const TUNING = {
    * engine226 "on"; "off" gives the 2632082 behaviour bit for bit. Measured on clean holdouts (docs STATS-OVR-REBALANCE §11).
    */
   exp226: {
-    /** Durability moves games missed and the serious-injury hazard (it barely did: ±1 game a season). The reference is the
+    /** Durability moves games missed (it barely did: ±1 game a season; the serious-injury slot reads finished seasons only, so it stays as before). The reference is the
      *  typical durability at that age (it rises with recovery summers: ~62 at 21, ~67 at 27, ~79 at 33, ~85 at 36; 1,200
      *  careers, seeds 83.3M), so the lever separates fragile from durable peers without moving the average availability. */
     durability: "on" as "off" | "on",
     /** Also (Dallak review v4): the rookie roll is 48+randInt(0,12), so durability barely varies; 2.26 rolls rollBase+randInt(0,rollSpan)
      *  (same single draw) and weighs it realW (2.24: 0.06) in realizationOf. */
-    dur: { c0: 62, k1: 0.9, k2: 2.0, missK: 0.35, hazK: 0.03, hazMin: 0.6, hazMax: 1.6, rollBase: 42, rollSpan: 24, realW: 0.06 },
+    dur: { c0: 62, k1: 0.9, k2: 2.0, missK: 0.35, rollBase: 42, rollSpan: 24, realW: 0.06 },
   },
 };
 
