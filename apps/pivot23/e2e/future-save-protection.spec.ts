@@ -33,7 +33,7 @@ for (const store of ["localStorage", "sessionStorage"] as const)
         page,
       }) => {
         const source = raw(
-            kind === "engine" ? "2.25.0-beta" : "2.24.0-beta",
+            kind === "engine" ? "2.27.0-beta" : "2.24.0-beta",
             kind === "schema" ? 3 : 2,
           ),
           value =

@@ -1,7 +1,8 @@
 
 /** Curva d'età, picco osservato 26–28, overall intero in display. */
 import { SIM } from "./config";
-import { TUNING, usesStatsOvr, injuryRetireBarsOf, minutesRetireBarOf, retireBarScaleOf, twilightBaseWearOf, usesBustB, usesBustB81, usesDecisions, usesRetireSpread, usesOvrCurve, usesOvrCurve225, ovrCurveOf, seedUnit } from "./tuning";
+import { TUNING, usesStatsOvr, injuryRetireBarsOf, minutesRetireBarOf, retireBarScaleOf, twilightBaseWearOf, usesBustB, usesBustB81, usesDecisions, usesRetireSpread, usesOvrCurve, usesOvrCurve225, usesCareerState, ovrCurveOf, seedUnit } from "./tuning";
+import { careerStateOvr, softLift, stateAddAt } from "./career-state";
 import { ROLES } from "./data";
 import { NAT_ORIGIN } from "./teams";
 import { rand } from "./rng";
@@ -439,7 +440,11 @@ export function refreshOverall(s: PlayerState) {
   const last0 = Array.isArray(s.seasonHistory) ? s.seasonHistory[s.seasonHistory.length - 1] : undefined;
   // 2.25: the experience term rides on top of the curve. Strip last season's share so it never compounds.
   const exp225 = usesOvrCurve225(s);
-  const last = last0 && exp225 ? { ...last0, overall: last0.overall - finite(s.expByAge?.[last0.age], 0) } : last0;
+  const cs226 = usesCareerState(s);
+  // 2.26: the Career State share is stripped the same way (transient + persistent + potential shift).
+  const last = last0 && (exp225 || cs226)
+    ? { ...last0, overall: last0.overall - (exp225 ? finite(s.expByAge?.[last0.age], 0) : 0) - (cs226 ? stateAddAt(s, last0.age) : 0) }
+    : last0;
   if (last && Number.isFinite(last.overall)) {
     const cap = yoyCap(s.age);
     o = clamp(o, last.overall - cap, last.overall + cap);
@@ -471,6 +476,7 @@ export function refreshOverall(s: PlayerState) {
   }
   let potCeil = finite(s.potential, 76) + 1.4;
   let weakW = 0;
+  let expLift = 0;
   if (usesOvrCurve225(s)) {
     // 2.25: soft floor for low-potential careers (no more identical weak peaks): a seed-spread ceiling that fades out by floorUntilPot.
     const f = TUNING.ovrCurve225;
@@ -494,13 +500,39 @@ export function refreshOverall(s: PlayerState) {
     s.expByAge = { ...(s.expByAge ?? {}), [age]: e };
     o += e;
     // Low-potential careers keep the downside but cannot climb over their talent ceiling.
-    potCeil += Math.max(0, e) * (1 - weakW);
+    expLift = Math.max(0, e) * (1 - weakW);
+    potCeil += expLift;
+  }
+  if (cs226) {
+    // 2.26: Career State (choices, morale, trust, chemistry, momentum, rivalry) after every clamp, with its own caps.
+    // The talent ceiling moves with the dynamic potential and may be passed a little (moderate overshoot).
+    const start = startOverallOf(s);
+    const pot = finite(s.potential, 76);
+    const progress = pot > start + 0.5 ? (o - start) / (pot - start) : 1;
+    const { add, ceilLift } = careerStateOvr(s, progress);
+    o += add;
+    // Total lift over potential+1.4 (experience + state), softly capped per difficulty (liftSoft).
+    potCeil += ceilLift;
+    const lift = expLift + ceilLift;
+    const soft = softLift(s, lift);
+    if (soft !== lift) potCeil += soft - lift;
+    // The state share moves from year to year: the shown OVR keeps the same year-on-year cap as the base.
+    if (last0 && Number.isFinite(last0.overall)) {
+      const cap = yoyCap(s.age);
+      o = clamp(o, last0.overall - cap, last0.overall + cap);
+      // After the apex age the 2.24 curve lets a hot year tick up by at most 2: the state share keeps that rule.
+      if (Number.isFinite(s.apexAge) && last0.age >= s.apexAge) o = Math.min(o, last0.overall + 2);
+    }
   }
   let shown = displayOverall(Number.isFinite(o) ? o : startOverallOf(s));
   if (shown > potCeil) shown = Math.floor(potCeil);
   s.overall = clamp(shown, SIM.overall.min, SIM.overall.max);
   if (!Number.isFinite(s.peakOverall) || s.overall > s.peakOverall) s.peakOverall = s.overall;
-  if (s.peakOverall > potCeil) s.peakOverall = Math.floor(potCeil);
+  if (s.peakOverall > potCeil) {
+    s.peakOverall = Math.floor(potCeil);
+    // 2.26: the ceiling moves with the Career State, so a lower ceiling never erases a season already played.
+    if (cs226) s.peakOverall = Math.max(s.peakOverall, s.overall, ...(s.seasonHistory ?? []).map((r) => finite(r.overall, 0)));
+  }
   return s.overall;
 }
 

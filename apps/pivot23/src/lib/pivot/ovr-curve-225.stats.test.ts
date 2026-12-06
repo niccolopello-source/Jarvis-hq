@@ -4,12 +4,12 @@ import { advanceCareerSim, openCareerSim } from "./engine";
 import { careerEndAge, displayOverall } from "./peak";
 import { ENGINE_VERSION } from "./config";
 
-// 2.25 career shape (not active: ENGINE_VERSION stays 2.24). Full 1500/path run: scripts/ovr-curve-225-summary.ts.
+// 2.25 career shape (never shipped alone: 2.26.0, live since #172, includes it). Full 1500/path run: scripts/ovr-curve-225-summary.ts.
 const roles = ["PG", "SG", "SF", "PF", "C"] as const;
 const diffs = ["esordio", "pro", "allstar", "leggenda"] as const;
 const N = 450;
 
-test("2.25 is not active", () => assert.match(ENGINE_VERSION, /^2\.24\./));
+test("2.25 never ships alone: the running engine is 2.26", () => assert.match(ENGINE_VERSION, /^2\.26\./));
 
 for (const path of ["NCAA", "Europa", "G-League"] as const) {
   test(`2.25 retirement shape (${path})`, () => {

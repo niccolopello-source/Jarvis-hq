@@ -265,3 +265,73 @@ una risalita ≤2 (mai sopra il picco di carriera); casi fissi «sano a 35 conti
 **Nota per i giocatori**
 - IT: «Nuove carriere: l'overall cresce e cala in modo più naturale, con stagioni calde e fredde e ritiri tra 33 e 36 anni. Le carriere in corso non cambiano.»
 - EN: "New careers: overall rises and falls more naturally, with hot and cold seasons and retirements between 33 and 36. Careers in progress don't change."
+
+## 9. Attivazione 2.26.0-beta (Career State, #172, 1 dic 2026)
+
+`ENGINE_VERSION` passa a `2.26.0-beta` e `TUNING.engine226` a `"on"`: solo le carriere nuove usano il Career State.
+`SAVE_VERSION` resta 11; i salvataggi 2.24 tengono il loro `engineVersion` e riprendono byte per byte come su main
+(`legacy-saves.test.ts`, hash registrati su main ffb6517 per 4 seed, una per difficoltà). Nessun salvataggio 2.25 esiste
+in produzione (main lo rifiutava come motore futuro).
+
+**Correzioni emerse dal bump (solo carriere 2.26):** con 2.26 di default il test delle invarianti (320 carriere) falliva:
+- «peak below a season overall»: il tetto si muove con il Career State e tagliava `peakOverall` sotto una stagione già
+  giocata (anche 2.25 ha lo stesso difetto; resta invariata perché non è mai stata attiva). Ora il taglio non scende sotto
+  il massimo OVR già registrato.
+- «overall moved 7 in a year»: la quota di stato cambiava da un anno all'altro fuori dal limite annuale. Ora l'OVR
+  mostrato rispetta lo stesso limite annuale (`yoyCap`) rispetto alla stagione precedente.
+- Il settle della stagione è idempotente (`cs.settled`): una seconda chiamata nella stessa stagione non cambia nulla.
+
+Misura 15.3M (1000 carriere per difficoltà) su 65f4707 e con le correzioni: OVR medio invariato (entro ±0,16 da 2.24);
+la quota di carriere con una stagione ≥ potenziale+3 resta 14,3/15,3/14,5/12,3% (prima 14,6/15,7/14,6/12,5%). Il
+11,3/12,4/10,7/10,7% misurato prima su `peakOverall` era sottostimato dal taglio del picco.
+
+**Test aggiornati per il bump:** golden 2.24 fissato a 2.24.0-beta (`GOLDEN_2_24`, uguale al vecchio `GOLDEN`), nuovi
+valori 2.26; fingerprint di `experiment.test.ts` fissati a 2.24.0-beta; test di versione su 2.26.0-beta; versione
+«futura» dei test di protezione portata a 2.27.0; il test di scambio di `replayability.test.ts` cerca il primo seed con
+un'offerta di scambio invece di un seed fisso.
+
+## 10. Ricalibrazione 2.26 (6 dic 2026, mandato Pello: banda 8–12% a potenziale+3)
+
+**Causa dell'eccesso.** Nelle carriere 2.26 il tetto del talento è potenziale+1,4 più il termine esperienza 2.25 (fino a
+2,6) più lo spostamento di potenziale e lo sforamento del Career State: i due canali si sommavano e il 15–18% delle carriere
+casuali chiudeva con il picco salvato ≥ potenziale+3.
+
+**Modifiche (solo carriere 2.26, `career-state.ts` / `peak.ts`):**
+- `liftSoft` per difficoltà (3,0 / 3,0 / 2,6 / 3,0): il sollevamento totale del tetto sopra potenziale+1,4 passa da
+  `K·tanh(lift/K)`. Assente = comportamento precedente bit per bit.
+- All-Star: `overCap` 0,6 (come Leggenda), `pos` 1,15, `neg` 1,35, per alzare lo scarto di All-Star (prima sotto Leggenda).
+- `cBias` ricentrato: 0,15 / 0,074 / 0 / −0,039.
+- Regola post-apice: dopo l'età di apice la quota di stato non fa salire l'OVR di più di 2 sulla stagione prima.
+  È una regola nuova, solo 2.26, più stretta della curva 2.24 (dove dopo i 28 anni il limite annuo è `yoyOld` = 3);
+  il test delle invarianti aveva trovato un seed con +3 dopo l'apice.
+
+**Misura** (`/workspace/e226-sims/v2/tune.sh`, `measure.mts`, `analyze2.py`): tarata su 7,3M, poi verificata su
+16,3M–20,3M, 5.000 carriere casuali e 2.000 coppie buone/cattive per difficoltà (circa 75.000 stagioni casuali per
+difficoltà). **16,3M–20,3M non è un holdout pulito:** i set 16–18M sono stati guardati durante il ritocco di `cBias`.
+Esordio / Pro / All-Star / Leggenda:
+
+| | E | P | A | L |
+|---|---|---|---|---|
+| ≥ potenziale+3 (picco salvato) | 9,0% | 10,8% | 10,3% | 10,6% |
+| OVR medio − 2.24 | −0,01 | −0,04 | −0,05 | +0,05 |
+| scarto buone−cattive (media) | 0,87 | 0,63 | 0,60 | 0,55 |
+| scarto sul picco | 0,59 | 0,59 | 0,57 | 0,55 |
+
+Sui singoli set da 1.000 carriere la quota va da 8,1% a 12,8% (2 casi su 20 a 12,8%) e lo scarto medio OVR fino a
++0,23 (Leggenda 20,3M): rumore di campione (errore standard ~1 punto). Invarianti su 10.000 carriere di default
+(41M): 0 salti >6, 0 picchi sotto una stagione, 0 risalite >2 dopo l'apice, 0 età >36, `cs` ≤ 187 B.
+Carriere 2.24: golden `GOLDEN_2_24` e resume dei salvataggi invariati.
+
+**Holdout pulito (review v4 di Dallak, 21,3M–25,3M, semi mai visti in taratura; 5.000 carriere + 2.000 coppie per
+difficoltà, IC 95%):**
+
+| | E | P | A | L |
+|---|---|---|---|---|
+| ≥ potenziale+3 (Wilson 95%) | 8,7% (7,9–9,5) | 10,5% (9,7–11,4) | 10,3% (9,4–11,1) | 10,4% (9,5–11,2) |
+| OVR medio − 2.24 (IC 95%) | −0,04 (−0,10; 0,01) | −0,08 (−0,14; −0,02) | −0,10 (−0,17; −0,04) | +0,06 (−0,01; 0,13) |
+| scarto buone−cattive (media) | 0,87 | 0,56 | 0,62 | 0,58 |
+| scarto sul picco | 0,58 | 0,51 | 0,61 | 0,62 |
+
+Un solo set da 1.000 fuori fascia (Esordio 23,3M: 7,6%, compatibile con il rumore). Le stime puntuali dell'OVR medio sono
+entro ±0,15; l'IC di All-Star tocca −0,17. Gli scarti di Pro, All-Star e Leggenda sono di fatto piatti (~0,56–0,62) e
+il loro ordine cambia da un set all'altro: è rumore di campione, il margine non va allargato (Dallak, Q2).
