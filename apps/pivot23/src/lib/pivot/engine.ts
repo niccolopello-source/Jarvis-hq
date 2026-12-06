@@ -3195,6 +3195,22 @@ export function verdictOf(s: PlayerState) {
     closing = "Una carriera onesta, fatta di minuti guadagnati, non regalati.";
     card = "bronze";
   }
+  // 2.26: the score above ignores bench awards and a lost Finals, so three Sixth Man of the Year and a Finals run could
+  // close as "Carriera in ombra". 2.26 careers keep at least a rotation verdict with one Sixth Man or a Finals appearance,
+  // and at least "Comprimario solido" with two or more Sixth Man (older careers: unchanged).
+  if (usesCareerState(s)) {
+    const sixth = s.seasonHistory.filter((r) => (r.awards ?? []).includes("Sixth Man")).length;
+    const finals = s.seasonHistory.some((r) => r.playoff === "Campione" || /^Elim\. (?:Finali NBA|Finale Eurolega) /.test(r.playoff ?? ""));
+    if (sixth >= 2 && (verdict === "Carriera in ombra" || verdict === "Giocatore di rotazione")) {
+      verdict = "Comprimario solido";
+      closing = "Il compagno che ogni squadra da titolo vorrebbe avere accanto.";
+      card = "silver";
+    } else if ((sixth >= 1 || finals) && verdict === "Carriera in ombra") {
+      verdict = "Giocatore di rotazione";
+      closing = "Una carriera onesta, fatta di minuti guadagnati, non regalati.";
+      card = "bronze";
+    }
+  }
   const origin: Record<string, string> = {
     NCAA: " Tutto è partito da un campus universitario.",
     Europa: " Il ragazzo cresciuto in Europa è arrivato più lontano di quanto molti immaginassero.",

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SERIES_LOSS_LINES, SERIES_LOSS_LINES_226 } from "./league";
+import type { PlayerState } from "./types";
 
 // 2.26 narrative fixes (text review #173, 6 Dec 2026). Every fix is gated on 2.26 careers: 2.24 careers keep text and draws.
 
@@ -41,4 +42,16 @@ test("2.26: playoff doors vary across springs (round 2 may draw conference doors
     assert.equal(playoffChoicesFor(s, 0).length, 3);
   }
   assert.ok(springs > 0);
+});
+
+test("2.26: Sixth Man of the Year and a Finals run never close as 'Carriera in ombra' (2.24 unchanged)", async () => {
+  const { verdictOf } = await import("./engine");
+  const row = (awards: string[], playoff = "Fuori") => ({ ppg: 8, awards, playoff });
+  const mk = (engineVersion: string, rows: ReturnType<typeof row>[]) =>
+    ({ engineVersion, difficulty: "pro", seasonHistory: rows, peakOverall: 68, mvpCount: 0, titleCount: 0, fmvpCount: 0, allNbaCount: 0, allStarCount: 0, dpoyCount: 0, roy: false, originPath: "NCAA" }) as unknown as PlayerState;
+  const three = [row(["Sixth Man"]), row(["Sixth Man"]), row(["Sixth Man"], "Elim. Finali NBA 2-4"), row([])];
+  assert.equal(verdictOf(mk("2.24.0-beta", three)).verdict, "Carriera in ombra", "2.24 keeps its verdict");
+  assert.equal(verdictOf(mk("2.26.0-beta", three)).verdict, "Comprimario solido");
+  assert.equal(verdictOf(mk("2.26.0-beta", [row([], "Elim. Finali NBA 1-4"), row([])])).verdict, "Giocatore di rotazione");
+  assert.equal(verdictOf(mk("2.26.0-beta", [row([]), row([])])).verdict, "Carriera in ombra");
 });
