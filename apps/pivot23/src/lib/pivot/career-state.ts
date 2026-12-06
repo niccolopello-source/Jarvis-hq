@@ -30,7 +30,11 @@ export interface CareerState226 {
   settled?: number;
 }
 
-type Diff = { trMax: number; pos: number; neg: number; permCap: number; totalCap: number; cBias: number; moraleRho: number; overCap: number; potGain?: number; potCap?: number };
+type Diff = {
+  trMax: number; pos: number; neg: number; permCap: number; totalCap: number; cBias: number; moraleRho: number; overCap: number; potGain?: number; potCap?: number;
+  /** Soft cap K on the total ceiling lift above potential+1.4 (experience + potential shift + overshoot): K * tanh(lift / K). */
+  liftSoft?: number;
+};
 
 export const CS226 = {
   center: { morale: 56, coachTrust: 57, teamChemistry: 58, momentum: 50, rivalry: 18 },
@@ -67,10 +71,15 @@ export const CS226 = {
     // All-Star / Leggenda: Dallak's option C (review v2), keeps the difficulty scale monotone: All-Star trMax 2.0, pos 1.05,
     // neg 1.25, permCap 2.8, totalCap 3.8; Leggenda trMax 1.9, pos 1.0, neg 1.35, permCap 2.6, totalCap 3.6.
     // Optional per-difficulty potGain / potCap override the global potential lever; none is set (Dallak review v3).
-    esordio: { trMax: 2.2, pos: 1.1, neg: 0.8, permCap: 3.0, totalCap: 4.5, cBias: 0.155, moraleRho: 0.5, overCap: 0.05 },
-    pro: { trMax: 2.0, pos: 1.0, neg: 1.0, permCap: 3.0, totalCap: 4.0, cBias: 0.079, moraleRho: 0.6, overCap: 0.1 },
-    allstar: { trMax: 2.0, pos: 1.05, neg: 1.25, permCap: 2.8, totalCap: 3.8, cBias: -0.02, moraleRho: 0.65, overCap: 0 },
-    leggenda: { trMax: 1.9, pos: 1.0, neg: 1.35, permCap: 2.6, totalCap: 3.6, cBias: -0.025, moraleRho: 0.7, overCap: 0.6 },
+    // Recalibration (6 Dec 2026, Pello: band 8-12% at potential+3 on the real stored peak): the experience term
+    // (up to 2.6) and the state lift stacked over potential+1.4, so 12-18% of careers passed potential+3. liftSoft
+    // softly caps the total lift (3.0 / 3.0 / 2.6 / 3.0); All-Star gets the Leggenda overshoot 0.6 and pos 1.15 /
+    // neg 1.35 so the good-bad gap stays monotone (E > P > A > L); cBias re-centred on the 2.24 mean OVR.
+    // Tuned on 7.3M, checked on 16.3M-20.3M (5,000 careers + 2,000 paired per difficulty).
+    esordio: { trMax: 2.2, pos: 1.1, neg: 0.8, permCap: 3.0, totalCap: 4.5, cBias: 0.15, moraleRho: 0.5, overCap: 0.05, liftSoft: 3.0 },
+    pro: { trMax: 2.0, pos: 1.0, neg: 1.0, permCap: 3.0, totalCap: 4.0, cBias: 0.074, moraleRho: 0.6, overCap: 0.1, liftSoft: 3.0 },
+    allstar: { trMax: 2.0, pos: 1.15, neg: 1.35, permCap: 2.8, totalCap: 3.8, cBias: 0, moraleRho: 0.65, overCap: 0.6, liftSoft: 2.6 },
+    leggenda: { trMax: 1.9, pos: 1.0, neg: 1.35, permCap: 2.6, totalCap: 3.6, cBias: -0.039, moraleRho: 0.7, overCap: 0.6, liftSoft: 3.0 },
   } as Record<DifficultyId, Diff>,
 };
 
@@ -217,6 +226,13 @@ export function transientAt(s: PlayerState, age: number): number {
  * transient + persistent + the reached part of the potential shift, clamped by the difficulty's total cap.
  * `progress` is how much of the start->potential gap the player has closed (0..1).
  */
+/** 2.26: the ceiling lift above potential+1.4 (experience + Career State), softly capped per difficulty when liftSoft is set. */
+export function softLift(s: PlayerState, lift: number): number {
+  const k = CS226.difficulty[diffId(s)].liftSoft;
+  if (!(typeof k === "number" && k > 0) || lift <= 0) return lift;
+  return r2(k * Math.tanh(lift / k));
+}
+
 export function careerStateOvr(s: PlayerState, progress: number): { add: number; ceilLift: number } {
   const d = diffId(s);
   const cs = careerStateOf(s);

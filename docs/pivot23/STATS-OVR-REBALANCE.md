@@ -289,3 +289,33 @@ la quota di carriere con una stagione ≥ potenziale+3 resta 14,3/15,3/14,5/12,3
 valori 2.26; fingerprint di `experiment.test.ts` fissati a 2.24.0-beta; test di versione su 2.26.0-beta; versione
 «futura» dei test di protezione portata a 2.27.0; il test di scambio di `replayability.test.ts` cerca il primo seed con
 un'offerta di scambio invece di un seed fisso.
+
+## 10. Ricalibrazione 2.26 (6 dic 2026, mandato Pello: banda 8–12% a potenziale+3)
+
+**Causa dell'eccesso.** Nelle carriere 2.26 il tetto del talento è potenziale+1,4 più il termine esperienza 2.25 (fino a
+2,6) più lo spostamento di potenziale e lo sforamento del Career State: i due canali si sommavano e il 15–18% delle carriere
+casuali chiudeva con il picco salvato ≥ potenziale+3.
+
+**Modifiche (solo carriere 2.26, `career-state.ts` / `peak.ts`):**
+- `liftSoft` per difficoltà (3,0 / 3,0 / 2,6 / 3,0): il sollevamento totale del tetto sopra potenziale+1,4 passa da
+  `K·tanh(lift/K)`. Assente = comportamento precedente bit per bit.
+- All-Star: `overCap` 0,6 (come Leggenda), `pos` 1,15, `neg` 1,35, per tenere la scala degli scarti monotona.
+- `cBias` ricentrato: 0,15 / 0,074 / 0 / −0,039.
+- Regola post-apice: dopo l'età di apice la quota di stato non fa salire l'OVR di più di 2 sulla stagione prima
+  (stessa regola della curva 2.24; il test delle invarianti l'aveva trovata violata da un seed).
+
+**Misura** (`/workspace/e226-sims/v2/tune.sh`, `measure.mts`, `analyze2.py`): tarata su 7,3M, verificata su 5 set mai
+usati 16,3M–20,3M, 5.000 carriere casuali e 2.000 coppie buone/cattive per difficoltà (circa 75.000 stagioni casuali
+per difficoltà). Esordio / Pro / All-Star / Leggenda:
+
+| | E | P | A | L |
+|---|---|---|---|---|
+| ≥ potenziale+3 (picco salvato) | 9,0% | 10,8% | 10,3% | 10,6% |
+| OVR medio − 2.24 | −0,01 | −0,04 | −0,05 | +0,05 |
+| scarto buone−cattive (media) | 0,87 | 0,63 | 0,60 | 0,55 |
+| scarto sul picco | 0,59 | 0,59 | 0,57 | 0,55 |
+
+Sui singoli set da 1.000 carriere la quota va da 8,1% a 12,8% (2 casi su 20 a 12,8%) e lo scarto medio OVR fino a
++0,23 (Leggenda 20,3M): rumore di campione (errore standard ~1 punto). Invarianti su 10.000 carriere di default
+(41M): 0 salti >6, 0 picchi sotto una stagione, 0 risalite >2 dopo l'apice, 0 età >36, `cs` ≤ 187 B.
+Carriere 2.24: golden `GOLDEN_2_24` e resume dei salvataggi invariati.

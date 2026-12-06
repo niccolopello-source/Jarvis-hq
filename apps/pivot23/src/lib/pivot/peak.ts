@@ -2,7 +2,7 @@
 /** Curva d'età, picco osservato 26–28, overall intero in display. */
 import { SIM } from "./config";
 import { TUNING, usesStatsOvr, injuryRetireBarsOf, minutesRetireBarOf, retireBarScaleOf, twilightBaseWearOf, usesBustB, usesBustB81, usesDecisions, usesRetireSpread, usesOvrCurve, usesOvrCurve225, usesCareerState, ovrCurveOf, seedUnit } from "./tuning";
-import { careerStateOvr, stateAddAt } from "./career-state";
+import { careerStateOvr, softLift, stateAddAt } from "./career-state";
 import { ROLES } from "./data";
 import { NAT_ORIGIN } from "./teams";
 import { rand } from "./rng";
@@ -476,6 +476,7 @@ export function refreshOverall(s: PlayerState) {
   }
   let potCeil = finite(s.potential, 76) + 1.4;
   let weakW = 0;
+  let expLift = 0;
   if (usesOvrCurve225(s)) {
     // 2.25: soft floor for low-potential careers (no more identical weak peaks): a seed-spread ceiling that fades out by floorUntilPot.
     const f = TUNING.ovrCurve225;
@@ -499,7 +500,8 @@ export function refreshOverall(s: PlayerState) {
     s.expByAge = { ...(s.expByAge ?? {}), [age]: e };
     o += e;
     // Low-potential careers keep the downside but cannot climb over their talent ceiling.
-    potCeil += Math.max(0, e) * (1 - weakW);
+    expLift = Math.max(0, e) * (1 - weakW);
+    potCeil += expLift;
   }
   if (cs226) {
     // 2.26: Career State (choices, morale, trust, chemistry, momentum, rivalry) after every clamp, with its own caps.
@@ -509,11 +511,17 @@ export function refreshOverall(s: PlayerState) {
     const progress = pot > start + 0.5 ? (o - start) / (pot - start) : 1;
     const { add, ceilLift } = careerStateOvr(s, progress);
     o += add;
+    // Total lift over potential+1.4 (experience + state), softly capped per difficulty (liftSoft).
     potCeil += ceilLift;
+    const lift = expLift + ceilLift;
+    const soft = softLift(s, lift);
+    if (soft !== lift) potCeil += soft - lift;
     // The state share moves from year to year: the shown OVR keeps the same year-on-year cap as the base.
     if (last0 && Number.isFinite(last0.overall)) {
       const cap = yoyCap(s.age);
       o = clamp(o, last0.overall - cap, last0.overall + cap);
+      // After the apex age the 2.24 curve lets a hot year tick up by at most 2: the state share keeps that rule.
+      if (Number.isFinite(s.apexAge) && last0.age >= s.apexAge) o = Math.min(o, last0.overall + 2);
     }
   }
   let shown = displayOverall(Number.isFinite(o) ? o : startOverallOf(s));

@@ -164,3 +164,18 @@ test("settleCareerMemory and the season sim ignore morale/coachTrust via depth22
   assert.notEqual(season(false, 25), season(false, 90));
   assert.equal(season(true, 25), season(true, 90));
 });
+
+test("2.26 recalibration: the ceiling lift is softly capped per difficulty and never changes a negative lift", async () => {
+  const { softLift } = await import("./career-state");
+  for (const difficulty of DIFFS) {
+    const k = CS226.difficulty[difficulty].liftSoft!;
+    assert.ok(k > 0, difficulty);
+    const s = { difficulty } as PlayerState;
+    for (const lift of [0.5, 1.6, 3, 6, 20]) {
+      const v = softLift(s, lift);
+      assert.ok(v <= lift + 1e-9 && v < k + 1e-9, `${difficulty} ${lift} -> ${v}`);
+    }
+    assert.equal(softLift(s, -1.2), -1.2);
+    assert.equal(softLift(s, 0), 0);
+  }
+});
