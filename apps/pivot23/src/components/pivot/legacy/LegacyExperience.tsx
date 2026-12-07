@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { CourtMark, TeamMark } from "@/components/pivot/TeamMark";
-import { useLang } from "@/lib/pivot/i18n";
+import { t, useLang } from "@/lib/pivot/i18n";
 import { nationLabel, playoffResultLabel, roleLabel } from "@/lib/pivot/labels";
 import { nx } from "@/lib/pivot/narrative";
 import { buildLegacyReport, cardFaceOf, type CardFace, type LegacyReport } from "@/lib/pivot/legacy-report";
@@ -166,8 +166,32 @@ function FrameCollection({
 }
 
 
+function ClosingCoda({ onNewLife, onHome }: { onNewLife?: () => void; onHome?: () => void }) {
+  const lang = useLang();
+  if (!onNewLife && !onHome) return null;
+  return (
+    <section className="lc-coda" data-career-coda aria-labelledby="lc-coda-title">
+      <p className="lc-coda-kicker">{lt("closeKicker", lang)}</p>
+      <h3 className="lc-coda-title" id="lc-coda-title">{lt("closeTitle", lang)}</h3>
+      <p className="lc-coda-slogan">{lt("closeSlogan", lang)}</p>
+      <div className="lc-coda-actions">
+        {onNewLife ? (
+          <button type="button" className="primary-btn" data-coda-newlife onClick={onNewLife}>
+            {t("newLife", lang)}
+          </button>
+        ) : null}
+        {onHome ? (
+          <button type="button" className="ghost-btn" data-coda-home onClick={onHome}>
+            {lt("closeHome", lang)}
+          </button>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
 /** Career Card + Legacy Report for one finished career. Loaded lazily from PivotApp. */
-export function LegacyExperience({ entry, reveal = false }: { entry: ArchiveCareer; reveal?: boolean }) {
+export function LegacyExperience({ entry, reveal = false, onNewLife, onHome }: { entry: ArchiveCareer; reveal?: boolean; onNewLife?: () => void; onHome?: () => void }) {
   const lang = useLang();
   const report = useMemo(() => buildLegacyReport(entry), [entry]);
   const face = useMemo(() => cardFaceOf(report), [report]);
@@ -190,27 +214,30 @@ export function LegacyExperience({ entry, reveal = false }: { entry: ArchiveCare
   return (
     <div className="legacy-experience">
       {ceremony ? <CeremonyView face={face} onContinue={closeCeremony} /> : null}
-      <div className="lc-stage">
-        <div className="lc-col-card">
-          <LegacyCardView face={face} theme={theme} careerId={entry.careerId} />
-          {/* Share sits next to the card, never on the PNG. The exported image still uses the kept theme, not a preview. */}
-          <CareerShareBar face={face} theme={theme} />
-        </div>
-        <div className="lc-col-side">
-          {!ceremony ? (
-            <button type="button" className="ghost-btn lc-replay" data-ceremony-replay onClick={() => setCeremony(true)}>
-              {lt("ceremonyReplay", lang)}
-            </button>
-          ) : null}
-          <div className="lc-unlock" data-frame-unlock>
-            <i className="lc-gem" data-foil={theme.foil} aria-hidden="true" />
-            <div>
-              <p className="lc-unlock-kicker">{lt("unlockKicker", lang)}</p>
-              <p className="lc-unlock-body">{lt("unlockBody", lang, { name: theme.name[lang] ?? theme.name.en })}</p>
-            </div>
+      <div className="lc-finale">
+        <div className="lc-stage">
+          <div className="lc-col-card">
+            <LegacyCardView face={face} theme={theme} careerId={entry.careerId} />
+            {/* Share sits next to the card, never on the PNG. The exported image still uses the kept theme, not a preview. */}
+            <CareerShareBar face={face} theme={theme} />
           </div>
-          <FrameCollection themeId={themeId} facts={facts} onPick={pick} />
+          {!ceremony ? <ClosingCoda onNewLife={onNewLife} onHome={onHome} /> : null}
         </div>
+      </div>
+      <div className="lc-col-side">
+        {!ceremony ? (
+          <button type="button" className="ghost-btn lc-replay" data-ceremony-replay onClick={() => setCeremony(true)}>
+            {lt("ceremonyReplay", lang)}
+          </button>
+        ) : null}
+        <div className="lc-unlock" data-frame-unlock>
+          <i className="lc-gem" data-foil={theme.foil} aria-hidden="true" />
+          <div>
+            <p className="lc-unlock-kicker">{lt("unlockKicker", lang)}</p>
+            <p className="lc-unlock-body">{lt("unlockBody", lang, { name: theme.name[lang] ?? theme.name.en })}</p>
+          </div>
+        </div>
+        <FrameCollection themeId={themeId} facts={facts} onPick={pick} />
       </div>
       <LegacyReportView report={report} uid={uid} />
       {report.simulated ? <p className="lr-muted">{lt("simulated", lang)}</p> : null}

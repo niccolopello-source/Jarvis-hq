@@ -100,22 +100,31 @@ test("archive reopen does not autoplay the ceremony; Prisma from real seed 26 is
   await shot(page, "end-career-mobile-390-full");
 });
 
-test("desktop 1440: ceremony, then figurine with the frame collection beside it", async ({ page }) => {
+test("desktop 1440: ceremony, then figurine with the closing section beside it", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openHofArchive(page);
   const card = page.getByRole("region", { name: "Career Card" });
   await expect(card).toHaveAttribute("data-theme", "prisma");
   const collection = page.locator("[data-frame-collection]");
   await expect(collection).toBeVisible();
+  const coda = page.locator("[data-career-coda]");
+  await expect(coda).toBeVisible();
   const sideBySide = await page.evaluate(() => {
     const stage = document.querySelector(".lc-stage") as HTMLElement | null;
     const cardEl = document.querySelector("[data-career-card]") as HTMLElement | null;
-    const frames = document.querySelector("[data-frame-collection]") as HTMLElement | null;
-    if (!stage || !cardEl || !frames) return false;
+    const codaEl = document.querySelector("[data-career-coda]") as HTMLElement | null;
+    if (!stage || !cardEl || !codaEl) return false;
     const s = getComputedStyle(stage);
-    return s.gridTemplateColumns.split(" ").filter(Boolean).length >= 2 && cardEl.getBoundingClientRect().right <= frames.getBoundingClientRect().left + 1;
+    return s.gridTemplateColumns.split(" ").filter(Boolean).length >= 2 && cardEl.getBoundingClientRect().right <= codaEl.getBoundingClientRect().left + 1;
   });
   expect(sideBySide).toBe(true);
+  const collectionBelow = await page.evaluate(() => {
+    const finale = document.querySelector(".lc-finale") as HTMLElement | null;
+    const frames = document.querySelector("[data-frame-collection]") as HTMLElement | null;
+    if (!finale || !frames) return false;
+    return frames.getBoundingClientRect().top >= finale.getBoundingClientRect().bottom - 1;
+  });
+  expect(collectionBelow).toBe(true);
   await page.locator("[data-ceremony-replay]").click();
   await expect(page.locator("[data-ceremony]")).toBeVisible();
   const ceremonyCols = await page.evaluate(() => {
@@ -240,4 +249,79 @@ test("Oswald is used only on the player name and numbers; the ceremony title sta
   });
   expect(loaded).toBe(true);
   expect(externalFonts).toEqual([]);
+});
+
+test("after the figurine, a closing section sits below the share bar with Nuova vita and home", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openHofArchive(page);
+  const card = page.getByRole("region", { name: "Career Card" });
+  await expect(card).toBeVisible();
+  const coda = page.locator("[data-career-coda]");
+  await expect(coda).toBeVisible();
+  await expect(coda).toContainText("E adesso?");
+  await expect(coda).toContainText("Una carriera è chiusa");
+  await expect(coda).toContainText("Relax. Play. Build a legend.");
+  await expect(coda.locator("[data-coda-newlife]")).toHaveText("Nuova vita");
+  await expect(coda.locator("[data-coda-home]")).toHaveText("Torna alla home");
+  const below = await page.evaluate(() => {
+    const share = document.querySelector("[data-career-share]")?.getBoundingClientRect();
+    const coda = document.querySelector("[data-career-coda]")?.getBoundingClientRect();
+    return !!share && !!coda && coda.top >= share.bottom - 1;
+  });
+  expect(below).toBe(true);
+  await coda.locator("[data-coda-home]").click();
+  await expect(page.getByRole("button", { name: /Inizia|Archivio/ }).first()).toBeVisible();
+});
+
+test("desktop 1440: the closing section sits to the right of the figurine", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openHofArchive(page);
+  const coda = page.locator("[data-career-coda]");
+  await expect(coda).toBeVisible();
+  const sideBySide = await page.evaluate(() => {
+    const card = document.querySelector("[data-career-card]") as HTMLElement | null;
+    const coda = document.querySelector("[data-career-coda]") as HTMLElement | null;
+    if (!card || !coda) return false;
+    return card.getBoundingClientRect().right <= coda.getBoundingClientRect().left + 1;
+  });
+  expect(sideBySide).toBe(true);
+});
+
+test("English closing section has no leftover Italian", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const entry = readFileSync(hofPath, "utf8");
+  await page.goto("/");
+  await page.evaluate((raw) => {
+    localStorage.setItem("pivot-lang", "en");
+    localStorage.removeItem("pivot-v2-save");
+    localStorage.setItem("pivot-v2-archive", raw.startsWith("[") ? raw : `[${raw}]`);
+  }, entry);
+  await page.reload();
+  await page.getByRole("button", { name: /Archive|Archivio/ }).click();
+  await page.locator(".archive-card").first().click();
+  const coda = page.locator("[data-career-coda]");
+  await expect(coda).toBeVisible();
+  await expect(coda.locator("[data-coda-newlife]")).toHaveText("New life");
+  await expect(coda.locator("[data-coda-home]")).toHaveText("Back to home");
+  const text = await coda.innerText();
+  expect(text).not.toMatch(/E adesso|carriera è chiusa|Torna alla home|Nuova vita/);
+  expect(text).toMatch(/Relax\. Play\. Build a legend\./);
+});
+
+test("the closing section stays hidden during the ceremony and appears after continue", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await retireFromSave(page);
+  await expect(page.locator("[data-ceremony]")).toBeVisible();
+  await expect(page.locator("[data-career-coda]")).toHaveCount(0);
+  await page.locator("[data-ceremony-continue]").click();
+  await expect(page.locator("[data-career-coda]")).toBeVisible();
+});
+
+test("Nuova vita from the closing section opens setup on an archived career", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openHofArchive(page);
+  await page.locator("[data-coda-newlife]").click();
+  await expect(page.locator("#setup-name")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chi sei sul parquet" })).toBeVisible();
+  await expect(page.locator("[data-career-coda]")).toHaveCount(0);
 });

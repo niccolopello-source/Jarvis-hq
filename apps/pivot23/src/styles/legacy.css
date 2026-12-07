@@ -399,3 +399,86 @@
   .lc-jersey { animation: none; }
   .lc-spot { filter: none; }
 }
+
+/* Option A: closing section under the figurine (mobile) / to its right (desktop). */
+.lc-finale {
+  min-width: 0;
+  background: radial-gradient(120% 80% at 80% 0%, #2a1a16, #141416 55%);
+  border-radius: 24px;
+  padding: 18px 16px 22px;
+  color: #f5f5f7;
+}
+.lc-coda {
+  min-width: 0;
+  margin: 22px 2px 0;
+  padding: 22px 2px 4px;
+  border-top: 1px solid rgba(245, 245, 247, 0.14);
+  color: #f5f5f7;
+}
+.lc-coda-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #D4AF6A;
+}
+.pivot-app .lc-coda-title {
+  margin: 10px 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(26px, 7vw, 33px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.lc-coda-slogan {
+  margin: 10px 0 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #b0b0b6;
+}
+.lc-coda-actions { display: grid; gap: 10px; margin-top: 18px; }
+.lc-coda-actions .primary-btn,
+.lc-coda-actions .ghost-btn {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.lc-coda-actions .primary-btn {
+  background: #E10600;
+  color: #fff;
+  box-shadow: 0 2px 0 #7a0300;
+}
+.lc-coda-actions .ghost-btn {
+  min-height: 48px;
+  background: rgba(245, 245, 247, 0.10);
+  color: #f5f5f7;
+  border: 1px solid rgba(245, 245, 247, 0.18);
+}
+.lc-col-side { margin-top: 18px; }
+
+@media (min-width: 900px) {
+  .lc-finale { padding: 28px 28px 26px; }
+  .lc-stage { grid-template-columns: minmax(280px, 420px) minmax(0, 1fr); gap: 56px; align-items: start; }
+  .lc-col-card { grid-column: 1; grid-row: 1; }
+  .lc-coda {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    border-top: none;
+    padding: 110px 8px 8px 12px;
+    align-self: stretch;
+  }
+  .pivot-app .lc-coda-title { font-size: 33px; }
+  .lc-coda-slogan { margin-top: 14px; }
+  .lc-coda-actions { margin-top: 26px; max-width: 340px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-coda { transition: none; }
+}
