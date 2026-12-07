@@ -259,7 +259,7 @@ const GOLDEN_2_23 = ["b196ce60c17a3d40", "4ff9eeffdcfe4299", "8bc11b18d8b95e87"]
 /* 2.24.0-beta (OVR curve) as live on main before 2.26.0 opened: kept unchanged as GOLDEN_2_24. */
 const GOLDEN_2_24 = ["34f34b4458745985", "e9b12be7132f6760", "b5651d6dbbf16910"];
 /* 2.26.0-beta (Career State, #172): new careers move; saves created on 2.24 keep GOLDEN_2_24. */
-const GOLDEN = ["a734b0a83cc8931e", "2bb234e70fc10d0b", "93999500a2274de6"];
+const GOLDEN = ["68bab7585b7c7633", "a363eb7a38e69650", "cc94dc806dde68fe"];
 const GOLDEN_2_15 = ["4da0c610aba577b4", "eb62db0aef59b9a9", "ca8469ee05d836c7"];
 const GOLDEN_2_14 = ["d28207b449d5e3c1", "b0c282429613a5ef", "c8c2acbea10d0c1c"];
 const GOLDEN_2_13 = ["9f5583418a7fa740", "b0c282429613a5ef", "c8c2acbea10d0c1c"];

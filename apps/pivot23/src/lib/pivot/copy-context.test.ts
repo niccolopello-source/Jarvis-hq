@@ -91,7 +91,7 @@ test('public claims distinguish pre-draft path and local successful persistence'
 
 test('real complete synthetic simulations keep full state and RNG unchanged after display',async()=>{
  await loadNarrativeEn();let placeholders=0;
- for(const seed of [777001,777002,777003,7107,89081]){
+ for(const seed of [777001,777002,777003,7107,89081,777013,777015]){
   const player=playCareerSim({name:'Copy synthetic',seed,difficulty:'pro',draft:'random',retirement:'retire'});
   const raw=JSON.stringify(player);
   for(const lang of ['it','en'] as const){
