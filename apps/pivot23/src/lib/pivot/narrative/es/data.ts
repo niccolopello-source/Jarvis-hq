@@ -385,7 +385,7 @@ export const ES_DATA: Readonly<Record<string, string>> = {
   "Schemi, scouting, letture pre-possesso.": "Jugadas, scouting, lecturas antes de la posesión.",
   "Lavoro two-way": "Trabajo en ambos lados",
   "Tiro in uscita e chiusura sul perimetro, stesso pomeriggio.": "Tiro tras bloqueo y cierres en el perímetro, la misma tarde.",
-  "Possessi al buio": "Posesiones al final de la posesión",
+  "Possessi al buio": "Posesiones decisivas",
   "Ripeti gli ultimi otto secondi finché il polso non trema più.": "Repite los últimos ocho segundos hasta que la muñeca deje de temblar.",
   "Recupero e prevenzione": "Recuperación y prevención",
   "Meno carico, più anni davanti.": "Menos carga, más años por delante.",
