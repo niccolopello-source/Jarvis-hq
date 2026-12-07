@@ -235,6 +235,10 @@ export const IT_LINE_REWRITES: ReadonlyArray<readonly [string, string]> = [
   ["Il vuoto nel calendario non è un alibi. È un compito, nudo.", "Il vuoto nel calendario non è un alibi. È solo un lavoro da fare."],
   ["Il lutto, fatto mestiere.", "Trasformi l'eliminazione in lavoro."],
   ["Il lutto, fatto mestiere. I fotogrammi, riletti, tengono per l'inverno.", "Trasformi l'eliminazione in lavoro. I fotogrammi, riletti, tengono per l'inverno."],
+  // Oct review P01-P03 (COPY-REVIEW-IT-EN-2026-10-13), still open on main: display only, stored text unchanged.
+  ["Il primo tempo morto perso", "Il primo timeout per colpa tua"],
+  ["Una gara da 40 punti, zero vittoria", "40 punti in una sconfitta"],
+  ["Meno gioco in post, più transizione. I tifosi comprano le schiacciate.", "Meno gioco in post, più transizione. Le schiacciate vendono biglietti."],
 ];
 const IT_LINE_MAP: ReadonlyMap<string, string> = new Map(IT_LINE_REWRITES);
 
