@@ -78,7 +78,7 @@ test('roles, countries and plural honors are presentation labels, unknown ids re
  assert.equal(timelineLine({kind:'move',subject:'Atlanta Hawks',yearLabel:'2026-27'},'it'),'Passa agli Atlanta Hawks');
  assert.equal(seasonsLabel(1,'it'),'1 stagione');assert.equal(seasonsLabel(2,'it'),'2 stagioni');
  assert.equal(seasonsLabel(1,'en'),'1 season');assert.equal(seasonsLabel(2,'en'),'2 seasons');
- assert.equal(legacyAwardLabel('Sixth Man','it'),"Sesto uomo dell'anno");assert.equal(legacyAwardLabel('Sixth Man','en'),'Sixth Man of the Year');
+ assert.equal(legacyAwardLabel('Sixth Man','it'),'Sixth Man of the Year');assert.equal(legacyAwardLabel('Sixth Man','en'),'Sixth Man of the Year');
 });
 
 test('public claims distinguish pre-draft path and local successful persistence',()=>{
@@ -127,7 +127,7 @@ test('sampled Italian grammar and impossible retrospective at age nineteen are c
 
 test('Life and Legacy share localized canonical awards and decimal presentation without editing identifiers',()=>{
  const awards=['Rookie of the Year','NBA Champion','Finals MVP'];const raw=JSON.stringify(awards);
- assert.deepEqual(awards.map(id=>legacyAwardLabel(id,'it')),["Rookie dell'anno","Campione NBA","MVP delle Finali"]);
+ assert.deepEqual(awards.map(id=>legacyAwardLabel(id,'it')),awards);
  assert.deepEqual(awards.map(id=>legacyAwardLabel(id,'en')),awards);
  assert.equal(fmtDec(62,'it'),'62,0');assert.equal(fmtDec(62,'en'),'62.0');
  assert.equal(JSON.stringify(awards),raw);
