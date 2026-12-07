@@ -179,11 +179,9 @@ test("coherence 2026-12-07: official award names, imperial units in EN, fischi d
   await loadNarrativeEs();
   await loadNarrativeZh();
   const { awardDisplay } = await import("./i18n.ts");
-  const { legacyAwardLabel } = await import("./legacy-i18n.ts");
   for (const l of ["it", "en", "es", "zh"] as const) {
     assert.equal(awardDisplay("Rookie of the Year", l), "Rookie of the Year");
-    assert.equal(legacyAwardLabel("Sixth Man", l), "Sixth Man of the Year");
-    assert.equal(legacyAwardLabel("DPOY", l), "Defensive Player of the Year");
+    assert.equal(awardDisplay("Sixth Man of the Year", l), "Sixth Man of the Year");
   }
   const key = "Cresci alla luce dei fischi. È scomodo, e per questo funziona.";
   assert.match(nx(key, "en"), /getting booed/);

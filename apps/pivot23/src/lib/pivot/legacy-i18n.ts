@@ -359,11 +359,23 @@ const GROUP = { useGrouping: "always" } as unknown as Intl.NumberFormatOptions;
 const fmt1 = (n: number, lang: Lang) => n.toLocaleString(NUMBER_LOCALE[lang] ?? "it-IT", { ...GROUP, minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const fmtInt = (n: number, lang: Lang) => n.toLocaleString(NUMBER_LOCALE[lang] ?? "it-IT", GROUP);
 
-/**
- * Award names on the Legacy screen: the official NBA name in every language, never translated
- * (owner decision 2026-12-07). Display only; the ids are what the engine stores.
- */
-const AWARD_OFFICIAL: Readonly<Record<string, string>> = {
+/** Award names on the Legacy screen: one name per award, Italian names in Italian. Display only. */
+const AWARD_IT: Readonly<Record<string, string>> = {
+  "NBA Champion": "Campione NBA",
+  "EuroLeague Champion": "Campione di Eurolega",
+  "Finals MVP": "MVP delle Finali",
+  FMVP: "MVP delle Finali",
+  "Most Improved Player": "Giocatore più migliorato",
+  MIP: "Giocatore più migliorato",
+  "Sixth Man": "Sesto uomo dell'anno",
+  "Sixth Man of the Year": "Sesto uomo dell'anno",
+  "6MOY": "Sesto uomo dell'anno",
+  "Rookie of the Year": "Rookie dell'anno",
+  ROY: "Rookie dell'anno",
+  "Defensive Player of the Year": "Difensore dell'anno",
+  DPOY: "Difensore dell'anno",
+};
+const AWARD_EN: Readonly<Record<string, string>> = {
   FMVP: "Finals MVP",
   "Sixth Man": "Sixth Man of the Year",
   "6MOY": "Sixth Man of the Year",
@@ -371,15 +383,20 @@ const AWARD_OFFICIAL: Readonly<Record<string, string>> = {
   ROY: "Rookie of the Year",
   DPOY: "Defensive Player of the Year",
 };
-/** The two championship titles describe a result, so they stay in the reader's language. */
-const CHAMPION: Readonly<Record<"it" | "es", Readonly<Record<string, string>>>> = {
-  it: { "NBA Champion": "Campione NBA", "EuroLeague Champion": "Campione di Eurolega" },
-  es: { "NBA Champion": "Campeón de la NBA", "EuroLeague Champion": "Campeón de la EuroLeague" },
+const AWARD_ES: Readonly<Record<string, string>> = {
+  "NBA Champion": "Campeón de la NBA",
+  "EuroLeague Champion": "Campeón de la EuroLeague",
+  FMVP: "Finals MVP",
+  "Sixth Man": "Sixth Man of the Year",
+  "6MOY": "Sixth Man of the Year",
+  MIP: "Most Improved Player",
+  ROY: "Rookie of the Year",
+  DPOY: "Defensive Player of the Year",
 };
 export function legacyAwardLabel(id: string, lang: Lang): string {
-  if (lang === "zh") return awardDisplay(AWARD_OFFICIAL[id] ?? id, "zh");
-  if (lang === "it" || lang === "es") return CHAMPION[lang][id] ?? AWARD_OFFICIAL[id] ?? id;
-  return AWARD_OFFICIAL[id] ?? id;
+  if (lang === "es") return AWARD_ES[id] ?? id;
+  if (lang === "zh") return awardDisplay(AWARD_EN[id] ?? id, "zh");
+  return (lang === "en" ? AWARD_EN[id] : AWARD_IT[id]) ?? id;
 }
 export const fmtDec = fmt1;
 

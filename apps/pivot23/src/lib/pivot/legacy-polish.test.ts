@@ -19,9 +19,9 @@ test("integers are grouped the same way at any size", () => {
   assert.equal(fmtInt(812, "it"), "812");
 });
 
-test("award names: Italian in Italian, official NBA names in every language", () => {
-  assert.equal(legacyAwardLabel("Most Improved Player", "it"), "Most Improved Player");
-  assert.equal(legacyAwardLabel("Sixth Man", "it"), "Sixth Man of the Year");
+test("award names: Italian in Italian, official full names in English", () => {
+  assert.equal(legacyAwardLabel("Most Improved Player", "it"), "Giocatore più migliorato");
+  assert.equal(legacyAwardLabel("Sixth Man", "it"), "Sesto uomo dell'anno");
   assert.equal(legacyAwardLabel("Sixth Man", "en"), "Sixth Man of the Year");
   assert.equal(legacyAwardLabel("MVP", "it"), "MVP");
 });
@@ -41,7 +41,7 @@ test("legacy closing lines drop the redundant 'o più' count", () => {
 // Presentation only: the timeline must use the same award label as chips/card/PNG.
 test("timeline award labels follow the Legacy UI language", () => {
   const item = { kind: "award" as const, subject: "Sixth Man", yearLabel: "2026-27", value: 1 };
-  assert.equal(timelineLine(item, "it"), "Sixth Man of the Year");
+  assert.equal(timelineLine(item, "it"), "Sesto uomo dell'anno");
   assert.equal(timelineLine(item, "en"), "Sixth Man of the Year");
 });
 

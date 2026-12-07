@@ -756,16 +756,10 @@ export function awardLabel(title: string, _lang: Lang = current): string {
 
 /**
  * Award name for the screen: the official NBA (or league) name in every language, never translated
- * (owner decision 2026-12-07). Only the two championship titles are descriptions, not award names, and
- * stay in the reader's language (Chinese here; Italian and Spanish in legacy-i18n).
+ * (owner decision 2026-12-07). The Legacy screens use legacyAwardLabel(), which #171 switches to the same list.
  */
-const CHAMPION_ZH: Record<string, string> = {
-  "NBA Champion": "NBA总冠军",
-  "EuroLeague Champion": "欧洲篮球联赛冠军",
-};
 export function awardDisplay(title: string, lang: Lang = current): string {
-  const official = awardLabel(title, lang);
-  return lang === "zh" ? CHAMPION_ZH[official] ?? official : official;
+  return awardLabel(title, lang);
 }
 
 /** Every chrome key, in dictionary order. Used by the coverage tests. */
