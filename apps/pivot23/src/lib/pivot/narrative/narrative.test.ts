@@ -25,8 +25,10 @@ const lib = join(here, "..");
 const comp = join(here, "..", "..", "..", "components", "pivot");
 /** Files that already carry both languages side by side (chrome dictionaries), not narrative. */
 const BILINGUAL_DICTS = new Set(["i18n.ts", "labels.ts", "legacy-i18n.ts", "cosmetics.ts", "i18n-es.ts", "i18n-zh.ts"]);
+/** Server adapters and HTTP helpers: SQL, cache headers, MIME types — not player-facing prose. */
+const NOT_NARRATIVE = new Set(["feedback-server.ts", "feedback-db-neon.ts"]);
 const SOURCES = [
-  ...readdirSync(lib).filter((f) => f.endsWith(".ts") && !f.includes(".test.") && !f.includes(".stats.") && !BILINGUAL_DICTS.has(f)).map((f) => join(lib, f)),
+  ...readdirSync(lib).filter((f) => f.endsWith(".ts") && !f.includes(".test.") && !f.includes(".stats.") && !BILINGUAL_DICTS.has(f) && !NOT_NARRATIVE.has(f)).map((f) => join(lib, f)),
   ...readdirSync(comp).filter((f) => /\.tsx?$/.test(f) && !f.includes(".test.")).map((f) => join(comp, f)),
 ];
 

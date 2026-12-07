@@ -2,7 +2,48 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type PreviewServer, type ViteDevServer } from "vite";
+
+/**
+ * Vite dev/preview has no Vercel functions. Stub the Feedback APIs so the home
+ * can GET /api/feedback/summary without a 404 (which e2e treats as a console error).
+ * Production uses apps/pivot23/api/*. Collection stays off: the stub only returns
+ * visible:false / 503. Playwright route mocks still override this in tests.
+ */
+function attachFeedbackStubs(server: ViteDevServer | PreviewServer) {
+  server.middlewares.use((req, res, next) => {
+    const url = req.url?.split("?")[0] ?? "";
+    if (url === "/api/feedback/summary" && (req.method === "GET" || req.method === "HEAD")) {
+      res.statusCode = 200;
+      res.setHeader("content-type", "application/json; charset=utf-8");
+      res.setHeader("cache-control", "public, s-maxage=300, stale-while-revalidate=3600");
+      res.end(JSON.stringify({ ok: true, visible: false, reason: "collect-off", threshold: 10 }));
+      return;
+    }
+    if (url === "/api/feedback" && req.method === "POST") {
+      res.statusCode = 503;
+      res.setHeader("content-type", "application/json; charset=utf-8");
+      res.end(JSON.stringify({ ok: false, reason: "collect-off" }));
+      return;
+    }
+    if (url === "/api/feedback/admin") {
+      res.statusCode = 503;
+      res.setHeader("content-type", "application/json; charset=utf-8");
+      res.setHeader("cache-control", "private, no-store");
+      res.end(JSON.stringify({ ok: false, reason: "collect-off" }));
+      return;
+    }
+    next();
+  });
+}
+
+function feedbackPreviewApi() {
+  return {
+    name: "pivot23-feedback-preview-api",
+    configureServer: attachFeedbackStubs,
+    configurePreviewServer: attachFeedbackStubs,
+  };
+}
 
 /** Same security headers as production (vercel.json), so `vite preview` and the e2e run catch CSP breaks. */
 function productionHeaders(): Record<string, string> {
@@ -33,7 +74,7 @@ export default defineConfig(({ mode }) => {
     __PIVOT_ADS_ENABLED__: JSON.stringify(env.VITE_ADS_ENABLED === "true"),
     __PIVOT_ADSENSE_CLIENT__: JSON.stringify(env.VITE_ADSENSE_CLIENT ?? ""),
   },
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), feedbackPreviewApi()],
   resolve: {
     alias: [
       // Flag OFF: "@/ads" resolves to a placeholder-only stub, so the ads code is not even emitted.
