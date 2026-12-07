@@ -148,7 +148,7 @@ export const ES_CHROME: Record<Msg, string> = {
   pathEuro: "Academia europea",
   pathEuroDetail: "Llegas más joven, el pico llega después, más inteligencia de juego.",
   pathGl: "Salto a la G League",
-  pathGlDetail: "Empiezas a los 19, talento en bruto: más atletismo, más riesgo físico.",
+  pathGlDetail: "Talento en bruto, minutos desde el principio.",
   theCall: "La elección",
   pickN: "Elección n.º {n}",
   overallN: "Overall {n}",

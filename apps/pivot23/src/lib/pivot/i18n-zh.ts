@@ -149,7 +149,7 @@ export const ZH_CHROME: Record<Msg, string> = {
   pathEuro: "欧洲青训营",
   pathEuroDetail: "你起步更年轻，巅峰来得更晚，球商更高。",
   pathGl: "直接进入G联赛",
-  pathGlDetail: "19岁起步，天赋未经打磨：运动能力更强，伤病风险更高。",
+  pathGlDetail: "天赋未经打磨，马上就有上场时间。",
   theCall: "被选中",
   pickN: "第{n}顺位",
   overallN: "总评 {n}",
