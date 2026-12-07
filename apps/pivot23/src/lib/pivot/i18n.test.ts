@@ -115,7 +115,7 @@ test("copy review 2026-10-13: corrected chrome lines keep their verified meaning
     assert.match(t("dpoyCap", l), /defensive win shares/);
     assert.doesNotMatch(t("dpoyCap", l), /vittorie difensive|defensive wins\b/);
   }
-  assert.match(t("raceNbaCap", "en"), /All-NBA First, Second and Third Team/);
+  assert.match(t("raceNbaCap", "en"), /All-NBA First Team, Second Team and Third Team|All-NBA First, Second and Third Team/);
   assert.match(t("raceMipCap", "en"), /points per game/);
   // Draft: 10 rounds, 3 cards dealt out of 4, one picked (PivotApp DraftView, data.ts + draft-character.ts).
   assert.match(t("guide1Body", "it"), /dieci round/);
@@ -148,7 +148,7 @@ test("owner decisions 2026-10-14: guide4Body (L-01; qualified local-save claim 2
 test("demo hardening 2026-10-16: ES raceNbaCap matches IT/EN (three All-NBA tiers, no 'escalones')", () => {
   const es = t("raceNbaCap", "es" as never);
   assert.doesNotMatch(es, /escalones/);
-  assert.match(es, /tres niveles: primer, segundo y tercer quinteto All-NBA/);
+  assert.match(es, /tres niveles: All-NBA First Team, Second Team y Third Team/);
 });
 
 // Text/UI review 2026-12-06: the league-leaders "VITTORIE" label stayed Italian in EN/ES/ZH, and the Italian
@@ -169,4 +169,26 @@ test("text-ui review 2026-12-06: wins label translated, Italian round headers wi
   assert.equal(nx("Semifinali Est/Ovest", "it"), "Semifinali di conference");
   assert.equal(nx("Finali Est/Ovest: Set lunghi, letture lente", "it"), "Finali di conference: Set lunghi, letture lente");
   assert.equal(playoffResultLabel("Elim. Semifinali Est/Ovest 1-4", "it"), "Eliminato in semifinale di conference (1-4)");
+});
+
+// Coherence register 2026-12-07: official NBA award names in every language, American units in EN,
+// and "fischi" read the same way (booing / referee whistles) in each language.
+test("coherence 2026-12-07: official award names, imperial units in EN, fischi disambiguated", async () => {
+  const { loadNarrativeEn, loadNarrativeEs, loadNarrativeZh, nx } = await import("./narrative/index.ts");
+  await loadNarrativeEn();
+  await loadNarrativeEs();
+  await loadNarrativeZh();
+  const { awardDisplay } = await import("./i18n.ts");
+  const { legacyAwardLabel } = await import("./legacy-i18n.ts");
+  for (const l of ["it", "en", "es", "zh"] as const) {
+    assert.equal(awardDisplay("Rookie of the Year", l), "Rookie of the Year");
+    assert.equal(legacyAwardLabel("Sixth Man", l), "Sixth Man of the Year");
+    assert.equal(legacyAwardLabel("DPOY", l), "Defensive Player of the Year");
+  }
+  const key = "Cresci alla luce dei fischi. È scomodo, e per questo funziona.";
+  assert.match(nx(key, "en"), /getting booed/);
+  assert.match(nx(key, "es"), /abucheos/);
+  assert.match(nx(key, "zh"), /嘘声/);
+  assert.doesNotMatch(nx("Uno spazio, una ricezione, un canestro da tre metri. Lo schema, per una volta, è una preghiera esaudita.", "en"), /meter/);
+  assert.equal(nx("Possessi al buio", "en"), "Late-game possessions");
 });

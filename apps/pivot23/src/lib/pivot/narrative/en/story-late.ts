@@ -74,7 +74,7 @@ export const EN_STORY_LATE: Readonly<Record<string, string>> = {
   "Un altro fuso, la stessa palla. Il ruolo e la voce vengono prima; questo, se arriva, è l'ultimo atto.": "Another time zone, the same ball. Role and voice come first; this, if it comes, is the last act.",
   "Palazzetti più piccoli, teste più larghe. Non è un ritiro: è un altro giugno, se lo vuoi.": "Smaller arenas, broader minds. It's not retirement: it's another June, if you want it.",
   "Una chiamata da un altro fuso. La tieni in tasca, e il ruolo, qui, resta il primo conto.": "A call from another time zone. You keep it in your pocket, and the role, here, stays the first priority.",
-  "L'Europa è una frase. A quest'età le frasi pesano, e questa di più.": "Europe is a sentence. At this age sentences weigh a lot, and this one more than most.",
+  "L'Europa è una frase. A quest'età le frasi pesano, e questa di più.": "Europe is just a word for now. At this age, words weigh more, and this one most of all.",
   "Non è un addio. È una porta, nominata, non firmata, e tu la lasci socchiusa.": "It's not a goodbye. It's a door, named, not signed, and you leave it ajar.",
   "Lavori per chi viene dopo": "You work for whoever comes next",
   "Un ragazzo guarda. Tu gli fai spazio.": "A kid is watching. You make room for him.",

@@ -34,7 +34,7 @@ export const ES_CHROME: Record<Msg, string> = {
   raceMvp: "Carrera por el MVP",
   raceMvpCap: "Puntos, victorias y PER. Hacen falta al menos 65 partidos (58 en las carreras nacidas antes de la 2.15) y la convocatoria al All-Star.",
   raceNba: "Carrera por el All-NBA",
-  raceNbaCap: "Puntos, PER y plus-minus. El premio tiene tres niveles: primer, segundo y tercer quinteto All-NBA.",
+  raceNbaCap: "Puntos, PER y plus-minus. El premio tiene tres niveles: All-NBA First Team, Second Team y Third Team.",
   raceMip: "Carrera por el Most Improved Player",
   raceMipCap: "Cuenta el salto en puntos por partido respecto a la temporada anterior. Quien ya es una estrella no puede ganarlo.",
   yours: "Tus premios de este año",

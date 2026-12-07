@@ -63,7 +63,7 @@ const IT = {
     raceMvp: "Corsa all'MVP",
     raceMvpCap: "Punti, vittorie e PER. Servono almeno 65 partite (58 nelle carriere nate prima della 2.15) e la convocazione all'All-Star.",
     raceNba: "Corsa all'All-NBA",
-    raceNbaCap: "Punti, PER e plus/minus. Il premio ha tre livelli: primo, secondo e terzo quintetto All-NBA.",
+    raceNbaCap: "Punti, PER e plus/minus. Il premio ha tre livelli: All-NBA First Team, Second Team e Third Team.",
     raceMip: "Corsa al Most Improved Player",
     raceMipCap: "Conta il salto nei punti a partita rispetto alla stagione precedente. Chi è già una stella non può vincerlo.",
     yours: "I tuoi premi, quest'anno",
@@ -358,7 +358,7 @@ const EN: Record<Msg, string> = {
     raceMvp: "MVP race",
     raceMvpCap: "Points, wins and PER. You need at least 65 games (58 in careers started before 2.15) and an All-Star selection.",
     raceNba: "All-NBA race",
-    raceNbaCap: "Points, PER and plus-minus. There are three tiers: All-NBA First, Second and Third Team.",
+    raceNbaCap: "Points, PER and plus-minus. There are three tiers: All-NBA First Team, Second Team and Third Team.",
     raceMip: "Most Improved Player race",
     raceMipCap: "Based on the jump in points per game from last season. Players who are already stars aren't eligible.",
     yours: "Your awards, this year",
@@ -755,29 +755,17 @@ export function awardLabel(title: string, _lang: Lang = current): string {
 }
 
 /**
- * Chinese display names for the awards (descriptive terms used by Chinese basketball media,
- * not licensed names). Display only: awardLabel() stays language-free because the engine
- * stores its output (data.ts).
+ * Award name for the screen: the official NBA (or league) name in every language, never translated
+ * (owner decision 2026-12-07). Only the two championship titles are descriptions, not award names, and
+ * stay in the reader's language (Chinese here; Italian and Spanish in legacy-i18n).
  */
-const AWARD_ZH: Record<string, string> = {
-  "Rookie of the Year": "年度最佳新秀",
-  "Defensive Player of the Year": "年度最佳防守球员",
-  "Finals MVP": "总决赛MVP",
-  "Most Improved Player": "年度进步最快球员",
-  "Sixth Man of the Year": "年度最佳第六人",
-  "All-NBA First Team": "NBA最佳阵容一阵",
-  "All-NBA Second Team": "NBA最佳阵容二阵",
-  "All-NBA Third Team": "NBA最佳阵容三阵",
+const CHAMPION_ZH: Record<string, string> = {
   "NBA Champion": "NBA总冠军",
   "EuroLeague Champion": "欧洲篮球联赛冠军",
-  MVP: "常规赛MVP",
-  "All-Star": "全明星",
 };
-
-/** Award name for the screen. Same as awardLabel() except in Chinese. */
 export function awardDisplay(title: string, lang: Lang = current): string {
   const official = awardLabel(title, lang);
-  return lang === "zh" ? AWARD_ZH[official] ?? official : official;
+  return lang === "zh" ? CHAMPION_ZH[official] ?? official : official;
 }
 
 /** Every chrome key, in dictionary order. Used by the coverage tests. */

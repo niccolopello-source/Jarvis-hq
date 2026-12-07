@@ -16,7 +16,7 @@ for(const lang of ['it','en'] as const) test(`EDGE ${lang}: forced independent p
  await expect(page.getByText(lang==='it'?'La preparazione per ottobre conta a ogni età.':'Preparation for October matters at every age.',{exact:false})).toBeVisible();
  await expect(page.locator('.review-pane')).toContainText(lang==='it'?'tre azioni di Elijah Voss':'three plays by Elijah Voss');
  expect(await page.locator('body').innerText()).not.toContain('__RIVAL__');
- if(lang==='it') {await expect(page.locator('.life-timeline')).toContainText("Rookie dell'anno");await expect(page.locator('.life-timeline')).toContainText('Campione NBA');await expect(page.locator('.life-timeline')).toContainText('MVP delle Finali');}
+ if(lang==='it') {await expect(page.locator('.life-timeline')).toContainText('Rookie of the Year');await expect(page.locator('.life-timeline')).toContainText('Campione NBA');await expect(page.locator('.life-timeline')).toContainText('Finals MVP');}
  await expect(page.locator('[data-development-season="1"]')).toContainText(lang==='it'?'62,0→59,0':'62.0→59.0');
  expect(await page.locator('[data-development-season]').count()).toBe(3);
  const scoreLines=await page.locator('.swipe-slide.on').evaluate(el=>{
