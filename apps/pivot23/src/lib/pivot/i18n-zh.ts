@@ -298,6 +298,7 @@ export const ZH_CHROME: Record<Msg, string> = {
   resumeGo: "上场",
   resumeGoDetail: "赛季从这里继续。",
   feedback: "反馈",
+  feedbackLeave: "留下评价",
   feedbackLede: "你已经完成至少一次生涯。可以在这里告诉我们游戏的体验。",
   feedbackStars: "星级",
   feedbackStarsHint: "每30天可以更改一次星级。",

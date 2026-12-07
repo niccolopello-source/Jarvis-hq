@@ -297,6 +297,7 @@ export const ES_CHROME: Record<Msg, string> = {
   resumeGo: "Salir a la cancha",
   resumeGoDetail: "La temporada sigue desde aquí.",
   feedback: "Opiniones",
+  feedbackLeave: "Deja una opinión",
   feedbackLede: "Has terminado al menos una carrera. Aquí puedes decir cómo va el juego.",
   feedbackStars: "Estrellas",
   feedbackStarsHint: "Puedes cambiar las estrellas una vez cada 30 días.",

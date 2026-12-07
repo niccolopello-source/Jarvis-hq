@@ -42,6 +42,7 @@ test("the Feedback button is absent on a device with no finished career", async 
   await expect(page.getByRole("button", { name: "Inizia", exact: true })).toBeVisible();
   await expect(page.locator("[data-feedback=open]")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Pareri" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Lascia un parere" })).toHaveCount(0);
   await expect(page.locator("[data-feedback=public-rating]")).toHaveCount(0);
   expect(posts.some((line) => line.includes("/api/feedback"))).toBe(false);
 });
@@ -51,7 +52,7 @@ test("after a finished career the button sits above the Totem row and opens the 
   await openHome(page, { "pivot-v2-archive": JSON.stringify(ARCHIVE) });
   const open = page.locator("[data-feedback=open]");
   await expect(open).toBeVisible();
-  await expect(open).toHaveText("Pareri");
+  await expect(open).toHaveText("Lascia un parere");
   const totem = page.locator(".totem-row-home");
   await expect(totem).toBeVisible();
   const b = (await open.boundingBox())!;
@@ -100,10 +101,10 @@ test("stars and review stay on the device, stars lock for 30 days, no network su
   expect(posts.some((line) => line.includes("/api/feedback"))).toBe(false);
 });
 
-test("the English chrome uses Feedback, and the unlock flag alone is enough", async ({ page }) => {
+test("the English chrome uses Leave a review, and the unlock flag alone is enough", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await openHome(page, { "pivot-v2-feedback-unlocked": "1", "pivot-lang": "en" });
-  await expect(page.locator("[data-feedback=open]")).toHaveText("Feedback");
+  await expect(page.locator("[data-feedback=open]")).toHaveText("Leave a review");
   await page.locator("[data-feedback=open]").click();
   await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible();
   await expect(page.getByText("For now your feedback stays in your browser only.")).toBeVisible();
@@ -152,10 +153,13 @@ test("every visitor sees the public average when there are at least 10 real rati
   await expect(rating).toBeVisible();
   await expect(rating).toContainText("4,6 su 5");
   await expect(rating).toContainText("23 pareri");
+  const start = page.getByRole("button", { name: "Inizia", exact: true });
   const totem = page.locator(".totem-row-home");
   const b = (await rating.boundingBox())!;
-  const t = (await totem.boundingBox())!;
-  expect(b.y + b.height).toBeLessThanOrEqual(t.y + 1);
+  const s = (await start.boundingBox())!;
+  const foot = (await totem.boundingBox())!;
+  expect(b.y + b.height).toBeLessThanOrEqual(s.y + 1);
+  expect(s.y + s.height).toBeLessThanOrEqual(foot.y + 1);
 });
 
 test("the public average stays hidden below the threshold, when collection is off, or when the request fails", async ({ page }) => {
@@ -223,4 +227,54 @@ test("Invia stays fully above the Totem foot on short desktops after saving a re
     expect(fold.btnBottom, label).toBeLessThanOrEqual(fold.footTop + 1);
     expect(fold.overflow, label).toBeLessThanOrEqual(0);
   }
+});
+
+test("option C fits at 1280x720: average above the CTAs, last button above the Totem foot", async ({ page }) => {
+  test.setTimeout(60_000);
+  const { execFileSync } = await import("node:child_process");
+  const { readFileSync } = await import("node:fs");
+  const { dirname, join } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const here = dirname(fileURLToPath(import.meta.url));
+  execFileSync("node", ["--import=tsx", join(here, "fixtures", "make-retire-save.ts")], {
+    cwd: join(here, ".."),
+    stdio: "inherit",
+  });
+  const raw = readFileSync(join(here, "fixtures", "retire-save.json"), "utf8");
+  await mockSummary(page, { ok: true, visible: true, average: 4.6, count: 23, threshold: 10 });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript((saved) => {
+    localStorage.setItem("pivot23.introSeen", "1");
+    localStorage.setItem("pivot-lang", "it");
+    localStorage.setItem("pivot-v2-save", saved);
+  }, raw);
+  await page.goto("/");
+  await page.getByRole("button", { name: /Chiudi ora/ }).click();
+  await expect(page.getByRole("button", { name: /Un'altra vita/ })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Archivio", exact: true }).click();
+  await page.getByRole("button", { name: /Home/ }).click();
+  const rating = page.locator("[data-feedback=public-rating]");
+  const open = page.locator("[data-feedback=open]");
+  const start = page.getByRole("button", { name: "Rivedi il finale" });
+  await expect(start).toBeVisible();
+  await expect(rating).toBeVisible();
+  await expect(open).toHaveText("Lascia un parere");
+  const r = (await rating.boundingBox())!;
+  const cta = (await start.boundingBox())!;
+  const last = (await open.boundingBox())!;
+  const fold = await page.evaluate(() => {
+    const foot = document.querySelector(".ad-foot")?.getBoundingClientRect();
+    const app = document.querySelector(".pivot-app");
+    return {
+      footTop: foot?.top ?? -1,
+      footHeight: foot?.height ?? -1,
+      overflow: app ? app.scrollHeight - app.clientHeight : -1,
+    };
+  });
+  expect(r.y + r.height).toBeLessThanOrEqual(cta.y + 1);
+  expect(last.y + last.height).toBeLessThanOrEqual(fold.footTop + 1);
+  expect(fold.footHeight).toBeGreaterThanOrEqual(70);
+  expect(fold.footHeight).toBeLessThanOrEqual(74);
+  expect(fold.overflow).toBeLessThanOrEqual(0);
 });

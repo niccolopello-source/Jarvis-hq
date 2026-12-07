@@ -1264,6 +1264,7 @@ export function PivotApp() {
               </button>
             ))}
           </div>
+          <FeedbackRating />
           {player && (playerDone || player.originPath || player.round > 0) ? (
             <>
               {playerDone ? (
@@ -1308,10 +1309,9 @@ export function PivotApp() {
               data-feedback="open"
               onClick={() => { setPremiere(false); setFeedbackOpen(true); }}
             >
-              {t("feedback", lang)}
+              {t("feedbackLeave", lang)}
             </button>
           ) : null}
-          <FeedbackRating />
           <div className="totem-row totem-row-home">
             <InstagramLink lang={lang} />
             <p className="totem-credit totem-home">Powered by Totem</p>

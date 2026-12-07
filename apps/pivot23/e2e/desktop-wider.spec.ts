@@ -209,7 +209,7 @@ test("1366x768: short-height home stays compact, no column overflow, last CTA ab
 
 /** Simulate the finished-career home with the real Italian labels:
  *  "Rivedi il finale", "Nuova vita", "Come si gioca", "Archivio", and
- *  "Pareri" when a 5th CTA is needed (Pareri lands with #168).
+ *  "Lascia un parere" when a 5th CTA is needed (#168 option C).
  */
 async function simulateFinishedCareerHome(
   page: import("@playwright/test").Page,
@@ -220,7 +220,7 @@ async function simulateFinishedCareerHome(
     const start = hero?.querySelector(":scope > .primary-btn");
     if (!hero || !start) return;
     start.textContent = "Rivedi il finale";
-    const wanted = ["Nuova vita", "Come si gioca", "Archivio", ...(pareri ? ["Pareri"] : [])];
+    const wanted = ["Nuova vita", "Come si gioca", "Archivio", ...(pareri ? ["Lascia un parere"] : [])];
     for (const btn of [...hero.querySelectorAll(":scope > .ghost-btn")]) btn.remove();
     let after: Element = start;
     for (const label of wanted) {

@@ -33,7 +33,8 @@ export function FeedbackRating({ className = "" }: { className?: string }) {
 
   return (
     <p className={`fb-public ${className}`.trim()} data-feedback="public-rating" aria-label={label} role="status">
-      <span className="fb-public-stars" aria-hidden="true">
+      <span className="fb-public-inner">
+        <span className="fb-public-stars" aria-hidden="true">
         {[0, 1, 2, 3, 4].map((index) => {
           const fill = Math.max(0, Math.min(1, rating.average - index));
           const clip = `${uid}-${index}`;
@@ -50,8 +51,9 @@ export function FeedbackRating({ className = "" }: { className?: string }) {
           );
         })}
       </span>
-      <span className="fb-public-meta">{tf("feedbackAverage", { average: averageText }, lang)}</span>
-      <span className="fb-public-count">· {tf("feedbackAverageCount", { n: rating.count }, lang)}</span>
+        <span className="fb-public-meta">{tf("feedbackAverage", { average: averageText }, lang)}</span>
+        <span className="fb-public-count">· {tf("feedbackAverageCount", { n: rating.count }, lang)}</span>
+      </span>
     </p>
   );
 }
