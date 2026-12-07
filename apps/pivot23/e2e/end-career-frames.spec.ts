@@ -61,7 +61,7 @@ test("just-retired career opens the ceremony first, then the figurine", async ({
   await retireFromSave(page);
   const ceremony = page.locator("[data-ceremony]");
   await expect(ceremony).toBeVisible();
-  await expect(ceremony.getByRole("heading", { name: /sale tra i travi/ })).toBeVisible();
+  await expect(ceremony.getByRole("heading", { name: /La maglia numero \d+ viene ritirata/ })).toBeVisible();
   await expect(page.getByRole("region", { name: "Career Card" })).toBeVisible();
   await shot(page, "ceremony-mobile-390", ceremony);
   await page.locator("[data-ceremony-continue]").click();

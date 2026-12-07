@@ -1,5 +1,5 @@
 /** Strings and narrative for the Career Legacy Report and Card: Italian, English, Spanish, Chinese. */
-import { NUMBER_LOCALE, awardDisplay, type Lang } from "./i18n";
+import { NUMBER_LOCALE, type Lang } from "./i18n";
 import type { LegacyReport, RecordLine, TimelineItem } from "./legacy-report";
 import { nationLabel, playoffResultLabel, roleLabel, italianTeamPreposition } from "./labels";
 import { NBA_TEAMS } from "./teams";
@@ -63,8 +63,8 @@ const IT = {
   themePrototype: "Prototipo · non in vendita",
   themeNote: "Le cornici si sbloccano con i traguardi della carriera. Solo visive, senza effetto sul gioco.",
   ceremonyKicker: "Sala delle Leggende",
-  ceremonyTitleNumber: "Il {n} sale tra i travi.",
-  ceremonyTitle: "La maglia sale tra i travi.",
+  ceremonyTitleNumber: "La maglia numero {n} viene ritirata.",
+  ceremonyTitle: "La maglia viene ritirata.",
   ceremonySkip: "Salta",
   ceremonyContinue: "Guarda la figurina",
   ceremonyReplay: "Rivedi la cerimonia",
@@ -200,8 +200,8 @@ const EN: Record<Key, string> = {
   themePrototype: "Prototype · not for sale",
   themeNote: "Frames unlock with career milestones. They are visual only and do not affect the game.",
   ceremonyKicker: "Hall of Legends",
-  ceremonyTitleNumber: "Number {n} rises to the rafters.",
-  ceremonyTitle: "The jersey rises to the rafters.",
+  ceremonyTitleNumber: "Number {n} is raised to the rafters.",
+  ceremonyTitle: "The jersey is raised to the rafters.",
   ceremonySkip: "Skip",
   ceremonyContinue: "See the card",
   ceremonyReplay: "Watch the ceremony again",
@@ -338,8 +338,8 @@ const ES: Record<Key, string> = {
   themePrototype: "Prototipo · no está a la venta",
   themeNote: "Los marcos se desbloquean con los logros de la carrera. Solo son visuales y no afectan al juego.",
   ceremonyKicker: "Sala de las Leyendas",
-  ceremonyTitleNumber: "El {n} sube a las vigas.",
-  ceremonyTitle: "La camiseta sube a las vigas.",
+  ceremonyTitleNumber: "Retiran el {n}: ya cuelga del techo del pabellón.",
+  ceremonyTitle: "La camiseta ya cuelga del techo del pabellón.",
   ceremonySkip: "Saltar",
   ceremonyContinue: "Ver la figurita",
   ceremonyReplay: "Volver a ver la ceremonia",
@@ -474,8 +474,8 @@ const ZH: Record<Key, string> = {
   themePrototype: "原型 · 非卖品",
   themeNote: "边框随生涯成就解锁。仅供外观，不影响比赛。",
   ceremonyKicker: "传奇殿堂",
-  ceremonyTitleNumber: "{n}号球衣升上横梁。",
-  ceremonyTitle: "球衣升上横梁。",
+  ceremonyTitleNumber: "{n}号球衣退役，高挂球馆上空。",
+  ceremonyTitle: "球衣退役，高挂球馆上空。",
   ceremonySkip: "跳过",
   ceremonyContinue: "查看球星卡",
   ceremonyReplay: "再看一遍仪式",
@@ -591,23 +591,8 @@ const GROUP = { useGrouping: "always" } as unknown as Intl.NumberFormatOptions;
 const fmt1 = (n: number, lang: Lang) => n.toLocaleString(NUMBER_LOCALE[lang] ?? "it-IT", { ...GROUP, minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const fmtInt = (n: number, lang: Lang) => n.toLocaleString(NUMBER_LOCALE[lang] ?? "it-IT", GROUP);
 
-/** Award names on the Legacy screen: one name per award, Italian names in Italian. Display only. */
-const AWARD_IT: Readonly<Record<string, string>> = {
-  "NBA Champion": "Campione NBA",
-  "EuroLeague Champion": "Campione di Eurolega",
-  "Finals MVP": "MVP delle Finali",
-  FMVP: "MVP delle Finali",
-  "Most Improved Player": "Giocatore più migliorato",
-  MIP: "Giocatore più migliorato",
-  "Sixth Man": "Sesto uomo dell'anno",
-  "Sixth Man of the Year": "Sesto uomo dell'anno",
-  "6MOY": "Sesto uomo dell'anno",
-  "Rookie of the Year": "Rookie dell'anno",
-  ROY: "Rookie dell'anno",
-  "Defensive Player of the Year": "Difensore dell'anno",
-  DPOY: "Difensore dell'anno",
-};
-const AWARD_EN: Readonly<Record<string, string>> = {
+/** Official NBA award names on ceremony, figurine, export and legacy report. Same in every language (Pello, 7 Dec). */
+const AWARD_OFFICIAL: Readonly<Record<string, string>> = {
   FMVP: "Finals MVP",
   "Sixth Man": "Sixth Man of the Year",
   "6MOY": "Sixth Man of the Year",
@@ -615,20 +600,8 @@ const AWARD_EN: Readonly<Record<string, string>> = {
   ROY: "Rookie of the Year",
   DPOY: "Defensive Player of the Year",
 };
-const AWARD_ES: Readonly<Record<string, string>> = {
-  "NBA Champion": "Campeón de la NBA",
-  "EuroLeague Champion": "Campeón de la EuroLeague",
-  FMVP: "Finals MVP",
-  "Sixth Man": "Sixth Man of the Year",
-  "6MOY": "Sixth Man of the Year",
-  MIP: "Most Improved Player",
-  ROY: "Rookie of the Year",
-  DPOY: "Defensive Player of the Year",
-};
-export function legacyAwardLabel(id: string, lang: Lang): string {
-  if (lang === "es") return AWARD_ES[id] ?? id;
-  if (lang === "zh") return awardDisplay(AWARD_EN[id] ?? id, "zh");
-  return (lang === "en" ? AWARD_EN[id] : AWARD_IT[id]) ?? id;
+export function legacyAwardLabel(id: string, _lang: Lang): string {
+  return AWARD_OFFICIAL[id] ?? id;
 }
 export const fmtDec = fmt1;
 
