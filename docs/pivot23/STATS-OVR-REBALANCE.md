@@ -377,3 +377,12 @@ Patch conservata fuori dal repository; decisione per Dallak e Pello.
 (insieme di taratura 60,3M). Servirebbe ricentrare `cBias`: è una ricalibrazione, non una leva.
 
 **Leva 4 (carico, salaryPct, budget di crescita):** solo proposta, nessuna modifica.
+
+
+**7 dic 2026 (decisione di Pello, widget t330s1727).** La 2.26 non si attiva ora: #172 e #174 restano in bozza
+e si attiveranno insieme, solo dopo un ok esplicito successivo. Il test statistico P0-LIFE non pretende più
+0 lab-miss (`potential ≥ 85` e picco ≤ potenziale−8) su 1.000 semi fissi: su 5.000 carriere Pro (stesso schema,
+semi `(i+1)*1000+17`) deve valere `labMiss / nHi ≤ 2,0%`, con `nHi` (potenziali ≥ 85) almeno 400. I controlli
+sull'età e la fascia ufficiale dei bust 12–18% restano. Soglia scelta da Dallak (review #174): sta sopra il bordo
+Wilson della coda 2.26 attuale (~1,01%) e intercetta un raddoppio. La differenza con la 2.24 (~0,13%) resta
+documentata, non nascosta. Nessun cambiamento al motore in questo punto; `SAVE_VERSION` resta 11.
