@@ -17,16 +17,49 @@
   text-overflow: ellipsis;
 }
 
-/* Narrow phones: Spanish tab labels ("Histo-ria") and nation names ("Es-paña", "Ale-ma-nia") were
-   hyphenated mid-word. Slightly tighter type and spacing so the words fit whole. */
+/* Narrow phones (< 360 px): tighter tab labels so "Historia" is not hyphenated, and the nation picker
+   goes from 3 to 2 columns (flag and name stay on one row, as at other widths). Names wrap only at
+   spaces ("Estados / Unidos"), never inside a word; rows stay at least 44 px tall. Decided 2026-12-07. */
 @media (max-width: 359px) {
   .seg-track button {
     font-size: 12.5px;
     gap: 3px;
   }
+  [aria-labelledby="setup-from-label"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .nat-pill {
-    gap: 5px;
-    padding-inline: 7px;
-    font-size: 13px;
+    gap: 8px;
+    padding-inline: 10px;
+    font-size: 14px;
+    line-height: 1.2;
+    min-height: 44px;
+    justify-content: flex-start;
+    text-align: left;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: manual;
+  }
+}
+
+/* 360-379 px (common Android and iPhone SE widths): Spanish and Chinese names still broke inside a word
+   ("Lituania", "Alemania", "Eslovenia") or split a 4-character Chinese name over two lines in three
+   columns, so those two languages also get two columns here. Italian and English keep three. */
+@media (min-width: 360px) and (max-width: 379px) {
+  :root:lang(es) [aria-labelledby="setup-from-label"],
+  :root:lang(zh) [aria-labelledby="setup-from-label"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root:lang(es) .nat-pill,
+  :root:lang(zh) .nat-pill {
+    gap: 8px;
+    padding-inline: 10px;
+    font-size: 14px;
+    line-height: 1.2;
+    justify-content: flex-start;
+    text-align: left;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: manual;
   }
 }
