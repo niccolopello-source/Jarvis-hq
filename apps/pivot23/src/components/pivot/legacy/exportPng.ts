@@ -30,15 +30,34 @@ export function storyCardOffset(cardH = PNG_H, storyH = PNG_STORY_H): number {
   return Math.round((storyH - cardH) / 2);
 }
 const FONT = "Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif";
+/** Player name and jersey numbers only (option B). Loaded from /fonts/oswald, never from the network. */
+const NAME_FONT = "Oswald, Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif";
+
+async function waitForOswald(): Promise<void> {
+  const fonts = globalThis.document?.fonts;
+  if (!fonts?.load) return;
+  try {
+    await Promise.race([
+      Promise.all([
+        fonts.load(`700 96px ${NAME_FONT}`),
+        fonts.load(`700 260px ${NAME_FONT}`),
+      ]),
+      new Promise<void>((resolve) => setTimeout(resolve, 1500)),
+    ]);
+  } catch {
+    // Canvas will fall back to Figtree / system if Oswald is not ready.
+  }
+}
+
 
 /** Largest font size (down to min) at which text fits maxWidth. Returns the size used. */
-function fitText(ctx: CanvasRenderingContext2D, text: string, weight: number, start: number, min: number, maxWidth: number): number {
+function fitText(ctx: CanvasRenderingContext2D, text: string, weight: number, start: number, min: number, maxWidth: number, font: string = FONT): number {
   let size = start;
   for (; size > min; size -= 2) {
-    ctx.font = `${weight} ${size}px ${FONT}`;
+    ctx.font = `${weight} ${size}px ${font}`;
     if (ctx.measureText(text).width <= maxWidth) return size;
   }
-  ctx.font = `${weight} ${min}px ${FONT}`;
+  ctx.font = `${weight} ${min}px ${font}`;
   return min;
 }
 
@@ -282,7 +301,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, face: CardFace, theme: C
   ctx.textBaseline = "middle";
   ctx.fillStyle = p.ink;
   if (face.number !== null) {
-    ctx.font = `800 260px ${FONT}`;
+    ctx.font = `700 260px ${NAME_FONT}`;
     ctx.fillText(String(face.number), W / 2, artTop + artH / 2);
   } else {
     drawLogo(ctx, W / 2 - 70, artTop + artH / 2 - 70, 140, p.ink);
@@ -295,13 +314,14 @@ export function drawCard(ctx: CanvasRenderingContext2D, face: CardFace, theme: C
   ctx.fillText(clampText(ctx, [l.role, l.nation].filter(Boolean).join(" · "), inner), pad, 560);
 
   const nameWidth = face.number !== null ? inner - 160 : inner;
+  const displayName = face.name.toUpperCase();
   ctx.fillStyle = p.ink;
-  fitText(ctx, face.name, 800, 92, 48, nameWidth);
-  ctx.fillText(clampText(ctx, face.name, nameWidth), pad, 655);
+  fitText(ctx, displayName, 700, 92, 48, nameWidth, NAME_FONT);
+  ctx.fillText(clampText(ctx, displayName, nameWidth), pad, 655);
   if (face.number !== null) {
     ctx.textAlign = "right";
     ctx.fillStyle = p.accent;
-    ctx.font = `800 96px ${FONT}`;
+    ctx.font = `700 96px ${NAME_FONT}`;
     ctx.fillText(String(face.number), W - pad, 655);
     ctx.textAlign = "left";
   }
@@ -346,6 +366,7 @@ export type ExportOutcome = "done" | "unsupported" | "failed";
  *  canvas (9:16), centered, so Instagram Stories keep UI margins. */
 export async function renderCardPngBlob(face: CardFace, theme: CardTheme, labels: PngLabels, variant: PngVariant = "feed"): Promise<{ ok: true; blob: Blob } | { ok: false; outcome: Exclude<ExportOutcome, "done"> }> {
   if (typeof document === "undefined") return { ok: false, outcome: "unsupported" };
+  await waitForOswald();
   const canvas = document.createElement("canvas");
   canvas.width = PNG_W;
   canvas.height = PNG_H;

@@ -207,3 +207,37 @@ test("frame grades Comune, Rara and Epica render on the card and in the collecti
   await shot(page, "frames-collection-390", page.locator("[data-frame-collection]"));
 });
 
+
+test("Oswald is used only on the player name and numbers; the ceremony title stays on the current font", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const externalFonts: string[] = [];
+  page.on("request", (r) => {
+    const u = r.url();
+    if (/fonts\.googleapis|fonts\.gstatic|fontsource/i.test(u)) externalFonts.push(u);
+  });
+  await openHofArchive(page);
+  const card = page.getByRole("region", { name: "Career Card" });
+  await expect(card).toBeVisible();
+  const nameFamily = await card.locator(".lc-name").evaluate((el) => getComputedStyle(el).fontFamily);
+  const numFamily = await card.locator(".lc-number").evaluate((el) => getComputedStyle(el).fontFamily);
+  const artFamily = await card.locator(".lc-art-num").evaluate((el) => getComputedStyle(el).fontFamily);
+  const metaFamily = await card.locator(".lc-meta").first().evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(nameFamily).toMatch(/Oswald/);
+  expect(numFamily).toMatch(/Oswald/);
+  expect(artFamily).toMatch(/Oswald/);
+  expect(metaFamily).not.toMatch(/Oswald/);
+  await page.locator("[data-ceremony-replay]").click();
+  const titleFamily = await page.locator(".lc-ceremony-title").evaluate((el) => getComputedStyle(el).fontFamily);
+  const plaqueFamily = await page.locator(".lc-plaque-name").evaluate((el) => getComputedStyle(el).fontFamily);
+  const kickerFamily = await page.locator(".lc-ceremony-kicker").evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(plaqueFamily).toMatch(/Oswald/);
+  expect(titleFamily).not.toMatch(/Oswald/);
+  expect(kickerFamily).not.toMatch(/Oswald/);
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.load("700 96px Oswald");
+    return document.fonts.check("700 96px Oswald");
+  });
+  expect(loaded).toBe(true);
+  expect(externalFonts).toEqual([]);
+});

@@ -47,9 +47,9 @@ function Jersey({ color, number, name }: { color: string; number: number | null;
       <path d="M130 64 C130 64 122 86 86 96 C70 100 62 118 68 150 L88 228 L78 500 L210 512 L342 500 L332 228 L352 150 C358 118 350 100 334 96 C298 86 290 64 290 64 C270 78 240 92 210 92 C180 92 150 78 130 64 Z" fill={fold} opacity="0.55" />
       <path d="M130 64 C150 78 180 92 210 92 C240 92 270 78 290 64 C270 100 240 118 210 118 C180 118 150 100 130 64 Z" fill="#1a0505" opacity="0.45" />
       <path d="M168 92 C180 128 240 128 252 92" stroke="#f5f5f7" strokeWidth="7" fill="none" strokeLinecap="round" />
-      <text x="210" y="250" textAnchor="middle" fontWeight="700" fontSize={label.length > 10 ? 24 : 32} letterSpacing="6" fill="#F5F5F7">{label}</text>
+      <text x="210" y="250" textAnchor="middle" fontFamily="Oswald, Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" fontWeight="700" fontSize={label.length > 10 ? 24 : 32} letterSpacing="6" fill="#F5F5F7">{label}</text>
       {number !== null ? (
-        <text x="210" y="410" textAnchor="middle" fontWeight="700" fontSize="168" letterSpacing="-6" fill="#F5F5F7">{number}</text>
+        <text x="210" y="410" textAnchor="middle" fontFamily="Oswald, Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" fontWeight="700" fontSize="168" letterSpacing="-6" fill="#F5F5F7">{number}</text>
       ) : null}
     </svg>
   );
