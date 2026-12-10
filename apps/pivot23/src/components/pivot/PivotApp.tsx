@@ -256,7 +256,7 @@ function savedPendingOf(p: Pending | null, resolved: Pending | null, carry?: { f
 
 let bootReport: LiveLoadReport = { state: "none", version: undefined, backedUp: false };
 
-type NewLifeOrigin = "intro" | "replay";
+type NewLifeOrigin = "intro" | "replay" | "finale";
 type NewLifeDialog = { ask: Exclude<NewLifeAsk, "none">; origin: NewLifeOrigin; error: string | null };
 
 export function PivotApp() {
@@ -1130,7 +1130,7 @@ export function PivotApp() {
       setPlayer(null);
       setPending(null);
       setLog([]);
-      setScreen(origin === "intro" ? "setup" : "intro");
+      setScreen(origin === "replay" ? "intro" : "setup");
     } finally {
       newLifeBusy.current = false;
     }
@@ -1375,7 +1375,7 @@ export function PivotApp() {
       )}
 
       {screen === "result" && player && (
-        <ResultView player={player} entry={archive.find((c) => !!c.careerId && c.careerId === player.careerId) ?? null} onReplay={() => requestNewLife("replay")} onArchive={() => { setViewing(null); setScreen("archive"); }} />
+        <ResultView player={player} entry={archive.find((c) => !!c.careerId && c.careerId === player.careerId) ?? null} onReplay={() => requestNewLife("replay")} onArchive={() => { setViewing(null); setScreen("archive"); }} onNewLife={() => requestNewLife("finale")} onHome={() => { setViewing(null); setScreen("intro"); }} />
       )}
 
       {screen === "archive" && (
@@ -1384,6 +1384,7 @@ export function PivotApp() {
           viewing={viewing}
           setViewing={setViewing}
           onBack={() => { setViewing(null); setScreen("intro"); }}
+          onNewLife={() => requestNewLife("finale")}
         />
       )}
       <MiniGuide open={guideOpen} onClose={() => setGuideOpen(false)} />
@@ -2421,13 +2422,13 @@ function AttrBars({ attrs }: { attrs: Record<AttrKey, number> }) {
   );
 }
 
-function LegacyBlock({ entry, reveal = false }: { entry: ArchiveCareer; reveal?: boolean }) {
+function LegacyBlock({ entry, reveal = false, onNewLife, onHome }: { entry: ArchiveCareer; reveal?: boolean; onNewLife?: () => void; onHome?: () => void }) {
   const lang = useLang();
   return (
     <LazyChunk
       load={loadLegacy}
       pick={pickLegacy}
-      props={{ entry, reveal }}
+      props={{ entry, reveal, onNewLife, onHome }}
       label={t("careerCardChunk", lang)}
       fallback={<div className="legacy-experience" aria-busy="true" style={{ minHeight: 520 }} />}
     />
@@ -2439,11 +2440,15 @@ function ResultView({
   entry,
   onReplay,
   onArchive,
+  onNewLife,
+  onHome,
 }: {
   player: PlayerState;
   entry: ArchiveCareer | null;
   onReplay: () => void;
   onArchive: () => void;
+  onNewLife: () => void;
+  onHome: () => void;
 }) {
   const v = verdictOf(player);
   const p = palmares(player);
@@ -2502,7 +2507,7 @@ function ResultView({
         </div>
         <p className="feel-line">{nx(comment, lang)}</p>
       </div>
-      <LegacyBlock entry={shown} reveal />
+      <LegacyBlock entry={shown} reveal onNewLife={onNewLife} onHome={onHome} />
       <h4 className="stats-heading">{t("traitsRevealed", lang)}</h4>
       {(Object.keys(HIDDEN_LABELS) as HiddenKey[]).map((k) => (
         <div key={k} className="mb-2">
@@ -2532,11 +2537,13 @@ function ArchiveView({
   viewing,
   setViewing,
   onBack,
+  onNewLife,
 }: {
   archive: ArchiveCareer[];
   viewing: ArchiveCareer | null;
   setViewing: (c: ArchiveCareer | null) => void;
   onBack: () => void;
+  onNewLife: () => void;
 }) {
   const lang = useLang();
   const rivalName = viewing ? archivedRival(viewing.choices) : undefined;
@@ -2558,7 +2565,7 @@ function ArchiveView({
           </p>
         ))}
         <p className="italic text-muted text-[14px] mb-4">{nx(viewing.closing, lang)}</p>
-        <LegacyBlock entry={viewing} />
+        <LegacyBlock entry={viewing} onNewLife={onNewLife} onHome={onBack} />
         <h4 className="font-display text-[18px] mt-4 mb-2">{t("choices", lang)}</h4>
         {viewing.choices.map((c, i) => (
           <div key={i} className="text-[13px] py-1 text-muted">
