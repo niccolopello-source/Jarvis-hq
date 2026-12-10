@@ -19,7 +19,8 @@
     "test:compat": "node scripts/compatibility/run.mjs",
     "test:compat:types": "tsc --noEmit --target ES2022 --lib ES2022,DOM --module ESNext --moduleResolution Bundler --allowImportingTsExtensions --skipLibCheck --strict scripts/compatibility/worker.ts scripts/compatibility/phases-worker.ts",
     "test:compat:tools": "node --test scripts/compatibility/json-diff.test.mjs scripts/compatibility/compare.test.mjs",
-    "test:point4": "node --import=tsx --test scripts/point4/causal-contract.test.mjs"
+    "test:point4": "node --import=tsx --test scripts/point4/causal-contract.test.mjs && pnpm test:motion",
+    "test:motion": "node --import=tsx --test src/motion/pointer-fx.test.ts"
   },
   "dependencies": {
     "@vercel/analytics": "2.0.1",
