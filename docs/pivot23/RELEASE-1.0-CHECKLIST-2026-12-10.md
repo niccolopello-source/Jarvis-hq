@@ -32,7 +32,7 @@ Questo documento è quindi il primo output del lavoro.
 | #151 | `grokbot/copy-it-en-pass` | `9614e60` | `grokbot/legacy-ordinal-fix` (#149, unita) | Passata testi IT/EN T2–T19, contatore nome, premi localizzati | verde, ma su base vecchia (97 commit indietro) | **Superata**: il contenuto utile è già in main (#149, #165 e passate successive), compreso il contatore `n/32`. Le poche righe rimaste sono formulazioni vecchie, poi riscritte in main e in #176 (es. `guide1Body`, `guide4Body`); la ES `raceMvpCap` di #151 toglierebbe il riferimento alle 65 partite. Conflitti con main in 8 file. Proposta: chiuderla senza unirla, solo con l'ok di Pello |
 | #102 | `lucille/legal-owner-details` | `a1ab2dc` | main | Documenti legali in bozza con dati del titolare | — | **Contiene dati personali: non va mai unita.** Non entra nella 1.0 |
 
-Branch di Lucille senza PR al 10 dic: `lucille/motion-interactive-dec10` e `lucille/visual-polish-dec10` (entrambi a `ffb6517`, cioè `origin/main`; lavoro locale di Lucille non ancora committato). Se portano Rive o wasm, la CSP di produzione (`script-src 'self'`, nessun token wasm) andrebbe cambiata: è una domanda per Pello, non una modifica da fare qui.
+Branch di Lucille senza PR al 10 dic: `lucille/motion-interactive-dec10` e `lucille/visual-polish-dec10` (su origin entrambi a `ffb6517` (= `origin/main`); nel worktree locale di Lucille ci sono modifiche non committate). Se portano Rive o wasm, la CSP di produzione (`script-src 'self'`, nessun token wasm) andrebbe cambiata: è una domanda per Pello, non una modifica da fare qui.
 
 ### Conflitti tra le pile candidate
 
