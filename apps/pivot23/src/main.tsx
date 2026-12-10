@@ -8,6 +8,8 @@ import { IntroCurtain, prepareIntro } from "./intro";
 import { armIntroSound } from "./intro-sound/controller";
 import { SpeedInsights } from "./SpeedInsights";
 import { WebAnalytics } from "./WebAnalytics";
+import "./motion/motion.css";
+import { armMotion } from "./motion/pointer-fx";
 
 const themeMeta = document.querySelector('meta[name="theme-color"]');
 if (themeMeta instanceof HTMLMetaElement) {
@@ -50,6 +52,12 @@ try {
 }
 // Listeners only: the AudioContext is created on the first user gesture (see src/intro-sound/controller.ts).
 armIntroSound();
+// Cursor/press feedback: delegated passive listeners, off under reduced motion (see src/motion/pointer-fx.ts).
+try {
+  armMotion();
+} catch {
+  // Decoration only: the app never depends on it.
+}
 
 createRoot(root).render(
   <>
