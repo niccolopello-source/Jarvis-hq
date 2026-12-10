@@ -55,9 +55,10 @@ test("SG presentation has equivalent precise IT/EN role labels", () => {
 });
 
 test("ceremony title uses the real jersey number and states the retirement", () => {
-  assert.equal(lt("ceremonyTitleNumber", "it", { n: 23 }), "La maglia numero 23 viene ritirata.");
+  assert.equal(lt("ceremonyTitleNumber", "it", { n: 23 }), "Il 23 sale tra le travi.");
   assert.equal(lt("ceremonyTitleNumber", "en", { n: 23 }), "Number 23 is raised to the rafters.");
   assert.equal(lt("ceremonyTitleNumber", "es", { n: 23 }), "Retiran el 23: ya cuelga del techo del pabellón.");
   assert.equal(lt("ceremonyTitleNumber", "zh", { n: 23 }), "23号球衣退役，高挂球馆上空。");
-  assert.doesNotMatch(lt("ceremonyTitleNumber", "it", { n: 23 }), /travi/);
+  assert.equal(lt("ceremonyTitle", "it"), "La maglia sale tra le travi.");
+  assert.doesNotMatch(lt("ceremonyTitleNumber", "it", { n: 23 }), /\bi travi\b/);
 });
