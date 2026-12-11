@@ -1,0 +1,1 @@
+Oswald (SIL Open Font License 1.1). Latin subset, weights 500–700, from the official Oswald sources at https://github.com/googlefonts/OswaldFont. OFL.txt is the original license. No Google Fonts runtime request.
