@@ -188,6 +188,10 @@ const IT_DISPLAY_FIXES: ReadonlyArray<readonly [RegExp, string | ((...m: string[
   [/Tregua nuda,/g, "Tregua semplice,"],
   [/Tregua nuda\./g, "Una tregua semplice."],
   [/La palestra, nuda,/g, "La palestra vuota,"],
+  // data.ts round ids read like a placeholder in Italian log titles and choice lines (review 2026-12-06).
+  // Kept last so the "Elim. <round> <score>" fixes above still see the stored id.
+  [/\bSemifinali Est\/Ovest\b/g, "Semifinali di conference"],
+  [/\bFinali Est\/Ovest\b/g, "Finali di conference"],
 ];
 
 /**
@@ -231,6 +235,10 @@ export const IT_LINE_REWRITES: ReadonlyArray<readonly [string, string]> = [
   ["Il vuoto nel calendario non è un alibi. È un compito, nudo.", "Il vuoto nel calendario non è un alibi. È solo un lavoro da fare."],
   ["Il lutto, fatto mestiere.", "Trasformi l'eliminazione in lavoro."],
   ["Il lutto, fatto mestiere. I fotogrammi, riletti, tengono per l'inverno.", "Trasformi l'eliminazione in lavoro. I fotogrammi, riletti, tengono per l'inverno."],
+  // Oct review P01-P03 (COPY-REVIEW-IT-EN-2026-10-13), still open on main: display only, stored text unchanged.
+  ["Il primo tempo morto perso", "Il primo timeout per colpa tua"],
+  ["Una gara da 40 punti, zero vittoria", "40 punti in una sconfitta"],
+  ["Meno gioco in post, più transizione. I tifosi comprano le schiacciate.", "Meno gioco in post, più transizione. Le schiacciate vendono biglietti."],
 ];
 const IT_LINE_MAP: ReadonlyMap<string, string> = new Map(IT_LINE_REWRITES);
 
@@ -309,6 +317,11 @@ export function itDisplay(text: string): string {
   return rewritePlayoffScoreDisplay(out, "it");
 }
 
+/** Same round-id fix as IT_DISPLAY_FIXES, for short lines that take the reverse-catalog path. */
+function itRoundIds(text: string): string {
+  return text.replace(/\bSemifinali Est\/Ovest\b/g, "Semifinali di conference").replace(/\bFinali Est\/Ovest\b/g, "Finali di conference");
+}
+
 /** Stored narrative text -> text in `lang`. Unknown text comes back exactly as stored. */
 export function nx(text: string | null | undefined, lang: Lang): string {
   if (!text) return text ?? "";
@@ -321,7 +334,7 @@ export function nx(text: string | null | undefined, lang: Lang): string {
   // give-away word ("No meeting. Just games.") still are, and only an exact full match changes them.
   if (lang === "it" && (EN_PROSE.test(text) || !IT_PROSE.test(text))) {
     const r = translateWith(itCatalog(), text, EN_PROSE);
-    return r.ok ? r.text : itDisplay(text);
+    return r.ok ? itRoundIds(r.text) : itDisplay(text);
   }
   return lang === "it" ? itDisplay(text) : text;
 }

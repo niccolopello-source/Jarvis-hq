@@ -87,7 +87,7 @@ test("labels never fall back to Italian in es/zh", () => {
     assert.doesNotMatch(pickLabel(3, l), /ª/);
   }
   assert.equal(pickLabel(3, "zh"), "第3顺位");
-  assert.equal(awardDisplay("Finals MVP", "zh"), "总决赛MVP");
+  assert.equal(awardDisplay("Finals MVP", "zh"), "Finals MVP");
   // The engine stores awardLabel(): it must not depend on the reader's language.
   for (const l of DEMO_LANGS) assert.equal(awardLabel("MVP", l), awardLabel("MVP", "it"));
 });

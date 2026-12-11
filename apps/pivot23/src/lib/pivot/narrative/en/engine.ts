@@ -318,7 +318,7 @@ export const EN_ENGINE: Readonly<Record<string, string>> = {
   "Nelle partite chiuse il polso non trema: il possesso diventa un compito, non un giudizio.": "In close games your wrist doesn't shake: the possession becomes a task, not a verdict.",
   "Quando il cronometro stringe, gli altri cercano te. Tu cerchi lo spazio, non l'applauso.": "When the clock tightens, the others look for you. You look for space, not applause.",
   "Gli ultimi possessi ti trovano già pronto. Il silenzio del palazzetto, a te, non pesa.": "The last possessions find you already ready. The arena's silence doesn't weigh on you.",
-  "Gli ultimi possessi ti pesano più del dovuto: il corpo arriva, la testa arriva un secondo dopo.": "The last possessions weigh on you more than they should: the body gets there, the head a second later.",
+  "Gli ultimi possessi ti pesano più del dovuto: il corpo arriva, la testa arriva un secondo dopo.": "The last possessions weigh on you more than they should: the body gets there, your mind a second later.",
   "Nelle chiusure il parquet si allunga. Non è paura: è un conto che non torna ancora.": "In crunch time the floor gets longer. It's not fear: it's a sum that doesn't add up yet.",
   "Quando la partita chiede una firma, tu senti troppe voci. Il gesto ne risente.": "When the game asks for a signature, you hear too many voices. The stroke suffers.",
   "Nelle chiusure sei credibile, non ancora inevitabile. Il mestiere c'è: manca l'abitudine a firmarle.": "In crunch time you're credible, not yet inevitable. The skill is there; the habit of closing isn't.",

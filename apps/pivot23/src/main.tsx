@@ -4,6 +4,7 @@ import { CrashFallback } from "@/components/pivot/CrashFallback";
 import { LivePersistenceBoundary } from "@/components/pivot/LivePersistenceBoundary";
 import { PivotApp } from "@/components/pivot/PivotApp";
 import "./styles.css";
+import "./styles/text-fit.css";
 import { IntroCurtain, prepareIntro } from "./intro";
 import { armIntroSound } from "./intro-sound/controller";
 import { SpeedInsights } from "./SpeedInsights";

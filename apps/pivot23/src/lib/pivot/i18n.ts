@@ -63,7 +63,7 @@ const IT = {
     raceMvp: "Corsa all'MVP",
     raceMvpCap: "Punti, vittorie e PER. Servono almeno 65 partite (58 nelle carriere nate prima della 2.15) e la convocazione all'All-Star.",
     raceNba: "Corsa all'All-NBA",
-    raceNbaCap: "Punti, PER e plus/minus. Il premio ha tre livelli: primo, secondo e terzo quintetto All-NBA.",
+    raceNbaCap: "Punti, PER e plus/minus. Il premio ha tre livelli: All-NBA First Team, Second Team e Third Team.",
     raceMip: "Corsa al Most Improved Player",
     raceMipCap: "Conta il salto nei punti a partita rispetto alla stagione precedente. Chi è già una stella non può vincerlo.",
     yours: "I tuoi premi, quest'anno",
@@ -97,7 +97,7 @@ const IT = {
     guide3Title: "Gli inverni",
     guide3Body: "Ogni stagione lascia un segno. Ogni playoff va a modo suo. D'estate il mercato decide anche senza di te, e a giugno il titolo può ancora sfuggire.",
     guide4Title: "Il picco",
-    guide4Body: "Il picco varia da carriera a carriera, spesso intorno ai 25-27 anni. Una carriera alla volta. Il salvataggio è locale in questo browser: riprendi dall'ultimo salvataggio riuscito, se i dati non vengono cancellati.",
+    guide4Body: "Il picco varia da carriera a carriera: spesso arrivi al massimo intorno ai 25-27 anni e ci resti fino ai 26-28. Una carriera alla volta. Il salvataggio è locale in questo browser: riprendi dall'ultimo salvataggio riuscito, se i dati non vengono cancellati.",
     guideDone: "Ho capito",
     guideNext: "Avanti",
     seeEnd: "Rivedi il finale",
@@ -175,7 +175,7 @@ const IT = {
     pathNcaa: "College NCAA, Stati Uniti",
     pathNcaaDetail: "Fondamentali solidi. Arrivi a 21 anni.",
     pathEuro: "Accademia europea",
-    pathEuroDetail: "Crescita paziente, più intelligenza cestistica.",
+    pathEuroDetail: "Arrivi più giovane, il picco arriva dopo, più intelligenza cestistica.",
     pathGl: "Salto in G League",
     pathGlDetail: "Talento grezzo, minuti subito.",
     theCall: "La chiamata",
@@ -216,7 +216,7 @@ const IT = {
     statRebounds: "RIMBALZI",
     statAssists: "ASSIST",
     ovrCurve: "Curva overall",
-    ovrCurveCap: "Di solito il picco arriva tra i 25 e i 27 anni. La linea piena è il tuo overall; quella tratteggiata è la traiettoria.",
+    ovrCurveCap: "Di solito arrivi al massimo intorno ai 25-27 anni e ci resti fino ai 26-28. La linea piena è il tuo overall; quella tratteggiata è la traiettoria.",
     bySeason: "Stagione per stagione",
     noRows: "Ancora nessuna riga.",
     ageShort: "{n} anni",
@@ -358,7 +358,7 @@ const EN: Record<Msg, string> = {
     raceMvp: "MVP race",
     raceMvpCap: "Points, wins and PER. You need at least 65 games (58 in careers started before 2.15) and an All-Star selection.",
     raceNba: "All-NBA race",
-    raceNbaCap: "Points, PER and plus-minus. There are three tiers: All-NBA First, Second and Third Team.",
+    raceNbaCap: "Points, PER and plus-minus. There are three tiers: All-NBA First Team, Second Team and Third Team.",
     raceMip: "Most Improved Player race",
     raceMipCap: "Based on the jump in points per game from last season. Players who are already stars aren't eligible.",
     yours: "Your awards, this year",
@@ -392,7 +392,7 @@ const EN: Record<Msg, string> = {
     guide3Title: "The winters",
     guide3Body: "Every season leaves a mark. Every playoff run plays out differently. In summer the market moves with or without you, and in June the title can still slip away.",
     guide4Title: "The peak",
-    guide4Body: "The peak varies by career, often around 25–27. One career at a time. Saves are local to this browser: you can resume the last successful save if its data has not been cleared.",
+    guide4Body: "The peak varies by career: you often reach the top around 25–27 and hold it until 26–28. One career at a time. Saves are local to this browser: you can resume the last successful save if its data has not been cleared.",
     guideDone: "Got it",
     guideNext: "Next",
     seeEnd: "See the ending",
@@ -470,7 +470,7 @@ const EN: Record<Msg, string> = {
     pathNcaa: "NCAA college, United States",
     pathNcaaDetail: "Solid fundamentals. You arrive at 21.",
     pathEuro: "European academy",
-    pathEuroDetail: "Patient growth, more basketball IQ.",
+    pathEuroDetail: "You arrive younger, your peak comes later, more basketball IQ.",
     pathGl: "Straight to the G League",
     pathGlDetail: "Raw talent, minutes right away.",
     theCall: "The call",
@@ -511,7 +511,7 @@ const EN: Record<Msg, string> = {
     statRebounds: "REBOUNDS",
     statAssists: "ASSISTS",
     ovrCurve: "Overall curve",
-    ovrCurveCap: "Peak usually between 25 and 27. The solid line is your overall; the dashed line is the trajectory.",
+    ovrCurveCap: "You usually reach the top around 25–27 and hold it until 26–28. The solid line is your overall; the dashed line is the trajectory.",
     bySeason: "Season by season",
     noRows: "No seasons yet.",
     ageShort: "{n}y",
@@ -755,29 +755,11 @@ export function awardLabel(title: string, _lang: Lang = current): string {
 }
 
 /**
- * Chinese display names for the awards (descriptive terms used by Chinese basketball media,
- * not licensed names). Display only: awardLabel() stays language-free because the engine
- * stores its output (data.ts).
+ * Award name for the screen: the official NBA (or league) name in every language, never translated
+ * (owner decision 2026-12-07). The Legacy screens use legacyAwardLabel(), which #171 switches to the same list.
  */
-const AWARD_ZH: Record<string, string> = {
-  "Rookie of the Year": "年度最佳新秀",
-  "Defensive Player of the Year": "年度最佳防守球员",
-  "Finals MVP": "总决赛MVP",
-  "Most Improved Player": "年度进步最快球员",
-  "Sixth Man of the Year": "年度最佳第六人",
-  "All-NBA First Team": "NBA最佳阵容一阵",
-  "All-NBA Second Team": "NBA最佳阵容二阵",
-  "All-NBA Third Team": "NBA最佳阵容三阵",
-  "NBA Champion": "NBA总冠军",
-  "EuroLeague Champion": "欧洲篮球联赛冠军",
-  MVP: "常规赛MVP",
-  "All-Star": "全明星",
-};
-
-/** Award name for the screen. Same as awardLabel() except in Chinese. */
 export function awardDisplay(title: string, lang: Lang = current): string {
-  const official = awardLabel(title, lang);
-  return lang === "zh" ? AWARD_ZH[official] ?? official : official;
+  return awardLabel(title, lang);
 }
 
 /** Every chrome key, in dictionary order. Used by the coverage tests. */
