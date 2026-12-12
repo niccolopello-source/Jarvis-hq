@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ATTR_LABELS, EURO_ROUNDS, NBA_ROUNDS } from "../../lib/pivot/data.ts";
+import { chipLabel } from "../../lib/pivot/labels.ts";
 import {
   CAREER_NAME_MAX,
   careerName,
@@ -204,4 +205,11 @@ test("career name: 32 characters kept, longer input capped, whitespace tidied, e
   assert.equal(careerName("   "), "Il Rookie");
   assert.equal(careerName("Marco Ferrara"), "Marco Ferrara");
   assert.equal(Array.from(careerName("é".repeat(40))).length, 32);
+});
+
+test("log chips follow the language for morale and overall", () => {
+  assert.equal(chipLabel("-1 Morale", "es"), "-1 Moral");
+  assert.equal(chipLabel("-1 Morale", "zh"), "-1 士气");
+  assert.equal(chipLabel("+1 Overall", "zh"), "+1 总评");
+  assert.equal(chipLabel("+1 Overall", "it"), "+1 OVR");
 });

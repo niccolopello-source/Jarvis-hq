@@ -119,6 +119,11 @@ export function attrLabel(key: AttrKey, lang: UiLang): string {
   return attrLabels(lang)[key];
 }
 
+const CHIP_EXTRA: Record<string, { it: string; en: string; es: string; zh: string }> = {
+  Morale: { it: "Morale", en: "Morale", es: "Moral", zh: "士气" },
+  Overall: { it: "OVR", en: "OVR", es: "OVR", zh: "总评" },
+};
+
 /**
  * Consequence chip ("+2 Tiro", "-1 Morale") in the reader's language. Chips are built once with
  * the Italian attribute names; the number stays, the label follows the language.
@@ -126,6 +131,8 @@ export function attrLabel(key: AttrKey, lang: UiLang): string {
 export function chipLabel(chip: string, lang: UiLang): string {
   const m = /^([+-]?\d+) (.+)$/.exec(chip);
   if (!m) return chip;
+  const extra = CHIP_EXTRA[m[2]];
+  if (extra) return `${m[1]} ${byLang(lang, extra)}`;
   const key = (Object.keys(ATTR_LABELS) as AttrKey[]).find((k) => ATTR_LABELS[k] === m[2] || ATTR_EN[k] === m[2] || ATTR_ES[k] === m[2] || ATTR_ZH[k] === m[2]);
   return key ? `${m[1]} ${attrLabel(key, lang)}` : chip;
 }
