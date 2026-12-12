@@ -10,6 +10,9 @@ import { EN_PROSE, IT_PROSE } from "../src/lib/pivot/narrative/markers";
 const SEASONS = Number(process.env.NARRATIVE_SEASONS ?? 4);
 const SHOTS = process.env.NARRATIVE_SHOTS;
 
+/** Static bilingual line in index.html. The curtain stays in the DOM until its skip fade ends, so the first draft scan can still read it. Not game copy. Same exception as i18n-es-zh.spec.ts. */
+const BOOT_FALLBACK = "Se la schermata non cambia, ricarica la pagina.";
+
 const IT_ALLOWED = [
   "Defensive Player of the Year",
   "Rookie of the Year",
@@ -33,7 +36,7 @@ function leaks(text: string, lang: "it" | "en"): string[] {
   const out: string[] = [];
   for (const raw of text.split("\n")) {
     let line = raw.trim();
-    if (!line) continue;
+    if (!line || line.includes(BOOT_FALLBACK)) continue;
     if (lang === "it") for (const ok of IT_ALLOWED) line = line.split(ok).join(" ");
     const marker = lang === "en" ? IT_PROSE : EN_PROSE;
     if (marker.test(line)) out.push(raw.trim().slice(0, 200));

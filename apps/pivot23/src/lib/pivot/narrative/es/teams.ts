@@ -23,7 +23,7 @@ export const ES_TEAMS: Readonly<Record<string, string>> = {
   "Atletismo, lunghezza, un West che li teme di nuovo.": "Atletismo, envergadura, un Oeste que vuelve a temerlos.",
   "Un palazzetto che chiede l'anello. Talento da copertina, roster da equilibrare.": "Un pabellón que exige el anillo. Talento de portada, plantilla por equilibrar.",
   "Il futuro ha già un volto. Gli Spurs tornano a insegnare e a vincere.": "El futuro ya tiene cara. Los Spurs vuelven a enseñar y a ganar.",
-  "Grit and grind aggiornato. Quando sono interi, contano.": "Grit and grind, actualizado. Cuando están sanos, cuentan.",
+  "Grit and grind aggiornato. Quando sono interi, contano.": "Carácter y defensa, actualizado. Cuando están sanos, cuentan.",
   "Salute e 'se'. Un roster da playoff in una città che aspetta.": "Salud y «si». Una plantilla de playoffs en una ciudad que espera.",
   "Il marchio più pesante. Ogni stagione è una vetrina, e una scadenza.": "La marca con más peso. Cada temporada es un escaparate, y una fecha límite.",
   "Il tiro che ha cambiato la lega. Un ciclo che resiste, non si arrende.": "El tiro que cambió la liga. Un ciclo que resiste y no se rinde.",

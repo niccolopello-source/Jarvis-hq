@@ -55,16 +55,16 @@ const IT = {
     mvp: "MVP",
     allStar: "All-Star",
     allNba: "All-NBA",
-    fmvp: "Finals MVP",
-    dpoy: "Defensive Player of the Year",
-    roy: "Rookie of the Year",
-    mip: "Most Improved Player",
-    sixth: "Sixth Man of the Year",
+    fmvp: "MVP delle Finali",
+    dpoy: "Difensore dell'anno",
+    roy: "Rookie dell'anno",
+    mip: "Giocatore più migliorato",
+    sixth: "Sesto uomo dell'anno",
     raceMvp: "Corsa all'MVP",
     raceMvpCap: "Punti, vittorie e PER. Servono almeno 65 partite (58 nelle carriere nate prima della 2.15) e la convocazione all'All-Star.",
     raceNba: "Corsa all'All-NBA",
-    raceNbaCap: "Punti, PER e plus/minus. Il premio ha tre livelli: All-NBA First Team, Second Team e Third Team.",
-    raceMip: "Corsa al Most Improved Player",
+    raceNbaCap: "Punti, PER e plus/minus. Il premio ha tre livelli: Primo quintetto All-NBA, Secondo quintetto All-NBA e Terzo quintetto All-NBA.",
+    raceMip: "Corsa al Giocatore più migliorato",
     raceMipCap: "Conta il salto nei punti a partita rispetto alla stagione precedente. Chi è già una stella non può vincerlo.",
     yours: "I tuoi premi, quest'anno",
     yearAwards: "Premi di quest'anno",
@@ -755,11 +755,54 @@ export function awardLabel(title: string, _lang: Lang = current): string {
 }
 
 /**
- * Award name for the screen: the official NBA (or league) name in every language, never translated
- * (owner decision 2026-12-07). The Legacy screens use legacyAwardLabel(), which #171 switches to the same list.
+ * Award name on screen. The stored id stays the canonical English name from awardLabel()
+ * (saves, fingerprints, award logic). Cycle 1 (2026-12-12) localizes only what the reader sees.
+ * English keeps the official name. MVP and All-Star stay as written, except 全明星 in Chinese.
  */
+const AWARD_FACE: Record<Exclude<Lang, "en">, Record<string, string>> = {
+  it: {
+    "Rookie of the Year": "Rookie dell'anno",
+    "Defensive Player of the Year": "Difensore dell'anno",
+    "Finals MVP": "MVP delle Finali",
+    "Most Improved Player": "Giocatore più migliorato",
+    "Sixth Man of the Year": "Sesto uomo dell'anno",
+    "All-NBA First Team": "Primo quintetto All-NBA",
+    "All-NBA Second Team": "Secondo quintetto All-NBA",
+    "All-NBA Third Team": "Terzo quintetto All-NBA",
+    "NBA Champion": "Campione NBA",
+    "EuroLeague Champion": "Campione EuroLega",
+  },
+  es: {
+    "Rookie of the Year": "Novato del Año",
+    "Defensive Player of the Year": "Jugador defensivo del año",
+    "Finals MVP": "MVP de las Finales",
+    "Most Improved Player": "Jugador más mejorado",
+    "Sixth Man of the Year": "Sexto hombre del año",
+    "All-NBA First Team": "Primer quintetto All-NBA",
+    "All-NBA Second Team": "Segundo quintetto All-NBA",
+    "All-NBA Third Team": "Tercer quintetto All-NBA",
+    "NBA Champion": "Campeón de la NBA",
+    "EuroLeague Champion": "Campeón de la Euroliga",
+  },
+  zh: {
+    "Rookie of the Year": "年度最佳新秀",
+    "Defensive Player of the Year": "年度最佳防守球员",
+    "Finals MVP": "总决赛MVP",
+    "Most Improved Player": "进步最快球员",
+    "Sixth Man of the Year": "年度最佳第六人",
+    "All-NBA First Team": "最佳一阵",
+    "All-NBA Second Team": "最佳二阵",
+    "All-NBA Third Team": "最佳三阵",
+    "NBA Champion": "NBA总冠军",
+    "EuroLeague Champion": "欧洲联赛冠军",
+    "All-Star": "全明星",
+  },
+};
+
 export function awardDisplay(title: string, lang: Lang = current): string {
-  return awardLabel(title, lang);
+  const official = awardLabel(title);
+  if (lang === "en") return official;
+  return AWARD_FACE[lang][official] ?? official;
 }
 
 /** Every chrome key, in dictionary order. Used by the coverage tests. */

@@ -55,8 +55,8 @@ test("setup and difficulty chrome follow the active language", () => {
   assert.equal(t("guide1Body", "en").includes("Draft"), true);
 });
 
-/** Keys whose English text is intentionally identical to Italian: official award names, units, brand words. */
-const SAME_IN_BOTH = new Set(["mvp", "allStar", "allNba", "fmvp", "dpoy", "roy", "mip", "sixth", "overallN", "home", "draftLine"]);
+/** Keys whose English text is intentionally identical to Italian: brand words and units. Award names are localized on screen. */
+const SAME_IN_BOTH = new Set(["mvp", "allStar", "allNba", "overallN", "home", "draftLine"]);
 const ITALIAN_WORDS = /(^|[^\p{L}])(il|lo|gli|di|che|non|una|sei|nel|della|alla|ancora|anni|stagione|carriera|squadra|tuo|tua|qui|dopo|prima|è|perché|più)(?=$|[^\p{L}])/iu;
 
 test("English chrome is complete and contains no Italian", () => {
@@ -145,10 +145,13 @@ test("owner decisions 2026-10-14: guide4Body (L-01; qualified local-save claim 2
   assert.ok((DEMO_LANGS as readonly string[]).includes("es"));
 });
 
-test("demo hardening 2026-10-16: ES raceNbaCap matches IT/EN (three All-NBA tiers, no 'escalones')", () => {
-  const es = t("raceNbaCap", "es" as never);
+test("demo hardening 2026-10-16: ES raceNbaCap names three All-NBA tiers, no 'escalones'", () => {
+  const es = t("raceNbaCap", "es");
   assert.doesNotMatch(es, /escalones/);
-  assert.match(es, /tres niveles: All-NBA First Team, Second Team y Third Team/);
+  assert.match(es, /Primer quintetto All-NBA/);
+  assert.match(es, /Segundo quintetto All-NBA/);
+  assert.match(es, /Tercer quintetto All-NBA/);
+  assert.doesNotMatch(es, /First Team/);
 });
 
 // Text/UI review 2026-12-06: the league-leaders "VITTORIE" label stayed Italian in EN/ES/ZH, and the Italian
@@ -171,18 +174,27 @@ test("text-ui review 2026-12-06: wins label translated, Italian round headers wi
   assert.equal(playoffResultLabel("Elim. Semifinali Est/Ovest 1-4", "it"), "Eliminato in semifinale di conference (1-4)");
 });
 
-// Coherence register 2026-12-07: official NBA award names in every language, American units in EN,
-// and "fischi" read the same way (booing / referee whistles) in each language.
-test("coherence 2026-12-07: official award names, imperial units in EN, fischi disambiguated", async () => {
+// Coherence register 2026-12-12: award names are localized on screen only. awardLabel() stays the
+// canonical English id in every language. English keeps the official name.
+test("coherence 2026-12-12: localized award display, canonical ids, imperial units in EN, fischi disambiguated", async () => {
   const { loadNarrativeEn, loadNarrativeEs, loadNarrativeZh, nx } = await import("./narrative/index.ts");
   await loadNarrativeEn();
   await loadNarrativeEs();
   await loadNarrativeZh();
   const { awardDisplay } = await import("./i18n.ts");
-  for (const l of ["it", "en", "es", "zh"] as const) {
-    assert.equal(awardDisplay("Rookie of the Year", l), "Rookie of the Year");
-    assert.equal(awardDisplay("Sixth Man of the Year", l), "Sixth Man of the Year");
-  }
+  assert.equal(awardDisplay("Rookie of the Year", "en"), "Rookie of the Year");
+  assert.equal(awardDisplay("Sixth Man", "en"), "Sixth Man of the Year");
+  assert.equal(awardDisplay("Rookie of the Year", "it"), "Rookie dell'anno");
+  assert.equal(awardDisplay("Sixth Man", "it"), "Sesto uomo dell'anno");
+  assert.equal(awardDisplay("DPOY", "es"), "Jugador defensivo del año");
+  assert.equal(awardDisplay("All-NBA First Team", "es"), "Primer quintetto All-NBA");
+  assert.equal(awardDisplay("Finals MVP", "zh"), "总决赛MVP");
+  assert.equal(awardDisplay("All-Star", "zh"), "全明星");
+  assert.equal(awardDisplay("NBA Champion", "it"), "Campione NBA");
+  assert.equal(nx("Rookie of the Year", "es"), "Novato del Año");
+  assert.equal(nx("Rookie of the Year", "zh"), "年度最佳新秀");
+  assert.equal(nx("NBA Champion", "it"), "Campione NBA");
+  for (const l of ["it", "en", "es", "zh"] as const) assert.equal(awardLabel("ROY", l), "Rookie of the Year");
   const key = "Cresci alla luce dei fischi. È scomodo, e per questo funziona.";
   assert.match(nx(key, "en"), /getting booed/);
   assert.match(nx(key, "es"), /abucheos/);

@@ -23,7 +23,7 @@ export const ZH_TEAMS: Readonly<Record<string, string>> = {
   "Atletismo, lunghezza, un West che li teme di nuovo.": "运动能力、臂展，西部又开始畏惧他们了。",
   "Un palazzetto che chiede l'anello. Talento da copertina, roster da equilibrare.": "一座渴望冠军戒指的球馆。封面级的天赋，阵容还需平衡。",
   "Il futuro ha già un volto. Gli Spurs tornano a insegnare e a vincere.": "未来已经有了面孔。马刺重新开始教导和赢球。",
-  "Grit and grind aggiornato. Quando sono interi, contano.": "升级版的“Grit and grind”。只要阵容健康，他们就有分量。",
+  "Grit and grind aggiornato. Quando sono interi, contano.": "升级版的“硬仗风格”。只要阵容健康，他们就有分量。",
   "Salute e 'se'. Un roster da playoff in una città che aspetta.": "健康和“如果”。一套季后赛阵容，在一座等待中的城市。",
   "Il marchio più pesante. Ogni stagione è una vetrina, e una scadenza.": "分量最重的品牌。每个赛季都是一次展示，也是一道期限。",
   "Il tiro che ha cambiato la lega. Un ciclo che resiste, non si arrende.": "改变联盟的投篮。一个坚持不懈、绝不认输的周期。",

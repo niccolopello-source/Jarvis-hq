@@ -1,7 +1,7 @@
 /**
  * Spanish interface chrome (neutral international Spanish). Written 2026-11-09 from the Italian
  * source with the English text as a cross-check. NOT reviewed by a native speaker yet: see
- * docs/pivot23/i18n-es-zh/. Award names stay official (English), like in Italian.
+ * docs/pivot23/i18n-es-zh/. Award names on screen follow the display glossary; stored ids stay English.
  * Missing keys render the English text (i18n.ts t()).
  */
 import type { Msg } from "./i18n";
@@ -26,16 +26,16 @@ export const ES_CHROME: Record<Msg, string> = {
   mvp: "MVP",
   allStar: "All-Star",
   allNba: "All-NBA",
-  fmvp: "Finals MVP",
-  dpoy: "Defensive Player of the Year",
-  roy: "Rookie of the Year",
-  mip: "Most Improved Player",
-  sixth: "Sixth Man of the Year",
+  fmvp: "MVP de las Finales",
+  dpoy: "Jugador defensivo del año",
+  roy: "Novato del Año",
+  mip: "Jugador más mejorado",
+  sixth: "Sexto hombre del año",
   raceMvp: "Carrera por el MVP",
   raceMvpCap: "Puntos, victorias y PER. Hacen falta al menos 65 partidos (58 en las carreras nacidas antes de la 2.15) y la convocatoria al All-Star.",
   raceNba: "Carrera por el All-NBA",
-  raceNbaCap: "Puntos, PER y plus-minus. El premio tiene tres niveles: All-NBA First Team, Second Team y Third Team.",
-  raceMip: "Carrera por el Most Improved Player",
+  raceNbaCap: "Puntos, PER y plus-minus. El premio tiene tres niveles: Primer quintetto All-NBA, Segundo quintetto All-NBA y Tercer quintetto All-NBA.",
+  raceMip: "Carrera por el Jugador más mejorado",
   raceMipCap: "Cuenta el salto en puntos por partido respecto a la temporada anterior. Quien ya es una estrella no puede ganarlo.",
   yours: "Tus premios de este año",
   yearAwards: "Premios de este año",

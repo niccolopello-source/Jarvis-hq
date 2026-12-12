@@ -1,5 +1,5 @@
 /** Strings and narrative for the Career Legacy Report and Card: Italian, English, Spanish, Chinese. */
-import { NUMBER_LOCALE, type Lang } from "./i18n";
+import { NUMBER_LOCALE, awardDisplay, type Lang } from "./i18n";
 import type { LegacyReport, RecordLine, TimelineItem } from "./legacy-report";
 import { nationLabel, playoffResultLabel, roleLabel, italianTeamPreposition } from "./labels";
 import { NBA_TEAMS } from "./teams";
@@ -121,7 +121,7 @@ const IT = {
   shareChannelsMobile: "Instagram, WhatsApp, Copia link, Altro",
   shareChannelsDesktop: "Copia link, 4:5, 9:16, WhatsApp Web",
   shareNative: "Condividi",
-  shareNativeAria: "Apri i canali di condivisione",
+  shareNativeAria: "Condividi: apri i canali di condivisione",
   shareMore: "Altro…",
   shareMoreAria: "Apri il foglio di condivisione del telefono",
   shareStory: "Storia Instagram",
@@ -607,17 +607,9 @@ const GROUP = { useGrouping: "always" } as unknown as Intl.NumberFormatOptions;
 const fmt1 = (n: number, lang: Lang) => n.toLocaleString(NUMBER_LOCALE[lang] ?? "it-IT", { ...GROUP, minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const fmtInt = (n: number, lang: Lang) => n.toLocaleString(NUMBER_LOCALE[lang] ?? "it-IT", GROUP);
 
-/** Official NBA award names on ceremony, figurine, export and legacy report. Same in every language (Pello, 7 Dec). */
-const AWARD_OFFICIAL: Readonly<Record<string, string>> = {
-  FMVP: "Finals MVP",
-  "Sixth Man": "Sixth Man of the Year",
-  "6MOY": "Sixth Man of the Year",
-  MIP: "Most Improved Player",
-  ROY: "Rookie of the Year",
-  DPOY: "Defensive Player of the Year",
-};
-export function legacyAwardLabel(id: string, _lang: Lang): string {
-  return AWARD_OFFICIAL[id] ?? id;
+/** Screen label for a stored award id. Canonical English stays in awardLabel(); this follows the reader. */
+export function legacyAwardLabel(id: string, lang: Lang): string {
+  return awardDisplay(id, lang);
 }
 export const fmtDec = fmt1;
 

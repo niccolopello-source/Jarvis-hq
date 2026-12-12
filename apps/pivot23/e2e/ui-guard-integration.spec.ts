@@ -32,7 +32,7 @@ for (const width of [360, 390, 1280]) for (const lang of ["it", "en"] as const) 
     await expect(card).toBeVisible();
     expect(JSON.parse(raw).player.role).toBe("SG");
     await expect(card.locator(".lc-meta").first()).toContainText(lang === "it" ? "Guardia tiratrice" : "Shooting guard");
-    const award = "Sixth Man of the Year";
+    const award = lang === "it" ? "Sesto uomo dell'anno" : "Sixth Man of the Year";
     await expect(page.locator(".lr-chips")).toContainText(award);
     await expect(page.locator(".lr-timeline")).toContainText(award);
     const out = process.env.UI_SHOTS;
