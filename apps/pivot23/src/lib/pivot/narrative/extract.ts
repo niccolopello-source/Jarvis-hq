@@ -18,6 +18,8 @@ function isProse(text: string, templated = false): boolean {
   if (/^[a-z][\w-]*( [a-z][\w-]*)*$/.test(t) && /(^| )(is-|has-|text-|bg-|flex|grid|w-|h-|p[xy]?-|m[xy]?-|rounded|border|gap-|items-|justify-)/.test(t)) return false; // class lists
   if (/^(\.|#|\[|@media|var\(|rgba?\(|url\(|M\d)/.test(t)) return false;
   if (/^[A-Z0-9_]+$/.test(t)) return false; // CONSTANTS, abbreviations
+  if (/^[a-z][\w-]*:\{\d+\}$/.test(t)) return false; // code keys such as attr:{0}
+  if (/^[a-z][\w-]*:\$\{/.test(t)) return false; // code templates such as attr:${key}
   return true;
 }
 
@@ -39,6 +41,12 @@ function skipContext(node: ts.Node, chromeFns: Set<string>): boolean {
   if (ts.isImportDeclaration(p) || ts.isExportDeclaration(p) || ts.isExternalModuleReference(p)) return true;
   if (ts.isLiteralTypeNode(p)) return true;
   if (ts.isPropertyAssignment(p) && p.name === node) return true;
+  if (ts.isPropertyAssignment(p) && p.initializer === node && ts.isObjectLiteralExpression(p.parent)) {
+    const names = new Set(
+      p.parent.properties.flatMap((prop) => (ts.isPropertyAssignment(prop) && (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) ? [prop.name.text] : [])),
+    );
+    if (names.has("it") && names.has("en") && names.has("es") && names.has("zh")) return true;
+  }
   if (ts.isElementAccessExpression(p) && p.argumentExpression === node) return true;
   if (ts.isCaseClause(p)) return true;
   if (ts.isBinaryExpression(p) && [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.InKeyword].includes(p.operatorToken.kind)) return true;
@@ -59,11 +67,12 @@ export function extractFile(file: string, rel = file): Found[] {
   sf.statements.forEach((st) => {
     if (ts.isImportDeclaration(st) && /i18n"?'?$/.test(st.moduleSpecifier.getText(sf).replace(/["']/g, "")) && st.importClause?.namedBindings && ts.isNamedImports(st.importClause.namedBindings)) {
       st.importClause.namedBindings.elements.forEach((e) => {
-        if (["t", "tf"].includes((e.propertyName ?? e.name).text)) chromeFns.add(e.name.text);
+        if (["t", "tf", "byLang"].includes((e.propertyName ?? e.name).text)) chromeFns.add(e.name.text);
       });
     }
   });
   const add = (node: ts.Node, raw: string) => {
+    if (/^[a-z][\w-]*:\{\d+\}$/.test(raw.trim())) return; // code templates such as attr:${key}
     const templated = /\{\d+\}/.test(raw);
     if (!isProse(raw.replace(/\{\d+\}/g, " ").replace(/^[\s.,:;—–-]+/, ""), templated)) return;
     if (templated && /^\s*[\w-]*(\{\d+\}[\w-]*)+\s*$/.test(raw) && !/\p{L}{3,}/u.test(raw.replace(/\{\d+\}/g, ""))) return;

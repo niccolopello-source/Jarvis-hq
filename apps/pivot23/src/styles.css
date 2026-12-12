@@ -708,12 +708,12 @@ body,
 .choice-btn {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   text-align: left;
   background: var(--color-panel-2);
   border: 1px solid var(--color-line);
   border-radius: 16px;
-  padding: 13px 14px;
+  padding: 14px 14px 12px;
   width: 100%;
   min-height: 48px;
   animation: fadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -721,6 +721,9 @@ body,
     transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 150ms ease-out,
     background-color 150ms ease-out;
+}
+.choice-btn:not(.offer-btn) {
+  box-shadow: inset 3px 0 0 color-mix(in oklab, var(--color-wood) 70%, var(--color-line));
 }
 .choice-btn:nth-child(1) { animation-delay: 40ms; }
 .choice-btn:nth-child(2) { animation-delay: 90ms; }
@@ -1684,6 +1687,7 @@ img.court-mark-photo {
   box-shadow: inset 3px 0 0 var(--color-court), 0 6px 16px rgba(196, 0, 24, 0.10);
 }
 .ovr-orb {
+  position: relative;
   width: 72px;
   height: 72px;
   border-radius: 50%;
@@ -1695,6 +1699,19 @@ img.court-mark-photo {
   justify-content: center;
   box-shadow: 0 8px 20px rgba(28, 28, 25, 0.06);
   flex: none;
+}
+.ovr-orb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 3px;
+  background: conic-gradient(var(--color-wood) calc(var(--ovr, 0) * 1%), var(--color-line) 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
 }
 .ovr-orb-num {
   animation: ovrTick 280ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -2524,6 +2541,82 @@ img.court-mark-photo {
   color: var(--color-muted);
   font-weight: 400;
 }
+.hud-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 0 2px;
+}
+.hud-stat {
+  min-width: 0;
+  background: var(--color-panel-2);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  text-align: center;
+  padding: 6px 2px 5px;
+}
+.hud-stat b,
+.hud-stat span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-stat b {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  color: var(--color-chalk);
+  font-variant-numeric: tabular-nums;
+}
+.hud-stat span {
+  margin-top: 1px;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.impact-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 6px;
+}
+.impact-caption {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.impact-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.impact-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-line) 70%, transparent);
+  color: var(--color-chalk);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.impact-chip.up {
+  color: var(--color-success);
+  background: color-mix(in oklab, var(--color-success) 16%, transparent);
+}
+.impact-chip.down {
+  color: var(--color-court);
+  background: var(--color-court-soft);
+}
 
 .delta-row {
   display: flex;
@@ -2686,6 +2779,7 @@ img.court-mark-photo {
 .career-chrome .hud-meta,
 .career-chrome .hud-contract,
 .career-chrome .hud-line span,
+.career-chrome .hud-stat span,
 .career-chrome .text-muted,
 .swipe-hint {
   color: color-mix(in oklab, var(--color-chalk) 72%, var(--color-muted));
@@ -2714,6 +2808,12 @@ img.court-mark-photo {
   .career-chrome .ovr-orb-num {
     font-size: 19px;
   }
+  .career-chrome .hud-stat b {
+    font-size: 13px;
+  }
+  .career-chrome .hud-stat span {
+    letter-spacing: 0.02em;
+  }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .career-chrome .jersey-mark {
@@ -2728,6 +2828,7 @@ img.court-mark-photo {
     font-size: 19px;
   }
   .career-chrome .hud-line,
+  .career-chrome .hud-stats,
   .career-chrome .swipe-hint {
     display: none;
   }

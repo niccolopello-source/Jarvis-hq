@@ -4,7 +4,7 @@ import { Component, memo, useEffect, useLayoutEffect, useMemo, useRef, useState,
 import { BookOpen, ChevronLeft, ClipboardList, RotateCcw, Trophy, Table2 } from "lucide-react";
 import { LeaguePanel, PersonalAwards, RoyBoard, TeamDossier } from "@/components/pivot/LeaguePanel";
 import { CourtMark, FlagMark, TeamCrest, TeamMark } from "@/components/pivot/TeamMark";
-import { CAREER_NAME_MAX, careerName, chipsFromFx, chipsFromSnapshot, consequenceSchedule, endSentence, formatCareerTotal, getSeasonDisplayLabel, tidyText, isGenuineFinalsRound, isHighStakesPresentation, NBA_FINALS_LABEL, seasonCountLabel } from "@/components/pivot/presentation";
+import { CAREER_NAME_MAX, careerName, chipsFromFx, chipsFromSnapshot, consequenceSchedule, endSentence, formatCareerTotal, getSeasonDisplayLabel, impactCaption, impactChipLabel, impactFromFx, tidyText, isGenuineFinalsRound, isHighStakesPresentation, NBA_FINALS_LABEL, seasonCountLabel, type ImpactChip } from "@/components/pivot/presentation";
 import { MiniGuide } from "@/components/pivot/Guide";
 import { InstagramLink } from "@/components/pivot/InstagramLink";
 import { SoonSocials } from "@/components/pivot/SoonSocials";
@@ -82,6 +82,7 @@ import {
   verdictOf,
   withPlayer,
 } from "@/lib/pivot/engine";
+import { previewChoiceFx } from "@/lib/pivot/fx-preview";
 import { initLang, registerLangLoader, setLang, t, tf, useLang, awardDisplay, DEMO_LANGS, LANG_NAMES, LANG_TAG, difficultyFace } from "@/lib/pivot/i18n";
 import { choiceShowsVoidedExtraYear } from "@/lib/pivot/career-coherence";
 import { newLifeAsk, type NewLifeAsk } from "@/lib/pivot/new-life";
@@ -160,7 +161,7 @@ type Pending =
   | { kind: "trade-notice"; team: Team; from: string; pitch: string }
   | { kind: "retire" };
 
-type Opt = { label: string; detail: string; run: (s: PlayerState) => { flavor: string; chips: string[] } };
+type Opt = { label: string; detail: string; impact?: ImpactChip[]; run: (s: PlayerState) => { flavor: string; chips: string[] } };
 
 class CareerGuard extends Component<{ children: ReactNode }, { crashed: boolean; error: Error | null }> {
   state = { crashed: false, error: null as Error | null };
@@ -190,6 +191,7 @@ function optsFromEvent(
   return ev.choices.map((c) => ({
     label: fillTemplate(c.label, s),
     detail: fillTemplate(c.detail, s),
+    impact: impactFromFx(previewChoiceFx(s, c.fx)),
     run: (p) => {
       const fx = c.fx(p);
       const chips = chipsFromFx(fx, ATTR_LABELS);
@@ -228,6 +230,7 @@ function hydratePending(raw: SavedPending | Pending | null, s: PlayerState): Pen
       return {
         label,
         detail: fillTemplate(o.detail, s),
+        ...(match?.impact?.length ? { impact: match.impact } : {}),
         run: match?.run ?? ((p) => {
           applyFx(p, { flavor: "Si va avanti." });
           return { flavor: "La pagina si è persa. Si va avanti.", chips: [] };
@@ -1623,16 +1626,6 @@ function CareerView(props: {
                   {clubLine(player, lang)}
                 </span>
               </div>
-              {last ? (
-                <div className="hud-line tabular">
-                  {fmtDec(last.ppg, lang)}
-                  <span>/</span>
-                  {fmtDec(last.rpg, lang)}
-                  <span>/</span>
-                  {fmtDec(last.apg, lang)}
-                  <span>{t("lastSeason", lang)}</span>
-                </div>
-              ) : null}
               {(() => {
                 const deal = contractLine(player, lang);
                 const seedBit = last ? (() => {
@@ -1651,7 +1644,10 @@ function CareerView(props: {
           <div className="flex items-center gap-2 shrink-0">
           <div
             className="text-center ovr-orb"
-            style={{ boxShadow: `0 8px 22px color-mix(in oklab, ${player.team.color} 28%, transparent)` }}
+            style={{
+              boxShadow: `0 8px 22px color-mix(in oklab, ${player.team.color} 28%, transparent)`,
+              ["--ovr" as string]: displayOverall(player.overall),
+            }}
           >
             <div className="font-display text-[22px] text-wood leading-none tabular ovr-orb-num" key={displayOverall(player.overall)}>
               {displayOverall(player.overall)}
@@ -1660,6 +1656,25 @@ function CareerView(props: {
           </div>
           </div>
         </div>
+        {last ? (
+          <div className="hud-stats" aria-label={t("lastSeason", lang)}>
+            {(() => {
+              const rec = teamRecord(last);
+              const tiles: [string, string][] = [
+                [fmtDec(last.ppg, lang), "PPG"],
+                [fmtDec(last.rpg, lang), "RPG"],
+                [fmtDec(last.apg, lang), "APG"],
+                [`${rec.w}-${rec.l}`, getSeasonDisplayLabel(last.season)],
+              ];
+              return tiles.map(([v, l]) => (
+                <div key={l} className="hud-stat">
+                  <b>{v}</b>
+                  <span>{l}</span>
+                </div>
+              ));
+            })()}
+          </div>
+        ) : null}
         <div className="seg-track" role="group" aria-label={t("careerTabs", lang)}>
           {(
             [
@@ -1859,6 +1874,7 @@ function PendingBlock(props: {
         options={pending.options.map((o) => ({
           label: o.label,
           detail: o.detail,
+          impact: o.impact,
           run: () => props.onStory(o),
         }))}
       />
@@ -1909,6 +1925,7 @@ function PendingBlock(props: {
             <button key={c.label} className="choice-btn" onClick={() => props.onPlayoff(i)}>
               <span className="font-display font-semibold text-base text-chalk">{nx(c.label, lang)}</span>
               <span className="text-[12.5px] text-muted">{nx(c.detail, lang)}</span>
+              <ImpactRow chips={impactFromFx(c.fx)} />
             </button>
           ))}
         </div>
@@ -2026,7 +2043,7 @@ function Decision({
   title: string;
   sub: string;
   cls?: string;
-  options: { label: string; detail: string; run: () => void }[];
+  options: { label: string; detail: string; impact?: ImpactChip[]; run: () => void }[];
 }) {
   const lang = useLang();
   return (
@@ -2038,10 +2055,28 @@ function Decision({
           <button key={o.label} className="choice-btn" onClick={o.run}>
             <span className="font-display font-semibold text-[16px] text-chalk">{nx(o.label, lang)}</span>
             <span className="text-[12.5px] text-muted">{nx(o.detail, lang)}</span>
+            <ImpactRow chips={o.impact} />
           </button>
         ))}
       </div>
     </div>
+  );
+}
+
+function ImpactRow({ chips }: { chips?: ImpactChip[] }) {
+  const lang = useLang();
+  if (!chips?.length) return null;
+  return (
+    <span className="impact-block">
+      <span className="impact-caption">{impactCaption(lang)}</span>
+      <span className="impact-row">
+        {chips.map((chip) => (
+          <span key={`${chip.key}-${chip.value}`} className={`impact-chip ${chip.tone}`}>
+            {impactChipLabel(chip, lang)}
+          </span>
+        ))}
+      </span>
+    </span>
   );
 }
 
@@ -2219,7 +2254,7 @@ function SeasonSheet({ player }: { player: PlayerState }) {
         <div>
           <h3 className="font-display text-[22px]">{getSeasonDisplayLabel(row.season)}</h3>
           <p className="text-[13px] text-muted">
-            {row.team} · {rec.w}-{rec.l}
+            {roleLabel(player.role, lang)} · {row.team} · {rec.w}-{rec.l}
             {rec.seed ? ` · ${seedConfLabel(rec.seed, rec.conf, lang)}` : ` · ${t("outOfPlayoffs", lang)}`} · OVR {displayOverall(row.overall)}
           </p>
         </div>
