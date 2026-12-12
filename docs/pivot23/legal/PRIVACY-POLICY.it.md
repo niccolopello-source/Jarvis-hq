@@ -1,10 +1,10 @@
 > ⚠️ **BOZZA — NON PUBBLICARE.** Testo preparato da un assistente, non da un avvocato. Deve essere verificato da un legale prima della pubblicazione. Le voci **DA VERIFICARE** non sono state confermate dal codice o da fonti ufficiali.
 
 # Informativa privacy — PIVOT 23 (www.pivot23.com)
-Ultimo aggiornamento / in vigore dal: 21 ottobre 2026
+Ultimo aggiornamento: 12 dicembre 2026. Bozza, non pubblicata e non in vigore.
 
 ## 1. Titolare del trattamento
-Niccoló Pelizzon — via della Cava 2, 31049 Valdobbiadene (TV), Italia — Email: niccolo.pello@gmail.com (indirizzo provvisorio, sarà sostituito da un indirizzo dedicato). Non è stato nominato un DPO; per ogni richiesta privacy contattare il titolare all'email niccolo.pello@gmail.com.
+Niccolò Pello — Via del Mass 6, 31049 Valdobbiadene (TV), Italia — Email: pivot23.marketing@gmail.com. Non è stato nominato un DPO; per ogni richiesta privacy contattare il titolare all'email pivot23.marketing@gmail.com.
 
 ## 2. In breve
 - PIVOT 23 si gioca senza account e senza registrazione.
@@ -47,7 +47,7 @@ Fornitore di hosting e di Web Analytics (Vercel Inc., responsabile del trattamen
 Il sito è ospitato da Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, USA), che tratta i dati tecnici di navigazione (ad es. indirizzo IP e log di sistema) in qualità di responsabile del trattamento ai sensi dell'art. 28 GDPR, in base al Data Processing Addendum di Vercel (https://vercel.com/legal/dpa). I trasferimenti verso gli Stati Uniti avvengono sulla base delle Clausole Contrattuali Standard approvate dalla Commissione europea (Decisione 2021/914). L'elenco dei sub-responsabili è disponibile su https://security.vercel.com.
 
 ## 8. I tuoi diritti
-Accesso, rettifica, cancellazione, limitazione, opposizione, portabilità (artt. 15–22 GDPR), revoca del consenso in ogni momento tramite il link "Preferenze cookie" nel sito, senza pregiudicare la liceità precedente. Reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it). Contatto: niccolo.pello@gmail.com. Nota: i dati di gioco sono solo nel tuo browser e il titolare non può accedervi; puoi cancellarli tu dalle impostazioni del browser.
+Accesso, rettifica, cancellazione, limitazione, opposizione, portabilità (artt. 15–22 GDPR), revoca del consenso in ogni momento tramite il link "Preferenze cookie" nel sito, senza pregiudicare la liceità precedente. Reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it). Contatto: pivot23.marketing@gmail.com. Nota: i dati di gioco sono solo nel tuo browser e il titolare non può accedervi; puoi cancellarli tu dalle impostazioni del browser.
 
 ## 9. Modifiche
 Pubblicheremo qui ogni modifica, con la data di aggiornamento.

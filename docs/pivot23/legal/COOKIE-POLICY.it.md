@@ -1,7 +1,7 @@
 > ⚠️ **BOZZA — NON PUBBLICARE.** Deve essere verificata da un legale prima della pubblicazione. Le voci **DA VERIFICARE** non sono confermate.
 
 # Cookie Policy — PIVOT 23 (www.pivot23.com)
-Ultimo aggiornamento / in vigore dal: 21 ottobre 2026 · Titolare: Niccoló Pelizzon, via della Cava 2, 31049 Valdobbiadene (TV), Italia, niccolo.pello@gmail.com (indirizzo provvisorio, sarà sostituito da un indirizzo dedicato)
+Ultimo aggiornamento: 12 dicembre 2026. Bozza, non pubblicata e non in vigore. · Titolare: Niccolò Pello, Via del Mass 6, 31049 Valdobbiadene (TV), Italia, pivot23.marketing@gmail.com
 
 Riferimenti: art. 122 D.Lgs. 196/2003; Linee guida cookie e altri strumenti di tracciamento del Garante, 10/06/2021 (https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9677876); GDPR.
 
@@ -62,4 +62,4 @@ Note:
 - Puoi cancellare i dati dalle impostazioni del browser (questo cancella anche le carriere salvate).
 
 ## 4. Contatti
-niccolo.pello@gmail.com. Vedi anche l'Informativa privacy.
+pivot23.marketing@gmail.com. Vedi anche l'Informativa privacy.

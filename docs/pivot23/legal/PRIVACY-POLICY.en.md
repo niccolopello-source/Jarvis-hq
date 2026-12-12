@@ -1,10 +1,10 @@
 > ⚠️ **DRAFT — DO NOT PUBLISH.** Prepared by an assistant, not a lawyer. Must be reviewed by a lawyer before publishing. Items marked **DA VERIFICARE** (to be verified) were not confirmed from the code or official sources. The Italian version prevails — **DA VERIFICARE**.
 
 # Privacy Policy — PIVOT 23 (www.pivot23.com)
-Last updated / effective from: 21 October 2026
+Last updated: 12 December 2026. Draft, not published and not in force.
 
 ## 1. Controller
-Niccoló Pelizzon — via della Cava 2, 31049 Valdobbiadene (TV), Italy — Email: niccolo.pello@gmail.com (provisional; a dedicated address will replace it). No DPO has been appointed; for any privacy request, contact the controller at niccolo.pello@gmail.com.
+Niccolò Pello — Via del Mass 6, 31049 Valdobbiadene (TV), Italy — Email: pivot23.marketing@gmail.com. No DPO has been appointed; for any privacy request, contact the controller at pivot23.marketing@gmail.com.
 
 ## 2. In short
 - PIVOT 23 is played without an account or sign-up.
@@ -43,7 +43,7 @@ In Italy a person may consent to online services from age **14** (art. 2-quinqui
 Hosting and Web Analytics provider (Vercel Inc., [role: processor under art. 28 GDPR / DPA — OPEN, DA VERIFICARE]); Google and the vendors listed in the CMP (desktop only, when ads are on).
 
 ## 8. Your rights
-Access, rectification, erasure, restriction, objection, portability (arts. 15–22 GDPR); withdraw consent anytime via the "Cookie preferences" link, without affecting prior lawfulness. Complaint to the Italian DPA (Garante, www.garanteprivacy.it) or your local authority. Contact: niccolo.pello@gmail.com. Game data lives only in your browser; the controller cannot access it and you can delete it in browser settings.
+Access, rectification, erasure, restriction, objection, portability (arts. 15–22 GDPR); withdraw consent anytime via the "Cookie preferences" link, without affecting prior lawfulness. Complaint to the Italian DPA (Garante, www.garanteprivacy.it) or your local authority. Contact: pivot23.marketing@gmail.com. Game data lives only in your browser; the controller cannot access it and you can delete it in browser settings.
 
 ## 9. Changes
 Changes will be posted here with the update date.
