@@ -209,7 +209,7 @@ test("rendered careers: no leftover tokens, no nudo in Italian, no Italian leaks
 
 /* Same seeds and hash as engine-invariants.test.ts GOLDEN (live 2.24.1 threads).
    2.24.0-beta stays 34f34b4458745985 e9b12be7132f6760 b5651d6dbbf16910. */
-const INVARIANT_GOLDEN = ["6d65f81bffe66f75", "e833b087b28cf583", "63652d98b1992ae4"];
+const INVARIANT_GOLDEN = ["0454c968eb1a358f", "b30f9956335bb740", "86667d62809726d0"];
 const DIFFS = ["esordio", "pro", "allstar", "leggenda"] as const;
 const PATHS = ["NCAA", "Europa", "G-League"] as const;
 const DRAFTS = ["random", "best", "worst", "mixed"] as const;

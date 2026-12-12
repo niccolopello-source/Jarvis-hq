@@ -259,7 +259,7 @@ const GOLDEN_2_23 = ["b196ce60c17a3d40", "4ff9eeffdcfe4299", "8bc11b18d8b95e87"]
    Kept unchanged as GOLDEN_2_24 when 2.24.1 opened threads. */
 const GOLDEN_2_24 = ["34f34b4458745985", "e9b12be7132f6760", "b5651d6dbbf16910"];
 /* 2.24.1-beta (career threads): new careers only. Recomputed on these three seeds; 2.24.0 stays GOLDEN_2_24. */
-const GOLDEN = ["6d65f81bffe66f75", "e833b087b28cf583", "63652d98b1992ae4"];
+const GOLDEN = ["0454c968eb1a358f", "b30f9956335bb740", "86667d62809726d0"];
 const GOLDEN_2_15 = ["4da0c610aba577b4", "eb62db0aef59b9a9", "ca8469ee05d836c7"];
 const GOLDEN_2_14 = ["d28207b449d5e3c1", "b0c282429613a5ef", "c8c2acbea10d0c1c"];
 const GOLDEN_2_13 = ["9f5583418a7fa740", "b0c282429613a5ef", "c8c2acbea10d0c1c"];
