@@ -236,7 +236,7 @@ export function threadMods(s: PlayerState): ThreadMods {
 }
 
 /** When no louder signal exists, the loudest stance names the kind of decision. */
-export function threadStoryBias(s: PlayerState): "corpo" | "panchina" | "contratto" | "caldo" | "anni" | null {
+export function threadStoryBias(s: PlayerState): "corpo" | "panchina" | "contratto" | "caldo" | "anni" | "spogliatoio" | "mestiere" | "porta" | null {
   const t = threadsOf(s);
   if (!t) return null;
   let top: Axis | null = null;
@@ -254,6 +254,9 @@ export function threadStoryBias(s: PlayerState): "corpo" | "panchina" | "contrat
   if (top === "trust" && v <= -2) return "panchina";
   if (top === "spotlight" && v >= 2 && s.form >= 1) return "caldo";
   if (top === "loyalty" && v <= -2 && (s.contract?.yearsRemaining ?? 9) <= 1) return "contratto";
+  if (top === "room") return "spogliatoio";
+  if (top === "craft") return "mestiere";
+  if (top === "loyalty") return "porta";
   return null;
 }
 
@@ -308,8 +311,8 @@ function loudest(t: CareerThreads): { key: string; axis: Axis } | null {
 
 /**
  * One lingering consequence at the start of the season, then the stance fades.
- * Direct field writes, and never development: this does not pass through applyFx, so it does not buy overall.
- * The same season settles once (resume / double render).
+ * Direct field writes. They do not pass through applyFx, so they do not buy overall.
+ * Craft can nudge the development rate by a fraction. The same season settles once.
  */
 export function settleThreads(s: PlayerState, n = s.season): string {
   const t = threadsOf(s);

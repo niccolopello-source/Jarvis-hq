@@ -3,7 +3,7 @@ import test from "node:test";
 import { createHash } from "node:crypto";
 import { freshPlayer, playCareerSim, type SimOpts } from "./engine.ts";
 import type { PlayerState } from "./types.ts";
-import { depositChoice, depositLoyaltyStay, settleThreads, threadTradePush, threadsOf, usesThreads } from "./threads.ts";
+import { depositChoice, depositLoyaltyStay, ensureThreads, settleThreads, threadStoryBias, threadTradePush, threadsOf, usesThreads } from "./threads.ts";
 import { loadNarrativeEn, loadNarrativeEs, loadNarrativeZh, nx } from "./narrative/index.ts";
 
 function fp(s: PlayerState) {
@@ -97,6 +97,26 @@ test("threads do not lift the mean peak on a fixed Pro sample", () => {
   assert.ok(differ >= 4, `only ${differ} of ${n} careers diverged`);
   assert.ok(dPeak / n <= 0.85, `mean peak lift ${(dPeak / n).toFixed(3)}`);
   assert.ok(dOvr / n <= 0.85, `mean overall lift ${(dOvr / n).toFixed(3)}`);
+});
+
+test("a loud locker room, craft or exit asks for that story", () => {
+  const s = freshPlayer("A", "SF", "ITA", 4, "pro", 9);
+  ensureThreads(s);
+  const t = threadsOf(s)!;
+  t.body = t.trust = t.craft = t.room = t.spotlight = t.loyalty = 0;
+  t.room = -3;
+  assert.equal(threadStoryBias(s), "spogliatoio");
+  t.room = 0;
+  t.craft = 3;
+  assert.equal(threadStoryBias(s), "mestiere");
+  t.craft = 0;
+  t.loyalty = -3;
+  s.contract.yearsRemaining = 3;
+  assert.equal(threadStoryBias(s), "porta");
+  s.contract.yearsRemaining = 1;
+  s.season = 4;
+  assert.equal(threadStoryBias(s), "contratto");
+  assert.equal(threadStoryBias({ ...s, engineVersion: "2.24.0-beta" }), null);
 });
 
 test("three invariant seeds still hash, and 2.24.0 stays on its pin", () => {

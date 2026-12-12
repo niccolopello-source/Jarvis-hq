@@ -71,6 +71,7 @@ import {
   threadMods,
   threadStoryBias,
   threadTradePush,
+  threadsOf,
 } from "./threads";
 export { ensureThreads };
 import {
@@ -899,7 +900,7 @@ export function phaseFor(n: number, age = 20): "rookie" | "prime" | "veteran" {
   return "prime";
 }
 
-type ProcKind = "corpo" | "sfida" | "contratto" | "freddo" | "caldo" | "panchina" | "anni" | "numeri" | "ruolo";
+type ProcKind = "corpo" | "sfida" | "contratto" | "freddo" | "caldo" | "panchina" | "anni" | "numeri" | "ruolo" | "spogliatoio" | "mestiere" | "porta";
 
 /**
  * Offer and trade pitches stay in the engine's canonical Italian; the screen translates them
@@ -940,7 +941,7 @@ function maybeProcedural(s: PlayerState): StoryEvent | null {
 }
 
 function proceduralFromId(s: PlayerState, id: string): StoryEvent | null {
-  const m = /^proc-(corpo|sfida|contratto|freddo|caldo|panchina|anni|numeri|ruolo)-(\d+)$/.exec(id);
+  const m = /^proc-(corpo|sfida|contratto|freddo|caldo|panchina|anni|numeri|ruolo|spogliatoio|mestiere|porta)-(\d+)$/.exec(id);
   if (!m) return null;
   return buildProcedural(s, m[1] as ProcKind, Number(m[2]));
 }
@@ -1282,6 +1283,242 @@ function buildProceduralIt(s: PlayerState, kind: ProcKind, season = s.season): S
             attrs: { defense: 0.4 },
             hidden: { motor: 2, ego: -1 },
             flavor: "Il primo possesso lo passi a togliere il tiro. Poi arriva il tuo.",
+          }),
+        },
+      ],
+    };
+  }
+  if (kind === "spogliatoio") {
+    const cold = (threadsOf(s)?.room ?? 0) < 0;
+    if (cold) {
+      return {
+        id,
+        phase,
+        title: `A ${s.age} anni lo spogliatoio fa un passo indietro`,
+        subtitle: told(`${team} vince e perde. Il pallone, però, passa troppo da te.`),
+        choices: [
+          {
+            label: "Passi il primo",
+            detail: "Il canestro può aspettare un possesso.",
+            fx: () => ({
+              coachTrust: 2,
+              hidden: { chemistry: 3, ego: -2 },
+              attrs: { passing: 0.3 },
+              flavor: "Il primo passaggio non è tuo. Il secondo canestro, spesso, sì.",
+            }),
+          },
+          {
+            label: "Ne parli a porte chiuse",
+            detail: "Una frase, non una riunione.",
+            fx: () => ({
+              coachTrust: 3,
+              hidden: { chemistry: 1, ego: 1 },
+              flavor: "Non alzi la voce. Dici dove ti sei perso. Qualcuno annuisce.",
+            }),
+          },
+          {
+            label: "Tieni il pallone",
+            detail: "Se deve finire da qualche parte, finisce da te.",
+            fx: () => ({
+              publicImage: 2,
+              form: 0.3,
+              hidden: { ego: 3, chemistry: -2 },
+              flavor: "Segni. Lo spogliatoio, alla fine, si veste in silenzio.",
+            }),
+          },
+        ],
+      };
+    }
+    return {
+      id,
+      phase,
+      title: `A ${s.age} anni il gruppo gioca largo`,
+      subtitle: told(`${team} ti cerca, e non solo per i punti. Il cerchio tiene.`),
+      choices: [
+        {
+          label: "Lo tieni aperto",
+          detail: "Un passaggio in più, prima del tiro.",
+          fx: () => ({
+            coachTrust: 2,
+            hidden: { chemistry: 3, ego: -1 },
+            attrs: { passing: 0.3 },
+            flavor: "Un passaggio in più. Il tiro, quando arriva, è più pulito.",
+          }),
+        },
+        {
+          label: "Ti prendi la chiusura",
+          detail: "L'ultimo possesso ha già un nome.",
+          fx: () => ({
+            form: 0.4,
+            publicImage: 1,
+            hidden: { ego: 2, clutch: 1 },
+            flavor: "L'ultimo possesso è tuo. Nessuno, in panchina, protesta.",
+          }),
+        },
+        {
+          label: "Fai entrare un giovane",
+          detail: "Due possessi suoi. Il merito resta in famiglia.",
+          fx: () => ({
+            coachTrust: 3,
+            hidden: { chemistry: 2, ego: -2 },
+            flavor: "Gli lasci due possessi. Il suo canestro vale anche per te.",
+          }),
+        },
+      ],
+    };
+  }
+  if (kind === "mestiere") {
+    const sharp = (threadsOf(s)?.craft ?? 0) >= 0;
+    if (sharp) {
+      return {
+        id,
+        phase,
+        title: `A ${s.age} anni il gesto è già tuo`,
+        subtitle: told(`Lontano dai riflettori hai ripetuto lo stesso movimento. ${team} adesso lo vede.`),
+        choices: [
+          {
+            label: "Lo usi in partita",
+            detail: "La palestra, portata in campo.",
+            fx: () => ({
+              form: 0.45,
+              development: 0.2,
+              flavor: "Il rilascio che hai limato in palestra entra anche con la difesa addosso.",
+            }),
+          },
+          {
+            label: "Lo tieni ancora in palestra",
+            detail: "Non è pronto per novembre. Lo è per gennaio.",
+            fx: () => ({
+              development: 0.4,
+              injuryRisk: -2,
+              hidden: { workEthic: 2 },
+              flavor: "Non lo mostri a novembre. A gennaio è già un'abitudine.",
+            }),
+          },
+          {
+            label: "Lo passi a un compagno",
+            detail: "Una volta glielo fai vedere. La seconda è sua.",
+            fx: () => ({
+              coachTrust: 2,
+              hidden: { chemistry: 3 },
+              attrs: { iq: 0.25 },
+              flavor: "Glielo fai vedere una volta. La seconda, lo fa lui.",
+            }),
+          },
+        ],
+      };
+    }
+    return {
+      id,
+      phase,
+      title: `A ${s.age} anni il gesto è rimasto indietro`,
+      subtitle: told(`Hai cercato il risultato subito. ${team} se ne accorge prima dei tifosi.`),
+      choices: [
+        {
+          label: "Torni alle basi",
+          detail: "Mezz'ora dopo gli altri, sul fondamentale.",
+          fx: () => ({
+            development: 0.45,
+            form: 0.15,
+            hidden: { workEthic: 3 },
+            flavor: "Resti mezz'ora dopo gli altri. Il primo fondamentale, di nuovo, è il tuo.",
+          }),
+        },
+        {
+          label: "Chiedi allo staff",
+          detail: "Un video, fermato al punto giusto.",
+          fx: () => ({
+            coachTrust: 4,
+            development: 0.25,
+            flavor: "Non è una scusa. È un video, fermato al punto giusto.",
+          }),
+        },
+        {
+          label: "Forzi il risultato lo stesso",
+          detail: "Il tabellino regge. Il movimento, meno.",
+          fx: () => ({
+            publicImage: 2,
+            injuryRisk: 2,
+            hidden: { ego: 2 },
+            flavor: "Il tabellino regge. Il movimento, sotto, no.",
+          }),
+        },
+      ],
+    };
+  }
+  if (kind === "porta") {
+    const leaving = (threadsOf(s)?.loyalty ?? 0) < 0;
+    if (leaving) {
+      return {
+        id,
+        phase,
+        title: `A ${s.age} anni pensi a un'altra porta`,
+        subtitle: told(`Il contratto con ${team} non è finito. La testa, alcune sere, è già altrove.`),
+        choices: [
+          {
+            label: "Lo dici allo staff",
+            detail: "Meglio dirlo tu, prima di un altro.",
+            fx: () => ({
+              coachTrust: -3,
+              publicImage: 1,
+              hidden: { ego: 1 },
+              flavor: "Lo dici prima che lo dica un altro. La stanza resta fredda, ma onesta.",
+            }),
+          },
+          {
+            label: "Aspetti, e produci",
+            detail: "Nessuna telefonata. I numeri restano sul foglio.",
+            fx: () => ({
+              development: 0.3,
+              hidden: { workEthic: 2, ego: -1 },
+              flavor: "Nessuna telefonata. I numeri, intanto, restano sul foglio.",
+            }),
+          },
+          {
+            label: "Giochi come se restassi",
+            detail: "L'agente può aspettare. I compagni no.",
+            fx: () => ({
+              coachTrust: 3,
+              hidden: { chemistry: 2 },
+              flavor: "Ti alleni con chi c'è. L'agente può aspettare.",
+            }),
+          },
+        ],
+      };
+    }
+    return {
+      id,
+      phase,
+      title: `A ${s.age} anni restare ha un peso`,
+      subtitle: told(`${team} non è una tappa. Qualcuno, nello spogliatoio, ha smesso di chiederti se parti.`),
+      choices: [
+        {
+          label: "Lo dici ad alta voce",
+          detail: "Non è un rinnovo. È un inverno in più.",
+          fx: () => ({
+            coachTrust: 3,
+            publicImage: 1,
+            hidden: { chemistry: 2 },
+            flavor: "Una frase in spogliatoio. Non è un rinnovo. È un inverno in più.",
+          }),
+        },
+        {
+          label: "Chiedi un ruolo, non un discorso",
+          detail: "I minuti che il gruppo già ti dà.",
+          fx: () => ({
+            coachTrust: 2,
+            development: 0.3,
+            flavor: "Non vuoi una cerimonia. Vuoi i minuti che il gruppo già ti dà.",
+          }),
+        },
+        {
+          label: "Lasci la porta socchiusa",
+          detail: "Non chiedi di uscire. Non prometti di restare.",
+          fx: () => ({
+            coachTrust: -1,
+            publicImage: 1,
+            hidden: { ego: 1 },
+            flavor: "Non chiedi di uscire. Non prometti di restare. Lo staff lo sente.",
           }),
         },
       ],
