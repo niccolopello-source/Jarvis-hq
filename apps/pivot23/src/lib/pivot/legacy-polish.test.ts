@@ -19,15 +19,17 @@ test("integers are grouped the same way at any size", () => {
   assert.equal(fmtInt(812, "it"), "812");
 });
 
-test("award names: official NBA names in every language", () => {
-  assert.equal(legacyAwardLabel("Most Improved Player", "it"), "Most Improved Player");
-  assert.equal(legacyAwardLabel("Sixth Man", "it"), "Sixth Man of the Year");
+test("award names: official in English, localized on the other screens", () => {
+  assert.equal(legacyAwardLabel("Most Improved Player", "it"), "Giocatore più migliorato");
+  assert.equal(legacyAwardLabel("Sixth Man", "it"), "Sesto uomo dell'anno");
   assert.equal(legacyAwardLabel("Sixth Man", "en"), "Sixth Man of the Year");
-  assert.equal(legacyAwardLabel("Sixth Man", "es"), "Sixth Man of the Year");
-  assert.equal(legacyAwardLabel("Sixth Man", "zh"), "Sixth Man of the Year");
+  assert.equal(legacyAwardLabel("Sixth Man", "es"), "Sexto hombre del año");
+  assert.equal(legacyAwardLabel("Sixth Man", "zh"), "年度最佳第六人");
   assert.equal(legacyAwardLabel("MVP", "it"), "MVP");
-  assert.equal(legacyAwardLabel("Finals MVP", "it"), "Finals MVP");
-  assert.equal(legacyAwardLabel("NBA Champion", "it"), "NBA Champion");
+  assert.equal(legacyAwardLabel("Finals MVP", "it"), "MVP delle Finali");
+  assert.equal(legacyAwardLabel("NBA Champion", "it"), "Campione NBA");
+  assert.equal(legacyAwardLabel("All-NBA First Team", "es"), "Primer quintetto All-NBA");
+  assert.equal(legacyAwardLabel("DPOY", "zh"), "年度最佳防守球员");
 });
 
 test("Italian playoff exits read as a sentence; stored text untouched", () => {
@@ -45,8 +47,10 @@ test("legacy closing lines drop the redundant 'o più' count", () => {
 // Presentation only: the timeline must use the same award label as chips/card/PNG.
 test("timeline award labels follow the Legacy UI language", () => {
   const item = { kind: "award" as const, subject: "Sixth Man", yearLabel: "2026-27", value: 1 };
-  assert.equal(timelineLine(item, "it"), "Sixth Man of the Year");
+  assert.equal(timelineLine(item, "it"), "Sesto uomo dell'anno");
   assert.equal(timelineLine(item, "en"), "Sixth Man of the Year");
+  assert.equal(timelineLine(item, "es"), "Sexto hombre del año");
+  assert.equal(timelineLine(item, "zh"), "年度最佳第六人");
 });
 
 test("SG presentation has equivalent precise IT/EN role labels", () => {

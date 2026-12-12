@@ -45,4 +45,15 @@ export const NARRATIVE_ES: Readonly<Record<string, string>> = {
   ...ES_TEAMS,
   ...ES_VOICE,
   ...ES_WORLD,
+  // Display only. These keys are the stored English award ids (identity entries). Saves keep the id.
+  "Rookie of the Year": "Novato del Año",
+  "Defensive Player of the Year": "Jugador defensivo del año",
+  "Finals MVP": "MVP de las Finales",
+  "Most Improved Player": "Jugador más mejorado",
+  "Sixth Man": "Sexto hombre del año",
+  "All-NBA First Team": "Primer quintetto All-NBA",
+  "All-NBA Second Team": "Segundo quintetto All-NBA",
+  "All-NBA Third Team": "Tercer quintetto All-NBA",
+  "NBA Champion": "Campeón de la NBA",
+  "EuroLeague Champion": "Campeón de la Euroliga",
 };

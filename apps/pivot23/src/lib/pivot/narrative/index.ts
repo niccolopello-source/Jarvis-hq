@@ -9,7 +9,7 @@
  */
 import { italianTeamPreposition, formatEliminatedIt, formatPlayoffScoreLine } from "../labels";
 import { NBA_TEAMS, EURO_TEAMS } from "../teams";
-import { chromePairs, chromePairsFor, type Lang } from "../i18n";
+import { chromePairs, chromePairsFor, awardDisplay, type Lang } from "../i18n";
 import { LEGACY_EN_IT } from "./legacy-it";
 import { EN_PROSE, IT_PROSE } from "./markers";
 import { agreeTeamsEn } from "./agreement";
@@ -295,6 +295,8 @@ export function proseTidy(text: string, lang: Lang): string {
 }
 
 export function itDisplay(text: string): string {
+  const face = awardDisplay(text, "it");
+  if (face !== text) return face;
   const whole = IT_LINE_MAP.get(text);
   if (whole !== undefined) return whole;
   let out = text;
@@ -325,6 +327,12 @@ function itRoundIds(text: string): string {
 /** Stored narrative text -> text in `lang`. Unknown text comes back exactly as stored. */
 export function nx(text: string | null | undefined, lang: Lang): string {
   if (!text) return text ?? "";
+  // Exact award ids are stored in English. Italian has no catalog entry for them (the source
+  // is already Italian, except these ids). Spanish and Chinese resolve the same ids in their catalogs.
+  if (lang === "it") {
+    const face = awardDisplay(text, "it");
+    if (face !== text) return face;
+  }
   if (lang === "es" || lang === "zh") return extraNx(text, lang);
   if (lang === "en") {
     const r = translateWith(enCatalog(), text, IT_PROSE);

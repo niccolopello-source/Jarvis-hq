@@ -25,6 +25,7 @@ export const EN_NAMES: Readonly<Record<string, string>> = {
   "All-NBA Third Team": "All-NBA Third Team",
   "Most Improved Player": "Most Improved Player",
   "Sixth Man": "Sixth Man",
+  "All-Star": "All-Star",
   "Boston Celtics": "Boston Celtics",
   "Darius Lang": "Darius Lang",
   "Oklahoma City Thunder": "Oklahoma City Thunder",
