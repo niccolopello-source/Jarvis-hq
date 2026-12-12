@@ -1,7 +1,8 @@
 
 /** Configurazione centrale del motore. Niente magic number sparsi senza nome. */
 
-export const ENGINE_VERSION = "2.24.0-beta";
+/** 2.24.1-beta: career threads. 2.24.0-beta careers replay unchanged. 2.25 stays off. */
+export const ENGINE_VERSION = "2.24.1-beta";
 export const SAVE_VERSION = 11;
 
 /** Quanto resta in evidenza una risposta (scelta, titolo) prima del passo successivo. */

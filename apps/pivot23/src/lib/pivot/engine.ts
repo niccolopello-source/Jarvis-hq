@@ -58,6 +58,22 @@ import { pickSummerDestination, pickSummerEvent } from "./summer";
 import { CHARACTER_ROUNDS } from "./draft-character";
 import { contextScore, DEPTH_SINCE, excludedBy, logSelection, newMemory, recentTags, recordChoice, recordLoyalty, ROOKIE_TAGS_SINCE, settleMemory, usesDepth } from "./memory";
 import {
+  depositChoice,
+  depositDraft,
+  depositLoyaltyStay,
+  depositOffer,
+  depositOffseason,
+  depositPath,
+  depositRetirement,
+  depositTrade,
+  ensureThreads,
+  settleThreads,
+  threadMods,
+  threadStoryBias,
+  threadTradePush,
+} from "./threads";
+export { ensureThreads };
+import {
   MAX_AGE,
   START_OVERALL,
   naturalCurveAt,
@@ -380,6 +396,7 @@ export function statsPulse(s: PlayerState, fx: Fx): number {
 export function applyChoiceFx(s: PlayerState, fx: Fx, cause: string) {
   applyFx(s, fx);
   recordChoice(s, fx, cause);
+  depositChoice(s, fx);
 }
 
 /** Season-start settlement of the causal memory. No RNG. Returns visible notes. */
@@ -392,6 +409,8 @@ export function addExperience(s: PlayerState, d: number) {
 
 export function settleCareerMemory(s: PlayerState, n: number): string[] {
   const notes = settleMemory(s, n, applyFx);
+  const echo = settleThreads(s, n);
+  if (echo) notes.push(echo);
   if (usesOvrCurve225(s) && n > 1) {
     // 2.25: how the last months felt (mood, trust, form) feeds this season's growth. Moderate, capped, no RNG.
     const dp = TUNING.depth225;
@@ -622,6 +641,7 @@ export function freshPlayer(
     choiceOvr: 0,
   };
   if (versionAtLeast(potentialRulesVersion, DEPTH_SINCE)) s.memory = newMemory();
+  ensureThreads(s);
   s.rngState = s.seed;
   if (worldOf(s) === "jitter") {
     // Seeded spread of starting power: different worlds start from different pecking orders.
@@ -733,6 +753,7 @@ function applyDraftCardInner(s: PlayerState, roundIndex: number, cardIndex: numb
   const pulse = contextualPulse(s, { attrs: attrFx, hidden: card.hidden, flavor: card.name }) * 0.55;
   imprint(s, pulse);
   s.rookReady = round2(clamp((s.rookReady || 0) + pulse * 1.4 + rookReadyFromCard(card), 0, 18));
+  depositDraft(s, card);
   s.round += 1;
   dealDraftRound(s);
   s.overall = startOverallOf(s);
@@ -811,6 +832,7 @@ function applyOriginPathInner(s: PlayerState, path: "NCAA" | "Europa" | "G-Leagu
   s.choiceOvr = round2(clamp(drafted * 0.55 + ready * 0.22 + pathOvr, SIM.choice.min, SIM.choice.max));
   calibrateStart(s);
   refreshOverall(s);
+  depositPath(s, path);
   s.team = { ...UNSIGNED_TEAM };
   return s.overall;
 }
@@ -913,7 +935,8 @@ function procSignal(s: PlayerState): ProcKind | null {
 function maybeProcedural(s: PlayerState): StoryEvent | null {
   const strong = procSignal(s);
   if (strong) return rand() < 0.7 ? buildProcedural(s, strong) : null;
-  return rand() < 0.36 ? buildProcedural(s, "ruolo") : null;
+  const kind = threadStoryBias(s) ?? "ruolo";
+  return rand() < 0.36 ? buildProcedural(s, kind) : null;
 }
 
 function proceduralFromId(s: PlayerState, id: string): StoryEvent | null {
@@ -1908,7 +1931,7 @@ function simulateRegularSeasonInner(s: PlayerState, n: number): SeasonRow {
   const prev = s.seasonHistory[s.seasonHistory.length - 1];
   const exp = experimentOf(s);
   const missRoll = randInt(-2, 3);
-  const miss =
+  let miss =
     exp?.injury === "off"
       ? 0
       : exp?.injury === "forced"
@@ -1922,6 +1945,8 @@ function simulateRegularSeasonInner(s: PlayerState, n: number): SeasonRow {
             missRoll) *
           d.injury *
           (games === 34 ? 0.55 : 1);
+  const stance = threadMods(s);
+  if (stance.miss && exp?.injury !== "off" && exp?.injury !== "forced") miss += stance.miss;
   const gp = Math.round(clamp(games - miss, games === 34 ? 16 : 24, games));
   const rookCut = s.age <= 20 ? 0.86 : s.age === 21 ? 0.92 : 1;
   const vetCut = s.age >= 33 ? Math.max(0.74, 1 - (s.age - 32) * 0.052) : 1;
@@ -1941,11 +1966,15 @@ function simulateRegularSeasonInner(s: PlayerState, n: number): SeasonRow {
   min = round1(clamp(min * fit.min, 11.5, 37.6));
   min = forcedMinutes(s, min);
   const usageAge = s.age >= 34 ? (ovr >= 82 ? 0.92 : 0.84) : s.age >= 32 ? 0.93 : s.age >= 30 ? 0.97 : 1;
-  const usage = clamp(
+  let usage = clamp(
     (0.14 + (ovr - 60) * 0.0048 + (role.scoreF - 1) * 0.03 + (a.handle - 50) * 0.0004) * usageAge,
     0.1,
     0.34,
   );
+  if (stance.min !== 1 && !Number.isFinite(exp?.minutes)) {
+    min = round1(clamp(min * stance.min, 11.5, s.age >= 34 ? 31.8 : 37.6));
+  }
+  if (stance.usage !== 1) usage = clamp(usage * stance.usage, 0.1, 0.34);
   const formAdj = 1 + (s.form + mood * TUNING.depth225.moraleForm) * 0.018;
   const cons = 1 + ((s.hidden.consistency - 50) / 100) * 0.08;
   const noise = (amp: number) => {
@@ -2337,6 +2366,7 @@ function resolvePlayoffRoundInner(
   const choice = playoffChoicesFor(s, round)[choiceIndex] ?? EARLY_PLAYOFF[0]!;
   const bonus = choice.bonus(s);
   applyFx(s, { ...choice.fx, flavor: choice.fx.flavor });
+  depositChoice(s, choice.fx);
   const oppRow: StandingRow | undefined =
     s.currentLeague ? standingOf(s.currentLeague, opponent.abbr) : undefined;
   const oppPower = oppRow?.power ?? opponent.power;
@@ -2617,6 +2647,7 @@ export function acceptOffer(s: PlayerState, offer: MarketOffer) {
   const ageW = s.age <= 27 ? 1 : s.age <= 32 ? 0.7 : 0.45;
   imprint(s, clamp((moneyGap * 0.28 + (fit - 1) * 0.22 + (same ? 0.08 : 0.04)) * ageW, -0.4, 0.5));
   occupyTeamSlot(s);
+  depositOffer(s, offer.kind);
   return old;
   });
 }
@@ -2674,6 +2705,7 @@ export function acceptTrade(s: PlayerState, team: Team) {
   s.yearsOnTeam = 0;
   imprint(s, 0.12);
   occupyTeamSlot(s);
+  depositTrade(s);
   return old;
   });
 }
@@ -2696,6 +2728,7 @@ export function recordRetirementChoice(s: PlayerState, continueTo36: boolean) {
     title: "Ritiro",
     pick: continueTo36 ? "Gioca a 36 anni" : "Chiudi ora",
   });
+  depositRetirement(s, continueTo36);
 }
 
 export function refuseTrade(s: PlayerState) {
@@ -2704,6 +2737,7 @@ export function refuseTrade(s: PlayerState) {
   s.attrs.iq = clampAttr(s.attrs.iq + 0.25);
   imprint(s, 0.06);
   recordLoyalty(s);
+  depositLoyaltyStay(s);
 }
 
 export function shouldOfferTrade(s: PlayerState, n: number) {
@@ -2719,6 +2753,7 @@ export function shouldOfferTrade(s: PlayerState, n: number) {
     if (s.team.tier === "rebuilding" && s.overall >= 74) p += 0.14;
     if (s.team.tier === "contender" && s.overall < 68) p += 0.1;
     if ((s.contract.yearsRemaining ?? 2) <= 1) p += 0.08;
+    p += threadTradePush(s);
     return rand() < Math.min(0.7, p);
   });
 }
@@ -2733,6 +2768,7 @@ export function shouldForceTrade(s: PlayerState) {
     if (s.hidden.ego >= 70 && s.team.tier !== "contender") p += 0.1;
     if (s.team.tier === "rebuilding" && s.overall >= 76) p += 0.16;
     if (s.team.tier === "contender" && s.overall < 64 && s.age >= 27) p += 0.1;
+    p += threadTradePush(s) * 0.5;
     return rand() < p;
   });
 }
@@ -2814,6 +2850,7 @@ export function applyOffseason(s: PlayerState, n: number, id: string): DevRow {
   }
   s.injuryRisk = clamp(s.injuryRisk + focus.injury, 0, 100);
   s.development = round1(clamp(s.development + focus.development, -8, 16));
+  depositOffseason(s, focus);
   s.lastOffseasonId = id;
   const attrFx: Partial<Record<AttrKey, number>> = {};
   gains.forEach((g) => {
@@ -3731,6 +3768,7 @@ export function openCareerSim(opts: SimOpts = {}): CareerSimJob {
       opts.engineVersion ?? ENGINE_VERSION,
     );
     if (opts.engineVersion !== undefined) player.engineVersion = opts.engineVersion;
+    ensureThreads(player);
     player.simulated = true;
     if (opts.depth === false) delete player.memory;
     else if (opts.depth) player.memory ??= newMemory();

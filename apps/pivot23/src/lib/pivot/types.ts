@@ -476,6 +476,8 @@ export interface PlayerState {
   world?: LeagueWorld;
   /** PROCEDURAL DEPTH: causal career memory (memory.ts). Absent on careers/saves before it: legacy rules. */
   memory?: import("./memory").CareerMemory;
+  /** 2.24.1+: stance left by choices (threads.ts). Absent before that version. */
+  threads?: import("./threads").CareerThreads;
 }
 
 export interface ArchiveCareer {
