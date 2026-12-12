@@ -12,6 +12,9 @@ import {
   calendarLabel,
   chipsFromFx,
   chipsFromSnapshot,
+  impactCaption,
+  impactChipLabel,
+  impactFromFx,
   consequenceSchedule,
   formatCareerTotal,
   seasonCountLabel,
@@ -65,6 +68,54 @@ test("consequence chips show public deltas only", () => {
   assert.equal(chips.some((chip) => chip.startsWith("+3")), true);
   assert.equal(chips.some((chip) => chip.includes("Morale")), true);
   assert.equal(chips.some((chip) => chip.includes("0")), false);
+});
+
+test("impact preview shows the real public deltas and hides hidden ratings", () => {
+  const chips = impactFromFx({
+    morale: 5,
+    coachTrust: -2,
+    development: 0.35,
+    injuryRisk: 4,
+    publicImage: 8,
+    hidden: { clutch: 9, ego: 4 },
+    attrs: { shooting: 0.4, defense: 2.2 },
+    flavor: "ignored",
+  });
+  assert.deepEqual(chips.map((c) => c.key), ["morale", "coachTrust", "development", "injuryRisk"]);
+  assert.equal(chips[0]?.value, "+5");
+  assert.equal(chips[0]?.tone, "up");
+  assert.equal(chips[1]?.value, "-2");
+  assert.equal(chips[1]?.tone, "down");
+  assert.equal(chips[2]?.value, "+0.4");
+  assert.equal(chips[2]?.tone, "up");
+  assert.equal(chips[3]?.tone, "down");
+  assert.equal(chips.some((c) => c.key.startsWith("attr:") || c.value.includes("9")), false);
+  assert.equal(impactChipLabel(chips[0]!, "it"), "Morale +5");
+  assert.equal(impactChipLabel(chips[1]!, "en"), "Trust -2");
+  assert.equal(impactChipLabel(chips[2]!, "es"), "Desarrollo +0.4");
+  assert.equal(impactChipLabel(chips[3]!, "zh"), "风险 +4");
+  assert.equal(impactCaption("it"), "Impatto previsto");
+  assert.equal(impactCaption("en"), "Expected impact");
+  assert.equal(impactCaption("zh"), "预计影响");
+});
+
+test("a lower injury risk reads as helpful, and empty fx stays quiet", () => {
+  const chips = impactFromFx({ injuryRisk: -3, form: 0.6, flavor: "" });
+  assert.equal(chips[0]?.key, "injuryRisk");
+  assert.equal(chips[0]?.tone, "up");
+  assert.equal(chips[1]?.key, "form");
+  assert.equal(chips[1]?.value, "+0.6");
+  assert.deepEqual(impactFromFx({ flavor: "niente", hidden: { workEthic: 3 }, attrs: { shooting: 0.3 } }), []);
+  assert.deepEqual(impactFromFx(null), []);
+});
+
+test("an attribute point is shown only when a louder public delta did not fill the row", () => {
+  const chips = impactFromFx({
+    attrs: { defense: 2.2, shooting: 0.4 },
+    flavor: "",
+  });
+  assert.deepEqual(chips.map((c) => `${c.key} ${c.value} ${c.tone}`), ["attr:defense +2 up"]);
+  assert.equal(impactChipLabel(chips[0]!, "it"), `${ATTR_LABELS.defense} +2`);
 });
 
 test("snapshot chips ignore noise under one point", () => {

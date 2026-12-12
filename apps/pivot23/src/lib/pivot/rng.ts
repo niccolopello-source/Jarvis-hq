@@ -86,6 +86,30 @@ export function currentRng(): Rng | null {
   return CURRENT;
 }
 
+/**
+ * Runs `fn` and then puts the career stream back where it was.
+ * A choice preview may call `pick()` or the unseeded fallback; neither draw may stick.
+ */
+export function isolateRng<T>(fn: () => T): T {
+  const cur = CURRENT;
+  const curState = cur?.getState();
+  const prevFallback = FALLBACK;
+  const prevFallbackState = prevFallback?.getState();
+  const prevDraws = FALLBACK_DRAWS;
+  try {
+    return fn();
+  } finally {
+    if (cur && curState !== undefined) cur.setState(curState);
+    FALLBACK_DRAWS = prevDraws;
+    if (prevFallback) {
+      FALLBACK = prevFallback;
+      if (prevFallbackState !== undefined) prevFallback.setState(prevFallbackState);
+    } else {
+      FALLBACK = null;
+    }
+  }
+}
+
 let FALLBACK_DRAWS = 0;
 
 /**

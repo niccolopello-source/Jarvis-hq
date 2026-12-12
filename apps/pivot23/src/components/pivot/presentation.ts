@@ -1,6 +1,6 @@
 import { EURO_ROUNDS, NBA_ROUNDS } from "../../lib/pivot/data";
-import type { Lang } from "../../lib/pivot/i18n";
-import { seasonCountZh } from "../../lib/pivot/labels";
+import { byLang, type Lang } from "../../lib/pivot/i18n";
+import { attrLabel, seasonCountZh } from "../../lib/pivot/labels";
 import type { AttrKey, Fx, PlayerState } from "../../lib/pivot/types";
 
 /** First simulated season is shown as this calendar year. Display only. */
@@ -98,6 +98,113 @@ export function chipsFromFx(fx: Pick<Fx, "attrs" | "morale">, labels: Record<Att
   }
   if (fx.morale) pushChip(chips, fx.morale, "Morale");
   return chips.slice(0, 3);
+}
+
+export type ImpactField =
+  | "morale"
+  | "coachTrust"
+  | "development"
+  | "injuryRisk"
+  | "publicImage"
+  | "form"
+  | "rivalry"
+  | "games"
+  | "injuryDrag";
+
+export interface ImpactChip {
+  key: ImpactField | `attr:${AttrKey}`;
+  /** Signed display of the real Fx number. Not a rescaled score. */
+  value: string;
+  tone: "up" | "down";
+}
+
+const IMPACT_ORDER: { key: ImpactField; field: keyof Fx; bad?: boolean; soft?: boolean }[] = [
+  { key: "morale", field: "morale" },
+  { key: "coachTrust", field: "coachTrust" },
+  { key: "development", field: "development", soft: true },
+  { key: "injuryRisk", field: "injuryRisk", bad: true },
+  { key: "publicImage", field: "publicImage" },
+  { key: "games", field: "gamesPenalty", bad: true },
+  { key: "injuryDrag", field: "injuryDrag", bad: true },
+  { key: "form", field: "form", soft: true },
+  { key: "rivalry", field: "rivalry" },
+];
+
+const ATTR_ORDER: AttrKey[] = ["shooting", "handle", "passing", "defense", "rebounding", "athleticism", "strength", "iq"];
+
+const IMPACT_NAME: Record<ImpactField, { it: string; en: string; es: string; zh: string }> = {
+  morale: { it: "Morale", en: "Morale", es: "Moral", zh: "士气" },
+  coachTrust: { it: "Fiducia", en: "Trust", es: "Confianza", zh: "信任" },
+  development: { it: "Sviluppo", en: "Growth", es: "Desarrollo", zh: "成长" },
+  injuryRisk: { it: "Rischio", en: "Risk", es: "Riesgo", zh: "风险" },
+  publicImage: { it: "Immagine", en: "Image", es: "Imagen", zh: "形象" },
+  form: { it: "Forma", en: "Form", es: "Forma", zh: "状态" },
+  rivalry: { it: "Rivalità", en: "Rivalry", es: "Rivalidad", zh: "宿敌" },
+  games: { it: "Partite", en: "Games", es: "Partidos", zh: "缺席" },
+  injuryDrag: { it: "Infortunio", en: "Injury", es: "Lesión", zh: "伤病" },
+};
+
+function formatWhole(n: number): string | null {
+  if (!Number.isFinite(n)) return null;
+  const shown = Math.round(n);
+  if (!shown) return null;
+  return `${shown > 0 ? "+" : "-"}${Math.abs(shown)}`;
+}
+
+/** Fractional levers (growth, form) stay visible below one point. Anything under 0.2 is noise. */
+function formatSoft(n: number): string | null {
+  if (!Number.isFinite(n) || Math.abs(n) < 0.2) return null;
+  const shown = Math.round(n * 10) / 10;
+  if (!shown) return null;
+  const abs = Math.abs(shown);
+  const digits = Number.isInteger(shown) ? String(abs) : abs.toFixed(1);
+  return `${shown > 0 ? "+" : "-"}${digits}`;
+}
+
+/**
+ * Public preview of an Fx the choice already returns. Hidden ratings stay off the card.
+ * At most four chips, in a fixed order, so a loud attribute cannot hide trust or risk.
+ * Numbers are the engine's own deltas: nothing here is scaled up.
+ */
+export function impactFromFx(fx: Partial<Fx> | null | undefined): ImpactChip[] {
+  if (!fx) return [];
+  const out: ImpactChip[] = [];
+  for (const row of IMPACT_ORDER) {
+    const raw = fx[row.field];
+    if (typeof raw !== "number") continue;
+    const value = row.soft ? formatSoft(raw) : formatWhole(raw);
+    if (!value) continue;
+    const helpful = row.bad ? raw < 0 : raw > 0;
+    out.push({ key: row.key, value, tone: helpful ? "up" : "down" });
+    if (out.length >= 4) return out;
+  }
+  if (fx.attrs) {
+    for (const key of ATTR_ORDER) {
+      const raw = fx.attrs[key];
+      if (typeof raw !== "number") continue;
+      const value = formatWhole(raw);
+      if (!value) continue;
+      out.push({ key: `attr:${key}`, value, tone: raw > 0 ? "up" : "down" });
+      if (out.length >= 4) break;
+    }
+  }
+  return out;
+}
+
+export function impactCaption(lang: Lang): string {
+  return byLang(lang, {
+    it: "Impatto previsto",
+    en: "Expected impact",
+    es: "Impacto previsto",
+    zh: "预计影响",
+  });
+}
+
+export function impactChipLabel(chip: ImpactChip, lang: Lang): string {
+  const name = chip.key.startsWith("attr:")
+    ? attrLabel(chip.key.slice(5) as AttrKey, lang)
+    : byLang(lang, IMPACT_NAME[chip.key as ImpactField]);
+  return `${name} ${chip.value}`;
 }
 
 export function chipsFromSnapshot(
