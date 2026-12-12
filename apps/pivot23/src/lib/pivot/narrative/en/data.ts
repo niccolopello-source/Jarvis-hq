@@ -141,7 +141,7 @@ export const EN_DATA: Readonly<Record<string, string>> = {
   "Schemi, scouting, letture pre-possesso.": "Sets, scouting, reads before the possession.",
   "Lavoro two-way": "Two-way work",
   "Tiro in uscita e chiusura sul perimetro, stesso pomeriggio.": "Shooting off screens and closing out on the perimeter, same afternoon.",
-  "Possessi al buio": "Late-clock possessions",
+  "Possessi al buio": "Late-game possessions",
   "Ripeti gli ultimi otto secondi finché il polso non trema più.": "Repeat the last eight seconds until your wrist stops shaking.",
   "Recupero e prevenzione": "Recovery and prevention",
   "Meno carico, più anni davanti.": "Less load, more years ahead.",
@@ -306,7 +306,7 @@ export const EN_DATA: Readonly<Record<string, string>> = {
   "Fai più fatica ad adattarti.": "You struggle more to adapt.",
   "Con {0} l'ambientamento è più lento del previsto.": "With {0}, settling in takes longer than expected.",
   "Notte in bianco prima di una gara in nazionale mediatica": "A sleepless night before a nationally televised game",
-  "Il corpo chiede sonno, la testa gira.": "The body wants sleep, the head is spinning.",
+  "Il corpo chiede sonno, la testa gira.": "The body wants sleep, your mind is racing.",
   "Chiudi tutto e dormi": "You shut everything off and sleep",
   "Recupero prima della luce.": "Recovery before daylight.",
   // L-11 (2026-10-14): new detail hints at the real fx (form, iq, shooting); old key kept for stored saves.

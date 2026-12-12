@@ -325,7 +325,7 @@ export const ES_SUMMER: Readonly<Record<string, string>> = {
   "Tre gare per il paese, già chiuse": "Tres partidos con tu país, ya hechos",
   "La finestra azzurra, già giocata": "La ventana de selección, ya jugada",
   "Sei tornato con le gambe pesanti e la testa più larga. Il club ha fatto due conti.": "Volviste con las piernas pesadas y la mente más amplia. El club hizo cuentas.",
-  "Un'altra lingua in panchina. Il blocco e uscita, però, era lo stesso.": "Otro idioma en el banquillo. El pick-and-pop, eso sí, era el mismo.",
+  "Un'altra lingua in panchina. Il blocco e uscita, però, era lo stesso.": "Otro idioma en el banquillo. El bloqueo y tiro, eso sí, era el mismo.",
   "La finestra, già giocata. Un debito diverso, e tu lo hai pagato senza dichiararlo.": "La ventana, ya jugada. Otra deuda, y la pagaste sin anunciarlo.",
   "Un torneo senza copertina. Le mani, a settembre, sono segnate, e il gesto è più tuo.": "Un torneo sin portada. En septiembre tienes las manos marcadas, y el gesto es más tuyo.",
   "Filmati estivi, lavoro vero sotto: è andata così": "Clips de verano, trabajo real debajo: así fue",

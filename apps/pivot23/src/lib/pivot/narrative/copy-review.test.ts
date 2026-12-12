@@ -3,7 +3,7 @@ import test from "node:test";
 import { NBA_TEAMS } from "../teams.ts";
 import { agreeTeamsEn } from "./agreement.ts";
 import { playCareerTexts } from "./harness.ts";
-import { loadNarrativeEn, nx } from "./index.ts";
+import { IT_LINE_REWRITES, loadNarrativeEn, nx } from "./index.ts";
 
 /* Copy review 2026-10-11 (Bible §7.1): grammar guards on text the player actually reads. */
 
@@ -67,7 +67,8 @@ test("copy review 2026-10-13: priority narrative lines read as idiomatic English
     ["Durare è già un mestiere.", "Lasting is a skill in itself."],
   ];
   for (const [it, en] of cases) {
-    assert.equal(nx(it, "it"), it);
+    // P01-P03 (2026-12-07): the Italian wording is rewritten for display; the stored key is unchanged.
+    assert.equal(nx(it, "it"), new Map(IT_LINE_REWRITES).get(it) ?? it);
     assert.equal(nx(it, "en"), en);
   }
 });

@@ -45,4 +45,16 @@ export const NARRATIVE_ZH: Readonly<Record<string, string>> = {
   ...ZH_TEAMS,
   ...ZH_VOICE,
   ...ZH_WORLD,
+  // Display only. These keys are the stored English award ids (identity entries). Saves keep the id.
+  "Rookie of the Year": "年度最佳新秀",
+  "Defensive Player of the Year": "年度最佳防守球员",
+  "Finals MVP": "总决赛MVP",
+  "Most Improved Player": "进步最快球员",
+  "Sixth Man": "年度最佳第六人",
+  "All-NBA First Team": "最佳一阵",
+  "All-NBA Second Team": "最佳二阵",
+  "All-NBA Third Team": "最佳三阵",
+  "NBA Champion": "NBA总冠军",
+  "EuroLeague Champion": "欧洲联赛冠军",
+  "All-Star": "全明星",
 };

@@ -5,6 +5,7 @@
 /* e2e fixtures are regenerated during test runs; scanning them made the dev server reload every open page. */
 @source not "../e2e";
 @import "./styles/deluxe.css";
+@import "./styles/visual-polish.css";
 
 @theme {
   --color-bg: #f5f5f7;

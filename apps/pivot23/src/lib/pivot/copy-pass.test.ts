@@ -3,10 +3,13 @@ import assert from "node:assert/strict";
 import { t } from "./i18n";
 import { nx } from "./narrative";
 
-test("T2/T3 peak copy matches measured 25-27", () => {
+// 2026-12-07 engine check (CHOICES-STATS-MAP §13): the top is often first reached at 25-27 and held until 26-28.
+test("T2/T3 peak copy: reaches the top around 25-27, holds it until 26-28", () => {
   for (const k of ["guide4Body", "ovrCurveCap"] as const) {
-    assert.match(t(k, "it"), /25/); assert.doesNotMatch(t(k, "it"), /26-28|26 e 28/);
-    assert.match(t(k, "en"), /25/); assert.doesNotMatch(t(k, "en"), /26 to 28|26 and 28/);
+    assert.match(t(k, "it"), /25-27/); assert.match(t(k, "it"), /26-28/);
+    assert.match(t(k, "en"), /25–27/); assert.match(t(k, "en"), /26–28/);
+    assert.match(t(k, "es" as never), /25-27/); assert.match(t(k, "es" as never), /26-28/);
+    assert.match(t(k, "zh" as never), /25到27/); assert.match(t(k, "zh" as never), /26到28/);
   }
 });
 test("T4 draft three logic, T8 terminology, T11 brand", () => {

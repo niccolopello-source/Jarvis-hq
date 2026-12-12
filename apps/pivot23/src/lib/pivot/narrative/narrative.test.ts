@@ -10,7 +10,7 @@ import { t } from "../i18n.ts";
 import { playCareerSim, verdictOf } from "../engine.ts";
 import { buildLiveSave } from "../save.ts";
 import type { PlayerState } from "../types.ts";
-import { loadNarrativeEn, nx, nxCheck, itDisplay } from "./index.ts";
+import { IT_LINE_REWRITES, loadNarrativeEn, nx, nxCheck, itDisplay } from "./index.ts";
 import { LEGACY_EN_IT } from "./legacy-it.ts";
 import { EN_PROSE, IT_PROSE } from "./markers.ts";
 import { NOT_PROSE } from "./not-prose.ts";
@@ -113,7 +113,8 @@ test("played careers and the whole story pool read entirely in English (runtime 
 });
 
 test("Italian mode shows stored Italian exactly as written", () => {
-  for (const t of storyPoolTexts().slice(0, 400)) assert.equal(nx(t.text, "it"), t.text);
+  const rewritten = new Map(IT_LINE_REWRITES); // display-only rewrites (mestiere/nudo, Oct review P01-P03)
+  for (const t of storyPoolTexts().slice(0, 400)) assert.equal(nx(t.text, "it"), rewritten.get(t.text) ?? t.text);
 });
 
 test("unknown text falls back to the stored text, never to a guess", () => {

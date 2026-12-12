@@ -94,6 +94,10 @@ test("archive unwritable: live save kept, notice shown, dialog cancel keeps ever
   await settle(page);
 
   await page.getByRole("button", { name: /Un'altra vita/ }).click();
+  // The result page is now long, so Playwright centres this button. The dialog's
+  // cancel control opens within 12 px of that click, inside the 120 ms ghost-click
+  // guard. A real tap is slower than that. Wait the same settle used everywhere else.
+  await settle(page);
   await dialog.getByRole("button", { name: "Annulla, tengo la carriera" }).click();
   await expect(dialog).toHaveCount(0);
   expect(await liveSave(page)).toBe(before);

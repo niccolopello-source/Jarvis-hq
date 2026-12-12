@@ -16,7 +16,7 @@ test("every rewritten line is still emitted by the engine (old wording stays sto
 });
 
 test("Italian readers see the new wording, with no 'nudo' / 'mestiere'", () => {
-  assert.equal(IT_LINE_REWRITES.length, 26);
+  assert.equal(IT_LINE_REWRITES.length, 29);
   for (const [old, neu] of IT_LINE_REWRITES) {
     assert.equal(nx(old, "it"), neu);
     assert.doesNotMatch(neu, BANNED_IT, neu);

@@ -1,7 +1,7 @@
 /**
  * Spanish interface chrome (neutral international Spanish). Written 2026-11-09 from the Italian
  * source with the English text as a cross-check. NOT reviewed by a native speaker yet: see
- * docs/pivot23/i18n-es-zh/. Award names stay official (English), like in Italian.
+ * docs/pivot23/i18n-es-zh/. Award names on screen follow the display glossary; stored ids stay English.
  * Missing keys render the English text (i18n.ts t()).
  */
 import type { Msg } from "./i18n";
@@ -26,16 +26,16 @@ export const ES_CHROME: Record<Msg, string> = {
   mvp: "MVP",
   allStar: "All-Star",
   allNba: "All-NBA",
-  fmvp: "Finals MVP",
-  dpoy: "Defensive Player of the Year",
-  roy: "Rookie of the Year",
-  mip: "Most Improved Player",
-  sixth: "Sixth Man of the Year",
+  fmvp: "MVP de las Finales",
+  dpoy: "Jugador defensivo del año",
+  roy: "Novato del Año",
+  mip: "Jugador más mejorado",
+  sixth: "Sexto hombre del año",
   raceMvp: "Carrera por el MVP",
   raceMvpCap: "Puntos, victorias y PER. Hacen falta al menos 65 partidos (58 en las carreras nacidas antes de la 2.15) y la convocatoria al All-Star.",
   raceNba: "Carrera por el All-NBA",
-  raceNbaCap: "Puntos, PER y plus-minus. El premio tiene tres niveles: primer, segundo y tercer quinteto All-NBA.",
-  raceMip: "Carrera por el Most Improved Player",
+  raceNbaCap: "Puntos, PER y plus-minus. El premio tiene tres niveles: Primer quintetto All-NBA, Segundo quintetto All-NBA y Tercer quintetto All-NBA.",
+  raceMip: "Carrera por el Jugador más mejorado",
   raceMipCap: "Cuenta el salto en puntos por partido respecto a la temporada anterior. Quien ya es una estrella no puede ganarlo.",
   yours: "Tus premios de este año",
   yearAwards: "Premios de este año",
@@ -68,7 +68,7 @@ export const ES_CHROME: Record<Msg, string> = {
   guide3Title: "Los inviernos",
   guide3Body: "Cada temporada deja huella. Cada playoff va a su manera. En verano el mercado decide también sin ti, y en junio el título todavía se puede escapar.",
   guide4Title: "El pico",
-  guide4Body: "El pico cambia de una carrera a otra, a menudo hacia los 25-27 años. Una carrera cada vez. La partida se guarda solo en este navegador: continúas desde el último guardado correcto, si los datos no se borran.",
+  guide4Body: "El pico cambia de una carrera a otra, a menudo llegas a tu techo hacia los 25-27 años y lo mantienes hasta los 26-28. Una carrera cada vez. La partida se guarda solo en este navegador: continúas desde el último guardado correcto, si los datos no se borran.",
   guideDone: "Entendido",
   guideNext: "Siguiente",
   seeEnd: "Ver de nuevo el final",
@@ -146,7 +146,7 @@ export const ES_CHROME: Record<Msg, string> = {
   pathNcaa: "College NCAA, Estados Unidos",
   pathNcaaDetail: "Fundamentos sólidos. Llegas con 21 años.",
   pathEuro: "Academia europea",
-  pathEuroDetail: "Crecimiento paciente, más inteligencia de juego.",
+  pathEuroDetail: "Llegas más joven, el pico llega después, más inteligencia de juego.",
   pathGl: "Salto a la G League",
   pathGlDetail: "Talento en bruto, minutos desde el principio.",
   theCall: "La elección",
@@ -187,7 +187,7 @@ export const ES_CHROME: Record<Msg, string> = {
   statRebounds: "REBOTES",
   statAssists: "ASISTENCIAS",
   ovrCurve: "Curva del overall",
-  ovrCurveCap: "Normalmente el pico llega entre los 25 y los 27 años. La línea continua es tu overall; la discontinua es la trayectoria.",
+  ovrCurveCap: "Normalmente llegas a tu techo hacia los 25-27 años y lo mantienes hasta los 26-28. La línea continua es tu overall; la discontinua es la trayectoria.",
   bySeason: "Temporada a temporada",
   noRows: "Todavía no hay filas.",
   ageShort: "{n} años",

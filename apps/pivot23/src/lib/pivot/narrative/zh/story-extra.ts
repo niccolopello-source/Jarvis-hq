@@ -304,7 +304,7 @@ export const ZH_STORY_EXTRA: Readonly<Record<string, string>> = {
   "Il palazzetto si alza prima. Il ginocchio prende appunti.": "球馆更早起立欢呼。你的膝盖记下了。",
   "Non fai felice nessuno del tutto. Fai felice la panchina.": "你没让任何人完全满意。你让板凳席满意了。",
   "I social non perdonano. Il tendine sì.": "社交媒体不会原谅。你的肌腱会。",
-  "I fischi arrivano. Anche le palle rubate.": "嘘声来了。抢断也来了。",
+  "I fischi arrivano. Anche le palle rubate.": "哨声来了。抢断也来了。",
   "Entri, sistemi un possesso, esci. Un mestiere da veterano.": "你上场，稳住一个回合，下场。老将的活。",
   "Qualcuno si offende. Tu resti nel presente.": "有人被冒犯了。你活在当下。",
   "Il palazzetto cambia registro. Anche tu.": "球馆的语气变了。你也是。",

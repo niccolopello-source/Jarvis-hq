@@ -19,11 +19,17 @@ test("integers are grouped the same way at any size", () => {
   assert.equal(fmtInt(812, "it"), "812");
 });
 
-test("award names: Italian in Italian, official full names in English", () => {
+test("award names: official in English, localized on the other screens", () => {
   assert.equal(legacyAwardLabel("Most Improved Player", "it"), "Giocatore più migliorato");
   assert.equal(legacyAwardLabel("Sixth Man", "it"), "Sesto uomo dell'anno");
   assert.equal(legacyAwardLabel("Sixth Man", "en"), "Sixth Man of the Year");
+  assert.equal(legacyAwardLabel("Sixth Man", "es"), "Sexto hombre del año");
+  assert.equal(legacyAwardLabel("Sixth Man", "zh"), "年度最佳第六人");
   assert.equal(legacyAwardLabel("MVP", "it"), "MVP");
+  assert.equal(legacyAwardLabel("Finals MVP", "it"), "MVP delle Finali");
+  assert.equal(legacyAwardLabel("NBA Champion", "it"), "Campione NBA");
+  assert.equal(legacyAwardLabel("All-NBA First Team", "es"), "Primer quintetto All-NBA");
+  assert.equal(legacyAwardLabel("DPOY", "zh"), "年度最佳防守球员");
 });
 
 test("Italian playoff exits read as a sentence; stored text untouched", () => {
@@ -43,9 +49,20 @@ test("timeline award labels follow the Legacy UI language", () => {
   const item = { kind: "award" as const, subject: "Sixth Man", yearLabel: "2026-27", value: 1 };
   assert.equal(timelineLine(item, "it"), "Sesto uomo dell'anno");
   assert.equal(timelineLine(item, "en"), "Sixth Man of the Year");
+  assert.equal(timelineLine(item, "es"), "Sexto hombre del año");
+  assert.equal(timelineLine(item, "zh"), "年度最佳第六人");
 });
 
 test("SG presentation has equivalent precise IT/EN role labels", () => {
   assert.equal(roleLabel("SG", "it"), "Guardia tiratrice");
   assert.equal(roleLabel("SG", "en"), "Shooting guard");
+});
+
+test("ceremony title uses the real jersey number and states the retirement", () => {
+  assert.equal(lt("ceremonyTitleNumber", "it", { n: 23 }), "Il 23 sale tra le travi.");
+  assert.equal(lt("ceremonyTitleNumber", "en", { n: 23 }), "Number 23 is raised to the rafters.");
+  assert.equal(lt("ceremonyTitleNumber", "es", { n: 23 }), "Retiran el 23: ya cuelga del techo del pabellón.");
+  assert.equal(lt("ceremonyTitleNumber", "zh", { n: 23 }), "23号球衣退役，高挂球馆上空。");
+  assert.equal(lt("ceremonyTitle", "it"), "La maglia sale tra le travi.");
+  assert.doesNotMatch(lt("ceremonyTitleNumber", "it", { n: 23 }), /\bi travi\b/);
 });

@@ -127,7 +127,7 @@ test('sampled Italian grammar and impossible retrospective at age nineteen are c
 
 test('Life and Legacy share localized canonical awards and decimal presentation without editing identifiers',()=>{
  const awards=['Rookie of the Year','NBA Champion','Finals MVP'];const raw=JSON.stringify(awards);
- assert.deepEqual(awards.map(id=>legacyAwardLabel(id,'it')),["Rookie dell'anno","Campione NBA","MVP delle Finali"]);
+ assert.deepEqual(awards.map(id=>legacyAwardLabel(id,'it')),["Rookie dell'anno",'Campione NBA','MVP delle Finali']);
  assert.deepEqual(awards.map(id=>legacyAwardLabel(id,'en')),awards);
  assert.equal(fmtDec(62,'it'),'62,0');assert.equal(fmtDec(62,'en'),'62.0');
  assert.equal(JSON.stringify(awards),raw);

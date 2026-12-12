@@ -58,7 +58,7 @@ test("chrome placeholders: es and zh use exactly the Italian slots", () => {
 
 test("legacy card key parity across the four languages", () => {
   const k = legacyKeys();
-  assert.equal(k.it.length, 75);
+  assert.equal(k.it.length, 137);
   for (const l of ["en", "es", "zh"] as const) assert.deepEqual([...k[l]].sort(), [...k.it].sort(), l);
   for (const l of EXTRA) for (const key of k.it) assert.ok(lt(key as never, l).trim(), `${l}.${key}`);
 });
@@ -88,8 +88,12 @@ test("labels never fall back to Italian in es/zh", () => {
   }
   assert.equal(pickLabel(3, "zh"), "第3顺位");
   assert.equal(awardDisplay("Finals MVP", "zh"), "总决赛MVP");
+  assert.equal(awardDisplay("Finals MVP", "en"), "Finals MVP");
+  assert.equal(awardDisplay("Sixth Man", "es"), "Sexto hombre del año");
   // The engine stores awardLabel(): it must not depend on the reader's language.
   for (const l of DEMO_LANGS) assert.equal(awardLabel("MVP", l), awardLabel("MVP", "it"));
+  assert.equal(nx("Defensive Player of the Year", "es"), "Jugador defensivo del año");
+  assert.equal(nx("Sixth Man", "zh"), "年度最佳第六人");
 });
 
 const SEEDS = Array.from({ length: 8 }, (_, k) => 41000 + k * 17);
