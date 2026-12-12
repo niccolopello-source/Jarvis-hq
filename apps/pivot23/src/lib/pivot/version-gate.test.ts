@@ -65,7 +65,7 @@ test("Leggenda minutes bars (2.20) apply to 2.20+ Leggenda careers only", () => 
 });
 
 test("new careers (2.21) get the #83 rules; 2.15 and 2.14 keep theirs", () => {
-  assert.equal(ENGINE_VERSION, "2.24.0-beta", "OVR curve (2.24) on top of stats-driven OVR (2.23)");
+  assert.equal(ENGINE_VERSION, "2.24.1-beta", "threads (2.24.1) on top of the OVR curve (2.24.0); 2.25 stays off");
   assert.equal(DECISIONS_SINCE, "2.16.0");
   assert.equal(AWARDS_SINCE, "2.15.0", "#86 gate unchanged");
   assert.equal(RETIRE_SINCE, "2.14.0", "#78 gate unchanged");

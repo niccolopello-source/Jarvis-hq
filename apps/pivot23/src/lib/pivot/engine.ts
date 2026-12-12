@@ -58,6 +58,23 @@ import { pickSummerDestination, pickSummerEvent } from "./summer";
 import { CHARACTER_ROUNDS } from "./draft-character";
 import { contextScore, DEPTH_SINCE, excludedBy, logSelection, newMemory, recentTags, recordChoice, recordLoyalty, ROOKIE_TAGS_SINCE, settleMemory, usesDepth } from "./memory";
 import {
+  depositChoice,
+  depositDraft,
+  depositLoyaltyStay,
+  depositOffer,
+  depositOffseason,
+  depositPath,
+  depositRetirement,
+  depositTrade,
+  ensureThreads,
+  settleThreads,
+  threadMods,
+  threadStoryBias,
+  threadTradePush,
+  threadsOf,
+} from "./threads";
+export { ensureThreads };
+import {
   MAX_AGE,
   START_OVERALL,
   naturalCurveAt,
@@ -380,6 +397,7 @@ export function statsPulse(s: PlayerState, fx: Fx): number {
 export function applyChoiceFx(s: PlayerState, fx: Fx, cause: string) {
   applyFx(s, fx);
   recordChoice(s, fx, cause);
+  depositChoice(s, fx);
 }
 
 /** Season-start settlement of the causal memory. No RNG. Returns visible notes. */
@@ -392,6 +410,8 @@ export function addExperience(s: PlayerState, d: number) {
 
 export function settleCareerMemory(s: PlayerState, n: number): string[] {
   const notes = settleMemory(s, n, applyFx);
+  const echo = settleThreads(s, n);
+  if (echo) notes.push(echo);
   if (usesOvrCurve225(s) && n > 1) {
     // 2.25: how the last months felt (mood, trust, form) feeds this season's growth. Moderate, capped, no RNG.
     const dp = TUNING.depth225;
@@ -622,6 +642,7 @@ export function freshPlayer(
     choiceOvr: 0,
   };
   if (versionAtLeast(potentialRulesVersion, DEPTH_SINCE)) s.memory = newMemory();
+  ensureThreads(s);
   s.rngState = s.seed;
   if (worldOf(s) === "jitter") {
     // Seeded spread of starting power: different worlds start from different pecking orders.
@@ -733,6 +754,7 @@ function applyDraftCardInner(s: PlayerState, roundIndex: number, cardIndex: numb
   const pulse = contextualPulse(s, { attrs: attrFx, hidden: card.hidden, flavor: card.name }) * 0.55;
   imprint(s, pulse);
   s.rookReady = round2(clamp((s.rookReady || 0) + pulse * 1.4 + rookReadyFromCard(card), 0, 18));
+  depositDraft(s, card);
   s.round += 1;
   dealDraftRound(s);
   s.overall = startOverallOf(s);
@@ -811,6 +833,7 @@ function applyOriginPathInner(s: PlayerState, path: "NCAA" | "Europa" | "G-Leagu
   s.choiceOvr = round2(clamp(drafted * 0.55 + ready * 0.22 + pathOvr, SIM.choice.min, SIM.choice.max));
   calibrateStart(s);
   refreshOverall(s);
+  depositPath(s, path);
   s.team = { ...UNSIGNED_TEAM };
   return s.overall;
 }
@@ -877,7 +900,7 @@ export function phaseFor(n: number, age = 20): "rookie" | "prime" | "veteran" {
   return "prime";
 }
 
-type ProcKind = "corpo" | "sfida" | "contratto" | "freddo" | "caldo" | "panchina" | "anni" | "numeri" | "ruolo";
+type ProcKind = "corpo" | "sfida" | "contratto" | "freddo" | "caldo" | "panchina" | "anni" | "numeri" | "ruolo" | "spogliatoio" | "mestiere" | "porta";
 
 /**
  * Offer and trade pitches stay in the engine's canonical Italian; the screen translates them
@@ -913,11 +936,12 @@ function procSignal(s: PlayerState): ProcKind | null {
 function maybeProcedural(s: PlayerState): StoryEvent | null {
   const strong = procSignal(s);
   if (strong) return rand() < 0.7 ? buildProcedural(s, strong) : null;
-  return rand() < 0.36 ? buildProcedural(s, "ruolo") : null;
+  const kind = threadStoryBias(s) ?? "ruolo";
+  return rand() < 0.36 ? buildProcedural(s, kind) : null;
 }
 
 function proceduralFromId(s: PlayerState, id: string): StoryEvent | null {
-  const m = /^proc-(corpo|sfida|contratto|freddo|caldo|panchina|anni|numeri|ruolo)-(\d+)$/.exec(id);
+  const m = /^proc-(corpo|sfida|contratto|freddo|caldo|panchina|anni|numeri|ruolo|spogliatoio|mestiere|porta)-(\d+)$/.exec(id);
   if (!m) return null;
   return buildProcedural(s, m[1] as ProcKind, Number(m[2]));
 }
@@ -1259,6 +1283,242 @@ function buildProceduralIt(s: PlayerState, kind: ProcKind, season = s.season): S
             attrs: { defense: 0.4 },
             hidden: { motor: 2, ego: -1 },
             flavor: "Il primo possesso lo passi a togliere il tiro. Poi arriva il tuo.",
+          }),
+        },
+      ],
+    };
+  }
+  if (kind === "spogliatoio") {
+    const cold = (threadsOf(s)?.room ?? 0) < 0;
+    if (cold) {
+      return {
+        id,
+        phase,
+        title: `A ${s.age} anni lo spogliatoio fa un passo indietro`,
+        subtitle: told(`${team} vince e perde. Il pallone, però, passa troppo da te.`),
+        choices: [
+          {
+            label: "Passi il primo",
+            detail: "Il canestro può aspettare un possesso.",
+            fx: () => ({
+              coachTrust: 2,
+              hidden: { chemistry: 3, ego: -2 },
+              attrs: { passing: 0.3 },
+              flavor: "Il primo passaggio non è tuo. Il secondo canestro, spesso, sì.",
+            }),
+          },
+          {
+            label: "Ne parli a porte chiuse",
+            detail: "Una frase, non una riunione.",
+            fx: () => ({
+              coachTrust: 3,
+              hidden: { chemistry: 1, ego: 1 },
+              flavor: "Non alzi la voce. Dici dove ti sei perso. Qualcuno annuisce.",
+            }),
+          },
+          {
+            label: "Tieni il pallone",
+            detail: "Se deve finire da qualche parte, finisce da te.",
+            fx: () => ({
+              publicImage: 2,
+              form: 0.3,
+              hidden: { ego: 3, chemistry: -2 },
+              flavor: "Segni. Lo spogliatoio, alla fine, si veste in silenzio.",
+            }),
+          },
+        ],
+      };
+    }
+    return {
+      id,
+      phase,
+      title: `A ${s.age} anni il gruppo gioca largo`,
+      subtitle: told(`${team} ti cerca, e non solo per i punti. Il cerchio tiene.`),
+      choices: [
+        {
+          label: "Lo tieni aperto",
+          detail: "Un passaggio in più, prima del tiro.",
+          fx: () => ({
+            coachTrust: 2,
+            hidden: { chemistry: 3, ego: -1 },
+            attrs: { passing: 0.3 },
+            flavor: "Un passaggio in più. Il tiro, quando arriva, è più pulito.",
+          }),
+        },
+        {
+          label: "Ti prendi la chiusura",
+          detail: "L'ultimo possesso ha già un nome.",
+          fx: () => ({
+            form: 0.4,
+            publicImage: 1,
+            hidden: { ego: 2, clutch: 1 },
+            flavor: "L'ultimo possesso è tuo. Nessuno, in panchina, protesta.",
+          }),
+        },
+        {
+          label: "Fai entrare un giovane",
+          detail: "Due possessi suoi. Il merito resta in famiglia.",
+          fx: () => ({
+            coachTrust: 3,
+            hidden: { chemistry: 2, ego: -2 },
+            flavor: "Gli lasci due possessi. Il suo canestro vale anche per te.",
+          }),
+        },
+      ],
+    };
+  }
+  if (kind === "mestiere") {
+    const sharp = (threadsOf(s)?.craft ?? 0) >= 0;
+    if (sharp) {
+      return {
+        id,
+        phase,
+        title: `A ${s.age} anni il gesto è già tuo`,
+        subtitle: told(`Lontano dai riflettori hai ripetuto lo stesso movimento. ${team} adesso lo vede.`),
+        choices: [
+          {
+            label: "Lo usi in partita",
+            detail: "La palestra, portata in campo.",
+            fx: () => ({
+              form: 0.45,
+              development: 0.2,
+              flavor: "Il rilascio che hai limato in palestra entra anche con la difesa addosso.",
+            }),
+          },
+          {
+            label: "Lo tieni ancora in palestra",
+            detail: "Non è pronto per novembre. Lo è per gennaio.",
+            fx: () => ({
+              development: 0.4,
+              injuryRisk: -2,
+              hidden: { workEthic: 2 },
+              flavor: "Non lo mostri a novembre. A gennaio è già un'abitudine.",
+            }),
+          },
+          {
+            label: "Lo passi a un compagno",
+            detail: "Una volta glielo fai vedere. La seconda è sua.",
+            fx: () => ({
+              coachTrust: 2,
+              hidden: { chemistry: 3 },
+              attrs: { iq: 0.25 },
+              flavor: "Glielo fai vedere una volta. La seconda, lo fa lui.",
+            }),
+          },
+        ],
+      };
+    }
+    return {
+      id,
+      phase,
+      title: `A ${s.age} anni il gesto è rimasto indietro`,
+      subtitle: told(`Hai cercato il risultato subito. ${team} se ne accorge prima dei tifosi.`),
+      choices: [
+        {
+          label: "Torni alle basi",
+          detail: "Mezz'ora dopo gli altri, sul fondamentale.",
+          fx: () => ({
+            development: 0.45,
+            form: 0.15,
+            hidden: { workEthic: 3 },
+            flavor: "Resti mezz'ora dopo gli altri. Il primo fondamentale, di nuovo, è il tuo.",
+          }),
+        },
+        {
+          label: "Chiedi allo staff",
+          detail: "Un video, fermato al punto giusto.",
+          fx: () => ({
+            coachTrust: 4,
+            development: 0.25,
+            flavor: "Non è una scusa. È un video, fermato al punto giusto.",
+          }),
+        },
+        {
+          label: "Forzi il risultato lo stesso",
+          detail: "Il tabellino regge. Il movimento, meno.",
+          fx: () => ({
+            publicImage: 2,
+            injuryRisk: 2,
+            hidden: { ego: 2 },
+            flavor: "Il tabellino regge. Il movimento, sotto, no.",
+          }),
+        },
+      ],
+    };
+  }
+  if (kind === "porta") {
+    const leaving = (threadsOf(s)?.loyalty ?? 0) < 0;
+    if (leaving) {
+      return {
+        id,
+        phase,
+        title: `A ${s.age} anni pensi a un'altra porta`,
+        subtitle: told(`Il contratto con ${team} non è finito. La testa, alcune sere, è già altrove.`),
+        choices: [
+          {
+            label: "Lo dici allo staff",
+            detail: "Meglio dirlo tu, prima di un altro.",
+            fx: () => ({
+              coachTrust: -3,
+              publicImage: 1,
+              hidden: { ego: 1 },
+              flavor: "Lo dici prima che lo dica un altro. La stanza resta fredda, ma onesta.",
+            }),
+          },
+          {
+            label: "Aspetti, e produci",
+            detail: "Nessuna telefonata. I numeri restano sul foglio.",
+            fx: () => ({
+              development: 0.3,
+              hidden: { workEthic: 2, ego: -1 },
+              flavor: "Nessuna telefonata. I numeri, intanto, restano sul foglio.",
+            }),
+          },
+          {
+            label: "Giochi come se restassi",
+            detail: "L'agente può aspettare. I compagni no.",
+            fx: () => ({
+              coachTrust: 3,
+              hidden: { chemistry: 2 },
+              flavor: "Ti alleni con chi c'è. L'agente può aspettare.",
+            }),
+          },
+        ],
+      };
+    }
+    return {
+      id,
+      phase,
+      title: `A ${s.age} anni restare ha un peso`,
+      subtitle: told(`${team} non è una tappa. Qualcuno, nello spogliatoio, ha smesso di chiederti se parti.`),
+      choices: [
+        {
+          label: "Lo dici ad alta voce",
+          detail: "Non è un rinnovo. È un inverno in più.",
+          fx: () => ({
+            coachTrust: 3,
+            publicImage: 1,
+            hidden: { chemistry: 2 },
+            flavor: "Una frase in spogliatoio. Non è un rinnovo. È un inverno in più.",
+          }),
+        },
+        {
+          label: "Chiedi un ruolo, non un discorso",
+          detail: "I minuti che il gruppo già ti dà.",
+          fx: () => ({
+            coachTrust: 2,
+            development: 0.3,
+            flavor: "Non vuoi una cerimonia. Vuoi i minuti che il gruppo già ti dà.",
+          }),
+        },
+        {
+          label: "Lasci la porta socchiusa",
+          detail: "Non chiedi di uscire. Non prometti di restare.",
+          fx: () => ({
+            coachTrust: -1,
+            publicImage: 1,
+            hidden: { ego: 1 },
+            flavor: "Non chiedi di uscire. Non prometti di restare. Lo staff lo sente.",
           }),
         },
       ],
@@ -1908,7 +2168,7 @@ function simulateRegularSeasonInner(s: PlayerState, n: number): SeasonRow {
   const prev = s.seasonHistory[s.seasonHistory.length - 1];
   const exp = experimentOf(s);
   const missRoll = randInt(-2, 3);
-  const miss =
+  let miss =
     exp?.injury === "off"
       ? 0
       : exp?.injury === "forced"
@@ -1922,6 +2182,8 @@ function simulateRegularSeasonInner(s: PlayerState, n: number): SeasonRow {
             missRoll) *
           d.injury *
           (games === 34 ? 0.55 : 1);
+  const stance = threadMods(s);
+  if (stance.miss && exp?.injury !== "off" && exp?.injury !== "forced") miss += stance.miss;
   const gp = Math.round(clamp(games - miss, games === 34 ? 16 : 24, games));
   const rookCut = s.age <= 20 ? 0.86 : s.age === 21 ? 0.92 : 1;
   const vetCut = s.age >= 33 ? Math.max(0.74, 1 - (s.age - 32) * 0.052) : 1;
@@ -1941,11 +2203,15 @@ function simulateRegularSeasonInner(s: PlayerState, n: number): SeasonRow {
   min = round1(clamp(min * fit.min, 11.5, 37.6));
   min = forcedMinutes(s, min);
   const usageAge = s.age >= 34 ? (ovr >= 82 ? 0.92 : 0.84) : s.age >= 32 ? 0.93 : s.age >= 30 ? 0.97 : 1;
-  const usage = clamp(
+  let usage = clamp(
     (0.14 + (ovr - 60) * 0.0048 + (role.scoreF - 1) * 0.03 + (a.handle - 50) * 0.0004) * usageAge,
     0.1,
     0.34,
   );
+  if (stance.min !== 1 && !Number.isFinite(exp?.minutes)) {
+    min = round1(clamp(min * stance.min, 11.5, s.age >= 34 ? 31.8 : 37.6));
+  }
+  if (stance.usage !== 1) usage = clamp(usage * stance.usage, 0.1, 0.34);
   const formAdj = 1 + (s.form + mood * TUNING.depth225.moraleForm) * 0.018;
   const cons = 1 + ((s.hidden.consistency - 50) / 100) * 0.08;
   const noise = (amp: number) => {
@@ -2337,6 +2603,7 @@ function resolvePlayoffRoundInner(
   const choice = playoffChoicesFor(s, round)[choiceIndex] ?? EARLY_PLAYOFF[0]!;
   const bonus = choice.bonus(s);
   applyFx(s, { ...choice.fx, flavor: choice.fx.flavor });
+  depositChoice(s, choice.fx);
   const oppRow: StandingRow | undefined =
     s.currentLeague ? standingOf(s.currentLeague, opponent.abbr) : undefined;
   const oppPower = oppRow?.power ?? opponent.power;
@@ -2617,6 +2884,7 @@ export function acceptOffer(s: PlayerState, offer: MarketOffer) {
   const ageW = s.age <= 27 ? 1 : s.age <= 32 ? 0.7 : 0.45;
   imprint(s, clamp((moneyGap * 0.28 + (fit - 1) * 0.22 + (same ? 0.08 : 0.04)) * ageW, -0.4, 0.5));
   occupyTeamSlot(s);
+  depositOffer(s, offer.kind);
   return old;
   });
 }
@@ -2674,6 +2942,7 @@ export function acceptTrade(s: PlayerState, team: Team) {
   s.yearsOnTeam = 0;
   imprint(s, 0.12);
   occupyTeamSlot(s);
+  depositTrade(s);
   return old;
   });
 }
@@ -2696,6 +2965,7 @@ export function recordRetirementChoice(s: PlayerState, continueTo36: boolean) {
     title: "Ritiro",
     pick: continueTo36 ? "Gioca a 36 anni" : "Chiudi ora",
   });
+  depositRetirement(s, continueTo36);
 }
 
 export function refuseTrade(s: PlayerState) {
@@ -2704,6 +2974,7 @@ export function refuseTrade(s: PlayerState) {
   s.attrs.iq = clampAttr(s.attrs.iq + 0.25);
   imprint(s, 0.06);
   recordLoyalty(s);
+  depositLoyaltyStay(s);
 }
 
 export function shouldOfferTrade(s: PlayerState, n: number) {
@@ -2719,6 +2990,7 @@ export function shouldOfferTrade(s: PlayerState, n: number) {
     if (s.team.tier === "rebuilding" && s.overall >= 74) p += 0.14;
     if (s.team.tier === "contender" && s.overall < 68) p += 0.1;
     if ((s.contract.yearsRemaining ?? 2) <= 1) p += 0.08;
+    p += threadTradePush(s);
     return rand() < Math.min(0.7, p);
   });
 }
@@ -2733,6 +3005,7 @@ export function shouldForceTrade(s: PlayerState) {
     if (s.hidden.ego >= 70 && s.team.tier !== "contender") p += 0.1;
     if (s.team.tier === "rebuilding" && s.overall >= 76) p += 0.16;
     if (s.team.tier === "contender" && s.overall < 64 && s.age >= 27) p += 0.1;
+    p += threadTradePush(s) * 0.5;
     return rand() < p;
   });
 }
@@ -2814,6 +3087,7 @@ export function applyOffseason(s: PlayerState, n: number, id: string): DevRow {
   }
   s.injuryRisk = clamp(s.injuryRisk + focus.injury, 0, 100);
   s.development = round1(clamp(s.development + focus.development, -8, 16));
+  depositOffseason(s, focus);
   s.lastOffseasonId = id;
   const attrFx: Partial<Record<AttrKey, number>> = {};
   gains.forEach((g) => {
@@ -3731,6 +4005,7 @@ export function openCareerSim(opts: SimOpts = {}): CareerSimJob {
       opts.engineVersion ?? ENGINE_VERSION,
     );
     if (opts.engineVersion !== undefined) player.engineVersion = opts.engineVersion;
+    ensureThreads(player);
     player.simulated = true;
     if (opts.depth === false) delete player.memory;
     else if (opts.depth) player.memory ??= newMemory();

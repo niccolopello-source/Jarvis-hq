@@ -1,8 +1,8 @@
 /* English narrative for memory (causal career echoes). Key: Italian source text (see ../key.ts). */
 export const EN_MEMORY: Readonly<Record<string, string>> = {
-  "Il vecchio infortunio pesa ancora: lo staff ti dosa i minuti.": "The old injury still weighs: the staff manages your minutes.",
+  "Il vecchio infortunio pesa ancora: lo staff ti dosa i minuti.": "The old injury still weighs on you: the staff rations your minutes.",
   "Il recupero ha tenuto. Lo staff si fida di nuovo del tuo corpo.": "The recovery held. The staff trusts your body again.",
-  "Il carico dell'anno scorso presenta il conto.": "Last year's load sends the bill.",
+  "Il carico dell'anno scorso presenta il conto.": "Last year's workload comes due.",
   "Il lavoro extra dell'anno scorso rende.": "Last year's extra work pays off.",
   "Il ruolo accettato ti ha dato credito con lo staff.": "The role you accepted earned staff credit.",
   "Il passo indietro non è stato notato.": "The step back went unnoticed.",
@@ -14,4 +14,16 @@ export const EN_MEMORY: Readonly<Record<string, string>> = {
   "La rivalità si spegne da sola.": "The rivalry fades on its own.",
   "Essere rimasto ha rafforzato il legame con la squadra.": "Staying strengthened your bond with the team.",
   "Eri rimasto per lealtà. La dirigenza no.": "You stayed out of loyalty. The front office did not.",
+  "Il corpo che hai protetto ti lascia più serate in campo.": "The body you looked after gives you more nights on the floor.",
+  "Il corpo che hai forzato chiede qualche notte in meno.": "The body you pushed asks for a few nights off.",
+  "Lo staff ti cerca perché hai tenuto la linea, non solo i numeri.": "The staff looks for you because you kept the standard, not just the numbers.",
+  "Lo staff ti tiene a distanza: le scelte di prima pesano ancora.": "The staff keeps its distance: earlier choices still weigh on you.",
+  "Il lavoro ripetuto, lontano dai riflettori, si vede nel gesto.": "The work you repeated, away from the lights, shows up in the skill.",
+  "Hai cercato il risultato subito. Il gesto, sotto, è rimasto indietro.": "You chased the result right away. The skill underneath fell behind.",
+  "Il gruppo gioca più largo quando il pallone non resta solo tuo.": "The group plays with more space when the ball is not yours alone.",
+  "Il pallone passa da te. Qualcuno nello spogliatoio fa un passo indietro.": "The ball runs through you. Someone in the locker room takes a step back.",
+  "La città ti guarda ancora per quello che hai detto, non solo per i punti.": "The city still watches you for what you said, not only for the points.",
+  "Stai fuori dai titoli. Lo staff, in compenso, sa dove trovarti.": "You stay out of the headlines. The staff, in return, knows where to find you.",
+  "Restare ha un prezzo, e anche un credito, in questo spogliatoio.": "Staying has a cost, and also a credit, in this locker room.",
+  "Hai chiesto un'altra porta. Il mercato, prima o poi, ascolta.": "You asked to leave. The market listens, sooner or later.",
 };

@@ -239,6 +239,8 @@ export const IT_LINE_REWRITES: ReadonlyArray<readonly [string, string]> = [
   ["Il primo tempo morto perso", "Il primo timeout per colpa tua"],
   ["Una gara da 40 punti, zero vittoria", "40 punti in una sconfitta"],
   ["Meno gioco in post, più transizione. I tifosi comprano le schiacciate.", "Meno gioco in post, più transizione. Le schiacciate vendono biglietti."],
+  // The coach is on the sideline, not in the stands. Stored key stays, so saves and catalogs do not move.
+  ["Non lo guardi. L'allenatore, dagli spalti, se ne accorge.", "Non lo guardi. L'allenatore, a bordo campo, se ne accorge."],
 ];
 const IT_LINE_MAP: ReadonlyMap<string, string> = new Map(IT_LINE_REWRITES);
 

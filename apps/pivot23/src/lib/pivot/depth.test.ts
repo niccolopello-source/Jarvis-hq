@@ -76,13 +76,16 @@ test("a serious injury choice changes the next season through real engine state"
   assert.equal(item.cause, "test-injury");
   assert.equal(item.season, 3);
   assert.equal(item.status, "open");
-  assert.deepEqual(settleCareerMemory(injured, 3), [], "nothing fires in the season of origin");
+  const origin = settleCareerMemory(injured, 3);
+  assert.equal(memoryOf(injured)!.trail.length, 0, "nothing fires in the season of origin");
+  assert.ok(origin.every((n) => !n.includes("vecchio infortunio")));
   const lingering = structuredClone(injured);
   lingering.injuryDrag = 5;
   const healed = structuredClone(injured);
   healed.injuryDrag = 0;
   const t0 = lingering.coachTrust;
-  assert.equal(settleCareerMemory(lingering, 4).length, 1);
+  const lingerNotes = settleCareerMemory(lingering, 4);
+  assert.ok(lingerNotes.includes("Il vecchio infortunio pesa ancora: lo staff ti dosa i minuti."));
   settleCareerMemory(healed, 4);
   assert.equal(memoryOf(lingering)!.trail.at(-1)!.branch, "lingering");
   assert.equal(memoryOf(healed)!.trail.at(-1)!.branch, "recovered");
@@ -101,9 +104,12 @@ test("a consequence is applied once: repeated settle, save round-trip and resume
   const save = buildLiveSave(s, null, [], "career", "log", 1);
   const back = JSON.parse(JSON.stringify(save.player)) as PlayerState;
   settleCareerMemory(back, 4);
+  assert.equal(back.injuryRisk, s.injuryRisk, "resume does not re-apply the settled season");
+  assert.equal(memoryOf(back)!.trail.length, memoryOf(s)!.trail.length);
   settleCareerMemory(back, 5);
+  settleCareerMemory(s, 5);
+  assert.equal(back.injuryRisk, s.injuryRisk, "the next season settles once on a resumed career");
   assert.equal(memoryOf(back)!.trail.length, 1);
-  assert.equal(back.injuryRisk, s.injuryRisk);
 });
 
 test("memory stays bounded and keeps only decision-relevant facts", () => {

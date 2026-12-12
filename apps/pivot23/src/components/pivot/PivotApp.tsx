@@ -36,6 +36,7 @@ import {
   buildFaOffers,
   buildTradeOffer,
   displayOverall,
+  ensureThreads,
   fillTemplate,
   finishDraft,
   freshPlayer,
@@ -633,6 +634,7 @@ export function PivotApp() {
       forced,
     );
     if (forced) s.engineVersion = forced;
+    ensureThreads(s);
     withPlayer(s, () => {
       s.rivalName = pick(RIVAL_NAMES);
       s.coachName = pick(COACH_NAMES);

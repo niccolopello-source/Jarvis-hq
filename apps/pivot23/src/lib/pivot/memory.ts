@@ -11,6 +11,7 @@
  */
 import type { Fx, PlayerState, StoryEvent } from "./types";
 import { versionAtLeast } from "./tuning";
+import { threadContextNudges } from "./threads";
 
 /** 2.22.0 (Pello, 22 Oct 2026): 2.21.0-beta (OVR balance) is live on main d800528, so procedural depth moves to
  *  its own gate. 2.21 and older careers keep the legacy rules byte-identical (fixtures/stack-fp-221.json). */
@@ -302,6 +303,7 @@ export function contextScore(e: StoryEvent, s: PlayerState, recent: EventTag[][]
   const risky = tags.some((t) => t === "injury" || t === "ego" || t === "contract");
   const dr = DIFF_RISK[s.difficulty] ?? 1;
   add(risky && dr !== 1, dr, "difficulty-risk:" + s.difficulty);
+  for (const n of threadContextNudges(s, tags)) add(true, n.k, n.why);
   // Repetition: same theme as one of the last two picks is damped.
   const rep = recent.slice(-2).some((r) => r.some((t) => tags.includes(t)));
   add(rep && tags.length > 0, 0.6, "theme-repeat");
