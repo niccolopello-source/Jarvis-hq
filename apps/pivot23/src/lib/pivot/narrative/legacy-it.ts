@@ -87,7 +87,7 @@ export const LEGACY_EN_IT: Readonly<Record<string, string>> = {
   "The old way, one more year.": "Alla vecchia maniera, un anno ancora.",
   "You don't change. Some nights it works. The knee keeps the receipt.": "Non cambi. Certe sere funziona. Il ginocchio conserva lo scontrino.",
   "You teach in the film room": "Insegni in sala video",
-  "The voice becomes part of the job.": "La voce diventa parte del mestiere.",
+  "The voice becomes part of the job.": "La voce diventa parte del lavoro.",
   "You stop the tape. A younger teammate nods. That, too, is a possession.": "Fermi il filmato. Un compagno più giovane annuisce. Anche questo è un possesso.",
   // numeri
   "At {AGE}, the numbers already have a role": "A {AGE} anni i numeri hanno già un ruolo",
@@ -96,7 +96,7 @@ export const LEGACY_EN_IT: Readonly<Record<string, string>> = {
   "More usage, more noise.": "Più possessi, più rumore.",
   "You ask. The next game, the first action is yours.": "Chiedi. La partita dopo, la prima azione è tua.",
   "You stay in the role": "Resti nel ruolo",
-  "The job is already working.": "Il mestiere funziona già.",
+  "The job is already working.": "Il ruolo funziona già.",
   "You don't ask for more. The line stays clean, and so does the locker room.": "Non chiedi di più. Il tabellino resta pulito, e anche lo spogliatoio.",
   "You add the other end": "Aggiungi l'altra metà campo",
   "The box score is not only points.": "Il referto non è fatto solo di punti.",
@@ -129,4 +129,23 @@ export const LEGACY_EN_IT: Readonly<Record<string, string>> = {
   "{0} rebounds": "{0} rimbalzi",
   "{0} assists": "{0} assist",
   "{0} steals and {1} blocks": "{0} palle rubate e {1} stoppate",
+};
+
+/**
+ * What a reader sees when an old save still stores one of the two English "job" lines.
+ * The keys stay: they are the bytes in the save. New careers never write them.
+ */
+export const LEGACY_JOB_FACE: Record<"en" | "es" | "zh", Record<string, string>> = {
+  en: {
+    "The voice becomes part of the job.": "The voice becomes part of the work.",
+    "The job is already working.": "The role is already working.",
+  },
+  es: {
+    "The voice becomes part of the job.": "La voz pasa a ser parte del trabajo.",
+    "The job is already working.": "El rol ya funciona.",
+  },
+  zh: {
+    "The voice becomes part of the job.": "你的声音变成了工作的一部分。",
+    "The job is already working.": "这个角色已经奏效。",
+  },
 };

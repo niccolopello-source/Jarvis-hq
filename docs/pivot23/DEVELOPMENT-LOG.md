@@ -1,6 +1,6 @@
 # PIVOT 23 — registro di sviluppo
 
-Aggiornato il 13 dicembre 2026, dopo il merge della #189 e lo smoke di produzione. Non è un comunicato. È il diario di cosa è in produzione, cosa è aperto e cosa non è stato fatto.
+Aggiornato il 14 dicembre 2026. Il giro sulle chiavi legacy e sulle due personificazioni è nel codice di questo branch, non ancora in produzione. Il diario sotto resta quello che è già su pivot23.com.
 
 ## In produzione
 
@@ -34,18 +34,30 @@ CI sul commit `e92dac0`, prima del merge: tre «lint, types, unit, build, e2e» 
 
 ## Residui di lingua, non chiusi
 
-- Due chiavi inglesi nel catalogo italiano legacy, non valori del catalogo EN: «The voice becomes part of the job.» e «The job is already working.». Cambiare la chiave romperebbe i salvataggi. Vanno trattate a parte, tenendo la chiave vecchia.
+- Le due frasi «The voice becomes part of the job.» e «The job is already working.» non sono scritte dalle carriere nuove. Stanno solo nel catalogo inverso e nella fixture dei salvataggi inglesi vecchi. La chiave resta il byte nel salvataggio. A schermo, se un vecchio salvataggio le riapre: EN «part of the work» / «The role is already working.»; IT «La voce diventa parte del lavoro.» / «Il ruolo funziona già.»; ES «parte del trabajo» / «El rol ya funciona.»; ZH «工作的一部分» / «这个角色已经奏效。».
+- Due personificazioni italiane, fuorvianti, corrette solo in lettura. La riga salvata non cambia. «il mestiere ti guarda dall'alto» si legge «la lega ti guarda dall'alto». «come il mestiere ti sta attraversando» si legge «come il gioco ti sta formando». Il cinese di quella riga non dice più che la professione ti guarda: dice 联盟. Inglese e spagnolo erano già «the league» / «la liga».
+- Classificazione delle 143 frasi italiane uniche con «mestiere» nelle fonti del motore (167 occorrenze tra virgolette, fuori dai cataloghi tradotti). Non è stata fatta una sostituzione di massa.
+  - Naturali o voce del gioco: circa 106. «Imparare il mestiere», «un mestiere da veterano», «il resto è mestiere». Restano.
+  - Comprensibili ma rigide: circa 50 con «il mestiere,» come soggetto astratto. Restano, finché non sono false.
+  - Già riscritte in lettura, chiave vecchia tenuta: le righe con «nudo» e «fatto mestiere» che stanno in `IT_LINE_REWRITES`.
+  - Fuorvianti, toccate in questo giro: solo le due personificazioni sopra. «Un mestiere di gestione» resta in italiano; in inglese è già «managing your body».
+- L'audit non è completo. Le chiavi italiane non si rinominano.
 
-L'audit di lingua non è completo.
+## Nazionalità: architettura, nessuna modifica al generatore
 
-## Non unito, e perché
+Il giocatore ha un id stabile (`Italia`, `USA`, …, 18 valori in `NATIONALITIES`). L'etichetta a schermo passa da `nationLabel` (IT/EN/ES/ZH). La bandiera è `FlagMark` sullo stesso id, non sull'etichetta tradotta. I 18 id hanno un `case` in `flagArt`. Le CPU della lega non hanno nazionalità: `makeStar` chiama `newName`, che fa `pick(FIRST)` e `pick(LAST)` su un pool unico. Ogni `pick` consuma il RNG.
 
-- [#172](https://github.com/niccolopello-source/Jarvis-hq/pull/172) e [#174](https://github.com/niccolopello-source/Jarvis-hq/pull/174) — motore 2.26, bozze. Il testo della #172 dice di non unire senza l'approvazione di Pello. La base è ancora un main vecchio. Le carriere nuove passerebbero al 2.26; i salvataggi 2.24 resterebbero. `SAVE_VERSION` 11 non cambia. Non unite.
-- Le altre bozze marcate «non unire» restano chiuse al merge.
+Un pool di nomi per nazione, anche con lo stesso numero di chiamate, cambierebbe la stringa pescata e quindi lo stato della lega e le impronte delle carriere. Non è stato implementato. Proposta, ferma qui: tenere gli id, le etichette e le bandiere come sono; se un giorno i nomi devono seguire la nazione, serve un motore nuovo con le golden di regressione, non un ritocco del `pick` attuale. I salvataggi esistenti non vanno riscritti.
+
+## Motore 2.26, ancora no
+
+- [#172](https://github.com/niccolopello-source/Jarvis-hq/pull/172), bozza, head `1ec6b73`. Il testo dice di non unire senza Pello. `ENGINE_VERSION` 2.26.0-beta e `TUNING.engine226` acceso: il merge attiverebbe la 2.26 solo per le carriere nuove. I salvataggi 2.24 tengono il loro `engineVersion`. `SAVE_VERSION` 11. Il merge-base con il main di oggi è ancora `ffb6517`, venti commit indietro.
+- [#174](https://github.com/niccolopello-source/Jarvis-hq/pull/174), bozza impilata sul branch della #172, non su main. Durability e altre frasi. Non unita.
+- Raccomandazione: non unire. Prima l'approvazione di Pello, poi un rebase sul main attuale e una batteria di carriere di regressione. Non è stata eseguita su questo branch.
 
 ## Prossimo giro
 
-1. Le frasi italiane con «mestiere» si toccano solo a piccole mani, tenendo la chiave vecchia.
-2. Nazionalità: i 18 id hanno già etichetta IT/EN/ES/ZH e una bandiera geometrica in `FlagMark`. I nomi dei giocatori non seguono la nazione. Gli id non si rinominano. Un pool di nomi nuovo muove il RNG delle carriere nuove: non va fatto senza il test delle impronte golden.
+1. Le altre frasi con «mestiere» si toccano solo se sono false, tenendo la chiave.
+2. I nomi per nazione restano una proposta. Non si tocca `newName` senza le golden.
 3. Non aprire il motore 2.26 senza l'approvazione esplicita e senza carriere di regressione sul main attuale.
-4. Il pacchetto candidature (Day of the Devs, Code & Create, BIG Festival) resta documentazione. Nessuna submission, nessuna spesa.
+4. Il pacchetto candidature resta documentazione. Nessuna submission, nessuna spesa.

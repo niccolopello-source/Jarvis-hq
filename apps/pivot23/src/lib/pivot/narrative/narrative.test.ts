@@ -11,10 +11,11 @@ import { playCareerSim, verdictOf } from "../engine.ts";
 import { buildLiveSave } from "../save.ts";
 import type { PlayerState } from "../types.ts";
 import { loadNarrativeEn, nx, nxCheck, itDisplay } from "./index.ts";
-import { LEGACY_EN_IT } from "./legacy-it.ts";
+import { LEGACY_EN_IT, LEGACY_JOB_FACE } from "./legacy-it.ts";
 import { EN_PROSE, IT_PROSE } from "./markers.ts";
 import { NOT_PROSE } from "./not-prose.ts";
 import { LEGACY_PRIOR_EN, legacyPitchEn, legacyProcEn } from "./__fixtures__/legacy-en.ts";
+import { ZH_FEEL } from "./zh/feel.ts";
 
 /* Measured, not estimated: every number below is counted on the real sources and real careers. */
 
@@ -147,6 +148,36 @@ test("old saves: English procedural text from earlier releases reads in Italian"
   console.log(`[i18n] legacy EN->IT: ${texts.length - bad.length}/${texts.length} old English texts read in Italian (${Object.keys(LEGACY_EN_IT).length} entries)`);
   assert.deepEqual(bad, []);
   assert.equal(nx("At 31, the body sends the bill", "it"), "A 31 anni il corpo presenta il conto");
+});
+
+test("legacy job lines stay stored as keys and do not say the job on screen", () => {
+  const voice = "The voice becomes part of the job.";
+  const role = "The job is already working.";
+  assert.equal(LEGACY_EN_IT[voice], "La voce diventa parte del lavoro.");
+  assert.equal(LEGACY_EN_IT[role], "Il ruolo funziona già.");
+  assert.equal(nx(voice, "en"), LEGACY_JOB_FACE.en[voice]);
+  assert.equal(nx(role, "en"), LEGACY_JOB_FACE.en[role]);
+  assert.equal(nx(voice, "es"), LEGACY_JOB_FACE.es[voice]);
+  assert.equal(nx(role, "es"), LEGACY_JOB_FACE.es[role]);
+  assert.equal(nx(voice, "zh"), LEGACY_JOB_FACE.zh[voice]);
+  assert.equal(nx(role, "zh"), LEGACY_JOB_FACE.zh[role]);
+  assert.equal(nx(voice, "it"), "La voce diventa parte del lavoro.");
+  assert.equal(nx(role, "it"), "Il ruolo funziona già.");
+  for (const lang of ["en", "es", "zh", "it"] as const) {
+    assert.equal(/\bthe job\b/i.test(nx(voice, lang)), false);
+    assert.equal(/\bthe job\b/i.test(nx(role, lang)), false);
+  }
+  assert.equal(
+    nx("Hai 28 anni e il mestiere ti guarda dall'alto. Tu rispondi coi possessi, non con le interviste.", "it"),
+    "Hai 28 anni e la lega ti guarda dall'alto. Tu rispondi coi possessi, non con le interviste.",
+  );
+  assert.equal(
+    nx("Niente verdetto, ancora. Solo il diario di come il mestiere ti sta attraversando.", "it"),
+    "Niente verdetto, ancora. Solo il diario di come il gioco ti sta formando.",
+  );
+  const watched = "Hai {AGE} anni e il mestiere ti guarda dall'alto. Tu rispondi coi possessi, non con le interviste.";
+  assert.equal(ZH_FEEL[watched], "你{AGE}岁了，联盟居高临下地看着你。你用回合回应，而不是采访。");
+  assert.equal(ZH_FEEL[watched].includes("职业"), false);
 });
 
 test("stored chrome strings follow the language both ways", () => {
