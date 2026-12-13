@@ -1368,6 +1368,10 @@ img.court-mark-photo {
   font-size: 12.5px;
   line-height: 1.35;
 }
+/* Landscape phones must keep Inizia on the first screen. */
+@media (max-height: 520px) {
+  .home-path { display: none; }
+}
 .intro-hero::before,
 .intro-hero::after {
   content: "";
@@ -2426,6 +2430,11 @@ img.court-mark-photo {
   .intro-hero.home-screen.home-five-cta .lang-row { margin-bottom: 8px; }
   .intro-hero.home-screen:has(> .primary-btn ~ .ghost-btn ~ .ghost-btn ~ .ghost-btn ~ .ghost-btn) > .ghost-btn,
   .intro-hero.home-screen.home-five-cta > .ghost-btn { margin-top: 6px; }
+}
+
+/* Later than the 1180px display:block on .home-path. 1440×900 must not scroll the column. */
+@media (min-width: 1180px) and (max-height: 1100px) {
+  .intro-hero.home-screen > .home-path { display: none; }
 }
 
 .hud-meta,
