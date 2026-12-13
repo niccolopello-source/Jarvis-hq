@@ -35,7 +35,7 @@ Complemento di [`COPY-STYLE-GUIDE.md`](./COPY-STYLE-GUIDE.md) e del registro [`C
 | Tocchi | palloni, tocchi, coinvolgimento | touches, usage | the ball | «possessions» per l'uso del singolo | narrativa |
 | Giocate / schemi | schema, gioco | play, set | play call | «possession» per schema | `sysHalfCourt`, story-feel |
 | Video | video, sala video | film, film room, clips | tape | «possessions» per video | story-feel, summer |
-| Il mestiere | lavoro, mestiere | work, job, fundamentals, know-how, the game (secondo contesto) | learn the trade | «the craft» come resa fissa; «the profession does things»; «a job of management» | narrativa |
+| Il mestiere | lavoro, mestiere | the game, the assignment, the work, the routine, know-how (secondo contesto) | the point, the league, fundamentals, learn the trade | «the craft» e «the job» come resa fissa; «the profession does things»; «a job of management» | narrativa |
 | Archivio | archivio delle carriere | career archive | archive | — | `archive*` |
 | Carriera salvata | carriera salvata, salvataggio | saved career, save | — | «life» nel testo tecnico | `load*`, `nl*` |
 | Recupero | copia di riserva, ripristino | backup copy, recovery | — | — | `loadBackedUp` |

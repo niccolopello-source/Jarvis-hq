@@ -72,7 +72,7 @@ Rules used:
 
 | Italian | es | zh |
 |---|---|---|
-| il mestiere | el oficio | 本事 / 职业 / 手艺 (by context) |
+| il mestiere | el juego, el trabajo, la rutina, saber estar, la experiencia (por contexto). No es un calco fijo. Se mantienen cuatro idioms: «El resto es oficio», «Es oficio, en el momento justo», «Durar ya es un oficio», «aprender el oficio» | 本事 / 职业 / 手艺 (by context) |
 | lo staff | el cuerpo técnico | 教练组 |
 | il gesto | el gesto | 动作 |
 | il palazzetto | el pabellón | 球馆 |
