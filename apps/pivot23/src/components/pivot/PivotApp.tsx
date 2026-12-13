@@ -1137,15 +1137,44 @@ export function PivotApp() {
     setNewLife({ ask, origin, error: null });
   }
 
-  /**
-   * Close on the next frame, not inside the click.
-   * Playwright (and a fast second hit) retries a click whose target unmounted
-   * mid-action, and that retry lands on "Un'altra vita" under the sheet.
-   * The button stays mounted until pointerdown, pointerup and click have all
-   * finished. No wall-clock lock.
-   */
+  /** Keyboard cancel. The button is still there; nothing is under the pointer. */
   function dismissNewLife() {
-    requestAnimationFrame(() => setNewLife(null));
+    setNewLife(null);
+  }
+
+  /**
+   * Pointer cancel. Capture the gesture so pointerup cannot fall through to
+   * "Un'altra vita", and unmount only after the click that belongs to this
+   * press. Unmounting inside the press is what makes the hit land underneath.
+   */
+  function dismissFromPointer(event: React.PointerEvent<HTMLButtonElement>) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* the pointer may already be captured */
+    }
+    const finish = () => setNewLife(null);
+    const onUp = (ev: PointerEvent) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      document.removeEventListener("pointerup", onUp, true);
+      document.removeEventListener("pointercancel", onUp, true);
+      document.addEventListener(
+        "click",
+        (click) => {
+          click.preventDefault();
+          click.stopPropagation();
+          finish();
+        },
+        { capture: true, once: true },
+      );
+      window.setTimeout(finish, 0);
+    };
+    document.addEventListener("pointerup", onUp, true);
+    document.addEventListener("pointercancel", onUp, true);
   }
 
   function startNewLife(origin: NewLifeOrigin, confirmed: boolean) {
@@ -1431,7 +1460,7 @@ export function PivotApp() {
         onCancel={dismissNewLife}
         actions={
           <>
-            <button type="button" className="guide-next" onClick={dismissNewLife}>
+            <button type="button" className="guide-next" onPointerDown={dismissFromPointer} onClick={(event) => event.preventDefault()}>
               {t("nlCancel", lang)}
             </button>
             {newLife?.ask === "unarchived" ? (
