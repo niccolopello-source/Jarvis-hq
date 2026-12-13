@@ -347,6 +347,11 @@ const IT = {
     royPointer: "Sei {n}° · classifica completa in Lega",
     pendingBadge: "{n} scelta in attesa",
     newDot: "novità",
+    homeMap: "Quattro porte",
+    homeCapLog: "I momenti che restano",
+    homeCapYear: "La stagione, i numeri, i premi",
+    homeCapLeague: "Classifica e contesto",
+    homeCapLife: "Identità, carta e eredità",
   /*@@IT@@*/
 } as const;
 
@@ -664,6 +669,11 @@ const EN: Record<Msg, string> = {
     royPointer: "You're #{n} · full race in League",
     pendingBadge: "{n} decision waiting",
     newDot: "new",
+    homeMap: "Four doors",
+    homeCapLog: "The moments that stay",
+    homeCapYear: "The season, the numbers, the awards",
+    homeCapLeague: "Standings and context",
+    homeCapLife: "Identity, card and what remains",
   /*@@EN@@*/
 };
 

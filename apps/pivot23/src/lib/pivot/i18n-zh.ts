@@ -319,4 +319,9 @@ export const ZH_CHROME: Record<Msg, string> = {
   royPointer: "你排第{n} · 完整排名见联盟",
   pendingBadge: "{n} 个待做的选择",
   newDot: "有更新",
+  homeMap: "四扇门",
+  homeCapLog: "留下的时刻",
+  homeCapYear: "赛季、数据与奖项",
+  homeCapLeague: "排名与局势",
+  homeCapLife: "身份、生涯卡与传承",
 };

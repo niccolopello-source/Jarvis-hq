@@ -1235,6 +1235,26 @@ export function PivotApp() {
           <span className="eyebrow">{t("eyebrow", lang)}</span>
           <h1 className="display-title">PIVOT</h1>
           <p className="lede">{t("lede", lang)}</p>
+          {!premiere ? (
+            <ul className="home-path" aria-label={t("homeMap", lang)}>
+              <li>
+                <strong>{t("tabLog", lang)}</strong>
+                <span>{t("homeCapLog", lang)}</span>
+              </li>
+              <li>
+                <strong>{t("tabYear", lang)}</strong>
+                <span>{t("homeCapYear", lang)}</span>
+              </li>
+              <li>
+                <strong>{t("tabLeague", lang)}</strong>
+                <span>{t("homeCapLeague", lang)}</span>
+              </li>
+              <li>
+                <strong>{t("tabLife", lang)}</strong>
+                <span>{t("homeCapLife", lang)}</span>
+              </li>
+            </ul>
+          ) : null}
           <div className="lang-row" role="group" aria-label={t("lang", lang)}>
             {DEMO_LANGS.map((id) => (
               <button

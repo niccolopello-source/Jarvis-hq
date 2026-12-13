@@ -1340,6 +1340,34 @@ img.court-mark-photo {
   margin-bottom: 28px;
   max-width: 28ch;
 }
+.home-path {
+  width: 100%;
+  margin: -12px 0 20px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 14px;
+}
+.home-path li {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 10px;
+  border-left: 2px solid var(--color-granata);
+}
+.home-path strong {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.home-path span {
+  color: var(--color-muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
 .intro-hero::before,
 .intro-hero::after {
   content: "";
@@ -2275,6 +2303,7 @@ img.court-mark-photo {
   .intro-hero.home-screen > .eyebrow,
   .intro-hero.home-screen > .display-title,
   .intro-hero.home-screen > .lede,
+  .intro-hero.home-screen > .home-path,
   .intro-hero.home-screen > .lang-row {
     display: block;
     box-sizing: border-box;
@@ -2346,6 +2375,7 @@ img.court-mark-photo {
     margin-bottom: 4px;
   }
   .intro-hero.home-screen .lede { margin-bottom: 8px; }
+  .intro-hero.home-screen .home-path { display: none; }
   .intro-hero.home-screen .lang-row { margin-bottom: 8px; }
   .intro-hero.home-screen > .ghost-btn { margin-top: 6px; }
 }
@@ -2390,6 +2420,8 @@ img.court-mark-photo {
   }
   .intro-hero.home-screen:has(> .primary-btn ~ .ghost-btn ~ .ghost-btn ~ .ghost-btn ~ .ghost-btn) .lede,
   .intro-hero.home-screen.home-five-cta .lede { margin-bottom: 8px; }
+  .intro-hero.home-screen:has(> .primary-btn ~ .ghost-btn ~ .ghost-btn ~ .ghost-btn ~ .ghost-btn) .home-path,
+  .intro-hero.home-screen.home-five-cta .home-path { display: none; }
   .intro-hero.home-screen:has(> .primary-btn ~ .ghost-btn ~ .ghost-btn ~ .ghost-btn ~ .ghost-btn) .lang-row,
   .intro-hero.home-screen.home-five-cta .lang-row { margin-bottom: 8px; }
   .intro-hero.home-screen:has(> .primary-btn ~ .ghost-btn ~ .ghost-btn ~ .ghost-btn ~ .ghost-btn) > .ghost-btn,

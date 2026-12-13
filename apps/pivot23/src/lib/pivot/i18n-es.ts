@@ -318,4 +318,9 @@ export const ES_CHROME: Record<Msg, string> = {
   royPointer: "Eres {n}.º · clasificación completa en Liga",
   pendingBadge: "{n} decisión pendiente",
   newDot: "novedad",
+  homeMap: "Cuatro puertas",
+  homeCapLog: "Los momentos que quedan",
+  homeCapYear: "La temporada, los números, los premios",
+  homeCapLeague: "Clasificación y contexto",
+  homeCapLife: "Identidad, ficha y lo que queda",
 };
