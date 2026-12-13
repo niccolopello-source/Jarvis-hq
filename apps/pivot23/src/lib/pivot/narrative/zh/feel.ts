@@ -47,7 +47,7 @@ export const ZH_FEEL: Readonly<Record<string, string>> = {
   "Hai lasciato {OLD}. Il corridoio nuovo puzza di vernice e di attesa.": "你离开了{OLD}。新的走廊里弥漫着油漆和等待的味道。",
   "Hai chiuso luglio in palestra. Lo staff, a settembre, lo capisce dal passo.": "你在训练馆里度过了七月。九月，教练组从你的步伐就看得出来。",
   "A {AGE} anni il palazzetto è ancora una stanza nuova. Ogni sera impari un nome.": "{AGE}岁，球馆对你来说仍是一个新房间。每晚你都会记住一个名字。",
-  "Hai {AGE} anni e il mestiere ti guarda dall'alto. Tu rispondi coi possessi, non con le interviste.": "你{AGE}岁了，这份职业居高临下地看着你。你用回合来回应，而不是用采访。",
+  "Hai {AGE} anni e il mestiere ti guarda dall'alto. Tu rispondi coi possessi, non con le interviste.": "你{AGE}岁了，联盟居高临下地看着你。你用回合回应，而不是采访。",
   "Troppo giovane per i discorsi da veterano. A {AGE} anni basta arrivare in orario e leggere la difesa.": "太年轻，还轮不到你发表老将演说。{AGE}岁，准时到场、读懂防守就够了。",
   "L'eliminazione precedente non si è sciolta. Lavora in silenzio, a ottobre.": "上一次被淘汰的阴影还没散去。它在十月默默发力。",
   "Tre settimane di lavoro sporco. A ottobre si vedrà se sono bastate.": "三周的脏活累活。十月就知道够不够了。",
