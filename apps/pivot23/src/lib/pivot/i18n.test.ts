@@ -45,6 +45,15 @@ test("chrome copy uses basketball terms, not calques (2026-12-13)", async () => 
   assert.equal(nx("Resti professionale.", "zh"), "你保持职业态度。");
 });
 
+test("banned English calques stay out of the narrative catalog", () => {
+  const banned = [/job of management/i, /the profession does/i, /\bthe craft\b/i];
+  const hits: string[] = [];
+  for (const [k, v] of Object.entries(NARRATIVE_EN)) {
+    if (banned.some((re) => re.test(v))) hits.push(`${k.slice(0, 70)} => ${v.slice(0, 70)}`);
+  }
+  assert.deepEqual(hits, []);
+});
+
 test("English narrative no longer says the job; Spanish oficio is only the reviewed idioms", () => {
   const job = Object.entries(NARRATIVE_EN)
     .filter(([, v]) => /\bthe job\b/i.test(v))

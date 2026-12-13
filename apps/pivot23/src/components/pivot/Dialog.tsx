@@ -64,7 +64,11 @@ export function ModalDialog({
     return () => {
       document.removeEventListener("keydown", onKey);
       const back = opener.current;
-      if (back && document.contains(back)) back.focus();
+      // After the click that closed the sheet, not during it. Focusing the
+      // opener in the same turn is what lets that click land on it again.
+      requestAnimationFrame(() => {
+        if (back && document.contains(back)) back.focus();
+      });
     };
   }, [open, initialFocus]);
 

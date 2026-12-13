@@ -319,4 +319,10 @@ export const ZH_CHROME: Record<Msg, string> = {
   royPointer: "你排第{n} · 完整排名见联盟",
   pendingBadge: "还有{n}个选择",
   newDot: "有更新",
+  trajNone: "巅峰还没写下来。",
+  trajNoneNote: "至少要打完一个赛季。潜力不是卡面上的数字。",
+  trajBest: "至今最高总评 {n}{band}",
+  trajEarly: "还早。这个数字还会变，可升可降。",
+  trajForming: "轨迹正在成形。这不是上限。",
+  trajClear: "已结束赛季里的最高总评。以后并不保证。",
 };
