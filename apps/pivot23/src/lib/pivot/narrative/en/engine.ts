@@ -331,7 +331,7 @@ export const EN_ENGINE: Readonly<Record<string, string>> = {
   "Le notti si accumulano e tu resti in campo. Non è rumore: è un vantaggio silenzioso.": "The nights pile up and you stay on the floor. It's not noise: it's a silent advantage.",
   "La disponibilità è già un talento. Tu ci sei, partita dopo partita, e la panchina lo sa.": "Availability is already a talent. You're there, game after game, and the bench knows it.",
   "Il corpo risponde, con qualche conto da pagare a marzo. Niente allarmi, niente certezze.": "The body answers, with a few bills to pay in March. No alarms, no certainties.",
-  "Una stagione intera è un mestiere di gestione. Tu non sei di vetro, e non sei di ferro.": "A full season is a job of management. You're not made of glass, and you're not made of iron.",
+  "Una stagione intera è un mestiere di gestione. Tu non sei di vetro, e non sei di ferro.": "A full season is about managing your body. You're not made of glass, and you're not made of iron.",
   "Lo staff parla del tuo orario, non dei tuoi highlight. La palestra si accende prima di te, e tu ci sei già.": "The staff talks about your hours, not your highlights. The gym lights come on before you arrive, and you're already there.",
   "Il lavoro extra non è una dichiarazione. È una stanza, un orario, un gesto ripetuto finché diventa tuo.": "Extra work isn't a statement. It's a room, a schedule, a motion repeated until it becomes yours.",
   "Arrivi prima. Restiamo. È l'unica biografia che lo staff racconta senza giri di parole.": "You arrive early. You stay late. It's the only biography the staff tells without beating around the bush.",

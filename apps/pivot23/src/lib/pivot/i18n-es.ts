@@ -294,7 +294,7 @@ export const ES_CHROME: Record<Msg, string> = {
   dpoyCap: "Cada temporada NBA. Cuentan sobre todo tapones, robos, defensive win shares y partidos jugados.",
   guideStep: "Paso {n} de {total}",
   resumeTitle: "De vuelta al gimnasio",
-  resumeSub: "El grupo ya está en la cancha. Solo falta tu nombre en el acta.",
+  resumeSub: "El equipo ya está en la cancha. Solo falta tu nombre en el acta.",
   resumeGo: "Salir a la cancha",
   resumeGoDetail: "La temporada sigue desde aquí.",
   /* Career doors + sheets (2026-11-10). */

@@ -299,7 +299,7 @@ export const ZH_CHROME: Record<Msg, string> = {
   resumeGo: "上场",
   resumeGoDetail: "赛季从这里继续。",
   /* Career doors + sheets (2026-11-10). */
-  pendingChoice: "待做的选择",
+  pendingChoice: "还有选择没做",
   backToStory: "返回",
   closeSheet: "关闭",
   seasonLatest: "最新",
@@ -312,11 +312,11 @@ export const ZH_CHROME: Record<Msg, string> = {
   yearAge: "年龄",
   yearRole: "位置",
   leagueSheetNba: "NBA 赛季",
-  leagueSheetEuro: "欧洲篮球联赛赛季",
+  leagueSheetEuro: "EuroLeague 赛季",
   seasonAwardsH: "赛季奖项",
   recapYearChip: "数据见本赛季",
   recapAwardsChip: "奖项见联盟",
   royPointer: "你排第{n} · 完整排名见联盟",
-  pendingBadge: "{n} 个待做的选择",
+  pendingBadge: "还有{n}个选择",
   newDot: "有更新",
 };
