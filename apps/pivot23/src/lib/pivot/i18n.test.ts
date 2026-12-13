@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DEMO_LANGS, awardLabel, chromeGaps, demoLang, difficultyFace, msgKeys, t, tf } from "./i18n.ts";
+import { loadNarrativeEn, loadNarrativeEs, loadNarrativeZh, nx } from "./narrative/index.ts";
 import { confLabel, dossierPlace, nationLabel, playoffResultLabel, roleLabel, roundLabel } from "./labels.ts";
 
 // Owner decision 2026-11-09 ("PIVOT 23 è sbarcato in Cina"): the selector offers Italian, English, Spanish and
@@ -22,6 +23,24 @@ test("chrome strings exist in Italian, English and Spanish", () => {
   assert.equal(t("saveMiss", "it").includes("$"), false);
   assert.equal(t("saveMiss", "en").includes("$"), false);
   assert.equal(t("saveMiss", "es").includes("$"), false);
+});
+
+test("chrome copy uses basketball terms, not calques (2026-12-13)", async () => {
+  await Promise.all([loadNarrativeEn(), loadNarrativeEs(), loadNarrativeZh()]);
+  assert.equal(t("yearRole", "en"), "Position");
+  assert.equal(t("pendingChoice", "en"), "Choice pending");
+  assert.equal(t("seasonNext", "en"), "Next season");
+  assert.equal(t("resumeSub", "en").includes("The team"), true);
+  assert.equal(t("resumeSub", "en").includes("group"), false);
+  assert.equal(t("sysThreePoint", "en").startsWith("The three-point shot"), true);
+  assert.equal(t("resumeSub", "es").includes("El equipo"), true);
+  assert.equal(t("pendingChoice", "zh"), "还有选择没做");
+  assert.equal(t("leagueSheetEuro", "zh"), "EuroLeague 赛季");
+  const line = "Una stagione intera è un mestiere di gestione. Tu non sei di vetro, e non sei di ferro.";
+  assert.equal(nx(line, "en").includes("job of management"), false);
+  assert.equal(nx(line, "en").includes("managing your body"), true);
+  assert.equal(nx(line, "es").includes("oficio de gestión"), false);
+  assert.equal(nx("Resti professionale.", "zh"), "你保持职业态度。");
 });
 
 test("award names stay official on every language", () => {

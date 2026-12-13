@@ -227,7 +227,7 @@ export const ES_ENGINE: Readonly<Record<string, string>> = {
   "Il contratto massimo: {0}.": "El contrato máximo: {0}.",
   "Quando il palazzetto trattiene il fiato, tu resti nel mezzo: né eroe, né assente.": "Cuando el pabellón contiene la respiración, te quedas en el medio: ni héroe ni ausente.",
   "Il corpo risponde, con qualche conto da pagare a marzo. Niente allarmi, niente certezze.": "El cuerpo responde, con alguna factura que pagar en marzo. Sin alarmas, sin certezas.",
-  "Una stagione intera è un mestiere di gestione. Tu non sei di vetro, e non sei di ferro.": "Una temporada entera es un oficio de gestión. No eres de cristal, y no eres de hierro.",
+  "Una stagione intera è un mestiere di gestione. Tu non sei di vetro, e non sei di ferro.": "Una temporada entera se juega gestionando el cuerpo. No eres de cristal, y no eres de hierro.",
   "Passi la palla anche quando il tiro c'è. Generoso, a tratti troppo: i compagni lo sanno.": "Pasas el balón incluso cuando el tiro está ahí. Generoso, a veces demasiado: tus compañeros lo saben.",
   "Comprimario solido": "Jugador de rol sólido",
   "Il compagno che ogni squadra da titolo vorrebbe avere accanto.": "El compañero que todo equipo campeón querría a su lado.",
