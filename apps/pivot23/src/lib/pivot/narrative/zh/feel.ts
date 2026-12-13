@@ -269,7 +269,7 @@ export const ZH_FEEL: Readonly<Record<string, string>> = {
   "Coprire, ruotare, parlare. Il talento senza voce, in questa piazza, non basta.": "补位、轮转、沟通。在这座城市，光有天赋不发声是不够的。",
   "I quintetti piccoli, le uscite lunghe. {LAB} come grammatica.": "小阵容，长距离扑防。{LAB}就是语法。",
   "Ti danno il lato. Il resto è tuo, per meglio o per peggio.": "他们把这一侧交给你。剩下的全看你，好坏都是。",
-  "Creare dal palleggio è il mestiere, non l'eccezione. Lo staff non chiede scuse.": "运球创造机会是本职，不是例外。教练组不会为此道歉。",
+  "Creare dal palleggio è il mestiere, non l'eccezione. Lo staff non chiede scuse.": "运球创造机会是本职，不是例外。教练组不接受借口。",
   "La palla deve uscire. Se la tieni, lo schema si offende.": "球必须转移。你一黏球，体系就不乐意了。",
   "Ogni possesso è un contatto. Le braccia alzano prima della testa.": "每个回合都有身体对抗。手臂比脑袋先抬起来。",
   "Sotto, si paga in spalle. Qui il corpo è il regolamento non scritto.": "在低位，你要用肩膀买单。在这里，身体是不成文的规矩。",

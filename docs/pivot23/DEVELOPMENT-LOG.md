@@ -34,8 +34,8 @@ CI sul commit `e92dac0`, prima del merge: tre «lint, types, unit, build, e2e» 
 ## Residui di lingua, non chiusi
 
 - Due chiavi inglesi nel catalogo italiano legacy, non valori del catalogo EN: «The voice becomes part of the job.» e «The job is already working.». Cambiare la chiave romperebbe i salvataggi. Vanno trattate a parte, tenendo la chiave vecchia.
-- Chrome ES `sysDefense`: «La defensa es el oficio de este equipo.» EN è già «Defense is this team's identity.» Non era nel test del catalogo narrativo.
-- «Lo staff non chiede scuse.» è ancora reso come se lo staff si scusasse (EN «doesn't apologize», ES «no pide perdón», ZH «不会为此道歉»). Il senso è che non chiede scuse al giocatore. La riga EN è stata toccata dalla #187 solo per «the job». Non è stato corretto in quel giro.
+
+In questo giro, non ancora in produzione finché la PR non è unita e fumata: `sysDefense` in spagnolo è «La defensa es la identidad de este equipo.»; «Lo staff non chiede scuse.» è EN «doesn't want excuses», ES «no pide excusas», ZH «不接受借口». Le frasi «non si scusa» restano «doesn't apologize». La chiave italiana non cambia.
 
 L'audit di lingua non è completo.
 
@@ -46,9 +46,7 @@ L'audit di lingua non è completo.
 
 ## Prossimo giro
 
-1. Correggere «non chiede scuse» in EN/ES/ZH senza toccare la chiave italiana.
-2. Il chrome ES `sysDefense` non deve restare un calco di oficio, se la frase EN è già «identity».
-3. Le frasi italiane con «mestiere» si toccano solo a piccole mani, tenendo la chiave vecchia.
-4. Nazionalità: 18 id già etichettati in IT/EN/ES/ZH. Bandiere e nomi per nazione non sono iniziati. Gli id non si rinominano.
-5. Non aprire il motore 2.26 senza l'approvazione esplicita e senza carriere di regressione sul main attuale.
-6. Il pacchetto candidature (Day of the Devs, Code & Create, BIG Festival) resta documentazione. Nessuna submission, nessuna spesa.
+1. Le frasi italiane con «mestiere» si toccano solo a piccole mani, tenendo la chiave vecchia.
+2. Nazionalità: 18 id già etichettati in IT/EN/ES/ZH. Bandiere e nomi per nazione non sono iniziati. Gli id non si rinominano.
+3. Non aprire il motore 2.26 senza l'approvazione esplicita e senza carriere di regressione sul main attuale.
+4. Il pacchetto candidature (Day of the Devs, Code & Create, BIG Festival) resta documentazione. Nessuna submission, nessuna spesa.

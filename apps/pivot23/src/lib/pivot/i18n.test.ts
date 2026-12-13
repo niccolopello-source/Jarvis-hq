@@ -3,6 +3,7 @@ import test from "node:test";
 import { DEMO_LANGS, awardLabel, chromeGaps, demoLang, difficultyFace, msgKeys, t, tf } from "./i18n.ts";
 import { NARRATIVE_EN } from "./narrative/catalog-en.ts";
 import { NARRATIVE_ES } from "./narrative/catalog-es.ts";
+import { NARRATIVE_ZH } from "./narrative/catalog-zh.ts";
 import { loadNarrativeEn, loadNarrativeEs, loadNarrativeZh, nx } from "./narrative/index.ts";
 import { confLabel, dossierPlace, nationLabel, playoffResultLabel, roleLabel, roundLabel } from "./labels.ts";
 
@@ -67,6 +68,16 @@ test("English narrative no longer says the job; Spanish oficio is only the revie
   ]);
   const oficio = Object.values(NARRATIVE_ES).filter((v) => /\boficio\b/i.test(v) && !kept.has(v));
   assert.deepEqual(oficio, []);
+});
+
+test("non chiede scuse is not an apology, and Spanish defense chrome is not oficio", () => {
+  const key = "Creare dal palleggio è il mestiere, non l'eccezione. Lo staff non chiede scuse.";
+  assert.equal(NARRATIVE_EN[key], "Creating off the dribble is the role, not the exception. The staff doesn't want excuses.");
+  assert.equal(NARRATIVE_ES[key], "Crear desde el bote es el trabajo, no la excepción. El cuerpo técnico no pide excusas.");
+  assert.equal(NARRATIVE_ZH[key], "运球创造机会是本职，不是例外。教练组不接受借口。");
+  assert.match(t("sysDefense", "es"), /\{v\}/);
+  assert.equal(/oficio/i.test(t("sysDefense", "es")), false);
+  assert.match(t("sysDefense", "es"), /identidad/);
 });
 
 test("award names stay official on every language", () => {
