@@ -374,7 +374,6 @@ export function PivotApp() {
   const lang = useLang();
   const [newLife, setNewLife] = useState<NewLifeDialog | null>(null);
   const newLifeBusy = useRef(false);
-  const newLifeClosedAt = useRef(0);
   const [storageOff] = useState(() => typeof window !== "undefined" && !persistentStorageAvailable());
   const [loadNotice, setLoadNotice] = useState<LiveLoadReport | null>(() =>
     bootReport.state === "corrupt" || bootReport.state === "future" || bootReport.state === "incompatible" || bootReport.state === "migrated"
@@ -1129,7 +1128,6 @@ export function PivotApp() {
   /** "Nuova vita" / "Un'altra vita": asks first whenever something could be lost. */
   function requestNewLife(origin: NewLifeOrigin) {
     if (!livePersistenceAllowed()) return;
-    if (performance.now() - newLifeClosedAt.current < 80) return;
     if (newLifeBusy.current || newLife) return;
     const ask = newLifeAsk(careerFacts());
     if (ask === "none") {
@@ -1137,6 +1135,17 @@ export function PivotApp() {
       return;
     }
     setNewLife({ ask, origin, error: null });
+  }
+
+  /**
+   * Close on the next frame, not inside the click.
+   * Playwright (and a fast second hit) retries a click whose target unmounted
+   * mid-action, and that retry lands on "Un'altra vita" under the sheet.
+   * The button stays mounted until pointerdown, pointerup and click have all
+   * finished. No wall-clock lock.
+   */
+  function dismissNewLife() {
+    requestAnimationFrame(() => setNewLife(null));
   }
 
   function startNewLife(origin: NewLifeOrigin, confirmed: boolean) {
@@ -1419,20 +1428,10 @@ export function PivotApp() {
         open={!!newLife}
         className="confirm-sheet"
         title={t(newLife?.ask === "unarchived" ? "nlTitleUnarchived" : "nlTitleRunning", lang)}
-        onCancel={() => {
-          newLifeClosedAt.current = performance.now();
-          setNewLife(null);
-        }}
+        onCancel={dismissNewLife}
         actions={
           <>
-            <button
-              type="button"
-              className="guide-next"
-              onClick={() => {
-                newLifeClosedAt.current = performance.now();
-                setNewLife(null);
-              }}
-            >
+            <button type="button" className="guide-next" onClick={dismissNewLife}>
               {t("nlCancel", lang)}
             </button>
             {newLife?.ask === "unarchived" ? (
@@ -1440,7 +1439,15 @@ export function PivotApp() {
                 {t("nlRetryArchive", lang)}
               </button>
             ) : null}
-            <button type="button" className="guide-danger" onClick={() => newLife && startNewLife(newLife.origin, true)}>
+            <button
+              type="button"
+              className="guide-danger"
+              onClick={() => {
+                const origin = newLife?.origin;
+                if (!origin) return;
+                requestAnimationFrame(() => startNewLife(origin, true));
+              }}
+            >
               {t("nlConfirm", lang)}
             </button>
           </>
