@@ -1,9 +1,14 @@
 # PIVOT 23 — registro di sviluppo
 
-Aggiornato il 14 dicembre 2026. Il giro sulle chiavi legacy e sulle due personificazioni è nel codice di questo branch, non ancora in produzione. Il diario sotto resta quello che è già su pivot23.com.
+Aggiornato il 14 dicembre 2026. La [#191](https://github.com/niccolopello-source/Jarvis-hq/pull/191) è in produzione. L'audit linguistico non è chiuso: le chiavi italiane con «mestiere» restano, e due chiavi inglesi vecchie restano i byte del salvataggio.
 
 ## In produzione
 
+- `baf379a` — merge della [#191](https://github.com/niccolopello-source/Jarvis-hq/pull/191). Deployment produzione `dpl_EUHyt4rsZd83vpuZzs5gpoGUdNBE`, READY, alias pivot23.com. HTML `last-modified` Sun, 13 Dec 2026 23:37:02 GMT. I check richiesti sul head `09aedf7` erano tutti verdi prima del merge (tre e2e di produzione, 14m55s / 14m30s / 14m48s, e tre controlli statistici). Vercel preview verde. Non è stato forzato. Smoke dei bundle live:
+  - `index-BCXjcBUQ.js`: le chiavi «The voice becomes part of the job.» e «The job is already working.» ci sono ancora, quattro volte ciascuna (catalogo inverso più le tre lingue a schermo). Una volta ciascuna, le letture nuove: «The voice becomes part of the work.», «The role is already working.», «La voz pasa a ser parte del trabajo.», «El rol ya funziona.», «你的声音变成了工作的一部分。», «这个角色已经奏效。», «La voce diventa parte del lavoro.», «Il ruolo funziona già.», «la lega ti guarda dall'alto», «come il gioco ti sta formando». `data-door` e `setPointerCapture` ancora due. Zero «Decision waiting» e «job of management».
+  - `narrative-DwerFhAG.js` è lo stesso hash della #189: le fonti italiane non sono state rinominate. Ci sono «Your peak is not written yet.» e «La defensa es la identidad». Non c'è «el oficio de este equipo».
+  - `catalog-en-qDNIonOg.js` e `catalog-es-hPPIvfXL.js` invariati: zero «the job» nel catalogo inglese; «doesn't apologize» quattro volte, solo dove l'italiano è «non si scusa» o «non chiede scusa»; «oficio» quattro volte, gli idiomi già rivisti. «doesn't want excuses» e «la liga te mira desde arriba» ci sono.
+  - `catalog-zh-Cz7D-PoW.js` è il chunk nuovo: «联盟居高临下» una volta, «教练组不接受借口» una volta, zero «教练组不会为此道歉» e zero «职业居高临下».
 - `f239ee5` — merge della [#189](https://github.com/niccolopello-source/Jarvis-hq/pull/189). Deployment produzione `dpl_J8woCBVLBuVfztCEWHJ6q7Tb3jn8`, READY. Smoke: `catalog-en-qDNIonOg.js` ha «doesn't want excuses» e zero «the job» nei valori; «doesn't apologize» resta solo dove l'italiano è «non si scusa» o «non chiede scusa». `catalog-es-hPPIvfXL.js` ha «no pide excusas» una volta e i quattro «oficio» idiomatici. `catalog-zh-DBBxLbxJ.js` ha «不接受借口». `narrative-DwerFhAG.js` ha «La defensa es la identidad» e non «el oficio de este equipo». Porte, traiettoria e `setPointerCapture` ci sono ancora in `index-CoBQxxzN.js`.
 - `3d0e721` — merge della [#187](https://github.com/niccolopello-source/Jarvis-hq/pull/187). Deployment produzione `dpl_2VbbUHqhf4sKMteFjRdMSweuCHzr`, READY, alias pivot23.com (HTML `last-modified` 17:19:50Z). Smoke dei bundle `index-CmhAuv_q.js`, `catalog-en-Bm7tB8Cw.js`, `catalog-es-BsqOYcTQ.js`, `narrative-BPW5Ubsx.js`:
   - catalogo inglese: zero valori con «the job». Ci sono le riscritture «Then you manage the game, you don't dominate it.», «Now the game is choosing what not to do.», «The league starts now.», «You do the work.»
@@ -34,13 +39,13 @@ CI sul commit `e92dac0`, prima del merge: tre «lint, types, unit, build, e2e» 
 
 ## Residui di lingua, non chiusi
 
-- Le due frasi «The voice becomes part of the job.» e «The job is already working.» non sono scritte dalle carriere nuove. Stanno solo nel catalogo inverso e nella fixture dei salvataggi inglesi vecchi. La chiave resta il byte nel salvataggio. A schermo, se un vecchio salvataggio le riapre: EN «part of the work» / «The role is already working.»; IT «La voce diventa parte del lavoro.» / «Il ruolo funziona già.»; ES «parte del trabajo» / «El rol ya funciona.»; ZH «工作的一部分» / «这个角色已经奏效。».
-- Due personificazioni italiane, fuorvianti, corrette solo in lettura. La riga salvata non cambia. «il mestiere ti guarda dall'alto» si legge «la lega ti guarda dall'alto». «come il mestiere ti sta attraversando» si legge «come il gioco ti sta formando». Il cinese di quella riga non dice più che la professione ti guarda: dice 联盟. Inglese e spagnolo erano già «the league» / «la liga».
+- Le due frasi «The voice becomes part of the job.» e «The job is already working.» non sono scritte dalle carriere nuove. Stanno solo nel catalogo inverso e nella fixture dei salvataggi inglesi vecchi. La chiave resta il byte nel salvataggio, anche nel bundle di produzione. A schermo, se un vecchio salvataggio le riapre: EN «part of the work» / «The role is already working.»; IT «La voce diventa parte del lavoro.» / «Il ruolo funziona già.»; ES «parte del trabajo» / «El rol ya funciona.»; ZH «工作的一部分» / «这个角色已经奏效。». Questo è in produzione dalla #191. Non è un permesso di rinominare le chiavi.
+- Due personificazioni italiane, fuorvianti, corrette solo in lettura. La riga salvata non cambia. «il mestiere ti guarda dall'alto» si legge «la lega ti guarda dall'alto». «come il mestiere ti sta attraversando» si legge «come il gioco ti sta formando». Il cinese di quella riga non dice più che la professione ti guarda: dice 联盟. Inglese e spagnolo erano già «the league» / «la liga». Anche questo è in produzione dalla #191.
 - Classificazione delle 143 frasi italiane uniche con «mestiere» nelle fonti del motore (167 occorrenze tra virgolette, fuori dai cataloghi tradotti). Non è stata fatta una sostituzione di massa.
   - Naturali o voce del gioco: circa 106. «Imparare il mestiere», «un mestiere da veterano», «il resto è mestiere». Restano.
   - Comprensibili ma rigide: circa 50 con «il mestiere,» come soggetto astratto. Restano, finché non sono false.
   - Già riscritte in lettura, chiave vecchia tenuta: le righe con «nudo» e «fatto mestiere» che stanno in `IT_LINE_REWRITES`.
-  - Fuorvianti, toccate in questo giro: solo le due personificazioni sopra. «Un mestiere di gestione» resta in italiano; in inglese è già «managing your body».
+  - Fuorvianti, toccate: solo le due personificazioni sopra. «Un mestiere di gestione» resta in italiano; in inglese è già «managing your body».
 - L'audit non è completo. Le chiavi italiane non si rinominano.
 
 ## Nazionalità: architettura, nessuna modifica al generatore
@@ -60,4 +65,4 @@ Un pool di nomi per nazione, anche con lo stesso numero di chiamate, cambierebbe
 1. Le altre frasi con «mestiere» si toccano solo se sono false, tenendo la chiave.
 2. I nomi per nazione restano una proposta. Non si tocca `newName` senza le golden.
 3. Non aprire il motore 2.26 senza l'approvazione esplicita e senza carriere di regressione sul main attuale.
-4. Il pacchetto candidature resta documentazione. Nessuna submission, nessuna spesa.
+4. Il pacchetto candidature resta documentazione. Code & Create 2027 ha una riga nel tracker, letta dal sito ufficiale il 14 dicembre 2026. Nessuna submission, nessuna spesa. La scadenza Webby del 18 dicembre 2026 è a pagamento: non si decide da qui.
