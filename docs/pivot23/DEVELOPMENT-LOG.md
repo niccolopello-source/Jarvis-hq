@@ -1,9 +1,10 @@
 # PIVOT 23 — registro di sviluppo
 
-Aggiornato il 13 dicembre 2026, dopo il merge della #187 e lo smoke di produzione. Non è un comunicato. È il diario di cosa è in produzione, cosa è aperto e cosa non è stato fatto.
+Aggiornato il 13 dicembre 2026, dopo il merge della #189 e lo smoke di produzione. Non è un comunicato. È il diario di cosa è in produzione, cosa è aperto e cosa non è stato fatto.
 
 ## In produzione
 
+- `f239ee5` — merge della [#189](https://github.com/niccolopello-source/Jarvis-hq/pull/189). Deployment produzione `dpl_J8woCBVLBuVfztCEWHJ6q7Tb3jn8`, READY. Smoke: `catalog-en-qDNIonOg.js` ha «doesn't want excuses» e zero «the job» nei valori; «doesn't apologize» resta solo dove l'italiano è «non si scusa» o «non chiede scusa». `catalog-es-hPPIvfXL.js` ha «no pide excusas» una volta e i quattro «oficio» idiomatici. `catalog-zh-DBBxLbxJ.js` ha «不接受借口». `narrative-DwerFhAG.js` ha «La defensa es la identidad» e non «el oficio de este equipo». Porte, traiettoria e `setPointerCapture` ci sono ancora in `index-CoBQxxzN.js`.
 - `3d0e721` — merge della [#187](https://github.com/niccolopello-source/Jarvis-hq/pull/187). Deployment produzione `dpl_2VbbUHqhf4sKMteFjRdMSweuCHzr`, READY, alias pivot23.com (HTML `last-modified` 17:19:50Z). Smoke dei bundle `index-CmhAuv_q.js`, `catalog-en-Bm7tB8Cw.js`, `catalog-es-BsqOYcTQ.js`, `narrative-BPW5Ubsx.js`:
   - catalogo inglese: zero valori con «the job». Ci sono le riscritture «Then you manage the game, you don't dominate it.», «Now the game is choosing what not to do.», «The league starts now.», «You do the work.»
   - catalogo spagnolo: «oficio» resta solo nei quattro idiomi rivisti («El resto es oficio», «Es oficio, en el momento justo», «Durar ya es un oficio», «aprender el oficio»). Ci sono «Un sueldo de verdad», «cede experiencia», «Haces el trabajo».
@@ -35,8 +36,6 @@ CI sul commit `e92dac0`, prima del merge: tre «lint, types, unit, build, e2e» 
 
 - Due chiavi inglesi nel catalogo italiano legacy, non valori del catalogo EN: «The voice becomes part of the job.» e «The job is already working.». Cambiare la chiave romperebbe i salvataggi. Vanno trattate a parte, tenendo la chiave vecchia.
 
-In questo giro, non ancora in produzione finché la PR non è unita e fumata: `sysDefense` in spagnolo è «La defensa es la identidad de este equipo.»; «Lo staff non chiede scuse.» è EN «doesn't want excuses», ES «no pide excusas», ZH «不接受借口». Le frasi «non si scusa» restano «doesn't apologize». La chiave italiana non cambia.
-
 L'audit di lingua non è completo.
 
 ## Non unito, e perché
@@ -47,6 +46,6 @@ L'audit di lingua non è completo.
 ## Prossimo giro
 
 1. Le frasi italiane con «mestiere» si toccano solo a piccole mani, tenendo la chiave vecchia.
-2. Nazionalità: 18 id già etichettati in IT/EN/ES/ZH. Bandiere e nomi per nazione non sono iniziati. Gli id non si rinominano.
+2. Nazionalità: i 18 id hanno già etichetta IT/EN/ES/ZH e una bandiera geometrica in `FlagMark`. I nomi dei giocatori non seguono la nazione. Gli id non si rinominano. Un pool di nomi nuovo muove il RNG delle carriere nuove: non va fatto senza il test delle impronte golden.
 3. Non aprire il motore 2.26 senza l'approvazione esplicita e senza carriere di regressione sul main attuale.
 4. Il pacchetto candidature (Day of the Devs, Code & Create, BIG Festival) resta documentazione. Nessuna submission, nessuna spesa.
