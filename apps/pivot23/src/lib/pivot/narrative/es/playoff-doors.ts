@@ -85,7 +85,7 @@ export const ES_PLAYOFF_DOORS: Readonly<Record<string, string>> = {
   "Una serie da adulti": "Una serie de adultos",
   "Niente urla. I possessi, tenuti.": "Sin gritos. Posesiones, controladas.",
   "Tieni insieme la stanza": "Mantén unido el vestuario",
-  "Niente drammi da spogliatoio. Il mestiere, qui, è ordinato.": "Nada de dramas de vestuario. Aquí el oficio es ordenado.",
+  "Niente drammi da spogliatoio. Il mestiere, qui, è ordinato.": "Nada de dramas de vestuario. Aquí el trabajo es ordenado.",
   "L'area è tua, anche se costa": "La pintura es tuya, aunque cueste",
   "Chiusura sul rimbalzo, secondo salto, il fallo utile.": "Bloqueo del rebote, segundo salto, la falta útil.",
   "Resta pronto, anche se non parti": "Mantente listo, aunque no salgas de titular",
