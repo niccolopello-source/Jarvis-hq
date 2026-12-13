@@ -435,10 +435,9 @@ body,
 }
 .trajectory-read {
   margin: 0 0 16px;
-  padding: 12px 14px 11px;
-  border: 1px solid var(--color-line);
+  padding: 2px 0 2px 12px;
   border-left: 3px solid var(--color-wood);
-  background: color-mix(in oklab, var(--color-wood) 9%, transparent);
+  background: transparent;
 }
 .trajectory-read b {
   display: block;
