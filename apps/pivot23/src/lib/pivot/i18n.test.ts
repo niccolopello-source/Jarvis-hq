@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DEMO_LANGS, awardLabel, chromeGaps, demoLang, difficultyFace, msgKeys, t, tf } from "./i18n.ts";
+import { NARRATIVE_EN } from "./narrative/catalog-en.ts";
 import { loadNarrativeEn, loadNarrativeEs, loadNarrativeZh, nx } from "./narrative/index.ts";
 import { confLabel, dossierPlace, nationLabel, playoffResultLabel, roleLabel, roundLabel } from "./labels.ts";
 
@@ -41,6 +42,15 @@ test("chrome copy uses basketball terms, not calques (2026-12-13)", async () => 
   assert.equal(nx(line, "en").includes("managing your body"), true);
   assert.equal(nx(line, "es").includes("oficio de gestión"), false);
   assert.equal(nx("Resti professionale.", "zh"), "你保持职业态度。");
+});
+
+test("banned English calques stay out of the narrative catalog", () => {
+  const banned = [/job of management/i, /the profession does/i, /\bthe craft\b/i];
+  const hits: string[] = [];
+  for (const [k, v] of Object.entries(NARRATIVE_EN)) {
+    if (banned.some((re) => re.test(v))) hits.push(`${k.slice(0, 70)} => ${v.slice(0, 70)}`);
+  }
+  assert.deepEqual(hits, []);
 });
 
 test("award names stay official on every language", () => {

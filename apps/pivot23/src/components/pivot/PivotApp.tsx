@@ -119,7 +119,7 @@ function clubByName(name: string) {
   return NBA_TEAMS.find((t) => t.name === name) ?? EURO_TEAMS.find((t) => t.name === name);
 }
 import { advancedOf } from "@/lib/pivot/peak";
-import { displayedPeak } from "@/lib/pivot/peak-display";
+import { displayedPeak, trajectoryOf } from "@/lib/pivot/peak-display";
 import { defensiveMarks } from "@/lib/pivot/awards-helpers";
 import { CrashFallback } from "./CrashFallback";
 import { signalBootAttention } from "@/boot-signal";
@@ -1137,6 +1137,46 @@ export function PivotApp() {
     setNewLife({ ask, origin, error: null });
   }
 
+  /** Keyboard cancel. The button is still there; nothing is under the pointer. */
+  function dismissNewLife() {
+    setNewLife(null);
+  }
+
+  /**
+   * Pointer cancel. Capture the gesture so pointerup cannot fall through to
+   * "Un'altra vita", and unmount only after the click that belongs to this
+   * press. Unmounting inside the press is what makes the hit land underneath.
+   */
+  function dismissFromPointer(event: React.PointerEvent<HTMLButtonElement>) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* the pointer may already be captured */
+    }
+    const finish = () => setNewLife(null);
+    const onUp = (ev: PointerEvent) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      document.removeEventListener("pointerup", onUp, true);
+      document.removeEventListener("pointercancel", onUp, true);
+      document.addEventListener(
+        "click",
+        (click) => {
+          click.preventDefault();
+          click.stopPropagation();
+          finish();
+        },
+        { capture: true, once: true },
+      );
+      window.setTimeout(finish, 0);
+    };
+    document.addEventListener("pointerup", onUp, true);
+    document.addEventListener("pointercancel", onUp, true);
+  }
+
   function startNewLife(origin: NewLifeOrigin, confirmed: boolean) {
     if (!livePersistenceAllowed()) return;
     if (newLifeBusy.current) return;
@@ -1417,10 +1457,10 @@ export function PivotApp() {
         open={!!newLife}
         className="confirm-sheet"
         title={t(newLife?.ask === "unarchived" ? "nlTitleUnarchived" : "nlTitleRunning", lang)}
-        onCancel={() => setNewLife(null)}
+        onCancel={dismissNewLife}
         actions={
           <>
-            <button type="button" className="guide-next" onClick={() => setNewLife(null)}>
+            <button type="button" className="guide-next" onPointerDown={dismissFromPointer} onClick={(event) => event.preventDefault()}>
               {t("nlCancel", lang)}
             </button>
             {newLife?.ask === "unarchived" ? (
@@ -1428,7 +1468,15 @@ export function PivotApp() {
                 {t("nlRetryArchive", lang)}
               </button>
             ) : null}
-            <button type="button" className="guide-danger" onClick={() => newLife && startNewLife(newLife.origin, true)}>
+            <button
+              type="button"
+              className="guide-danger"
+              onClick={() => {
+                const origin = newLife?.origin;
+                if (!origin) return;
+                requestAnimationFrame(() => startNewLife(origin, true));
+              }}
+            >
               {t("nlConfirm", lang)}
             </button>
           </>
@@ -1821,6 +1869,7 @@ function CareerView(props: {
               <LeaguePanel player={player} />
             ) : (
               <div>
+                <LifeRead player={player} />
                 <StatsTab player={player} chartData={props.chartData} />
                 <ReviewTab player={player} />
               </div>
@@ -2530,11 +2579,39 @@ const ReviewTab = memo(function ReviewTab({ player }: { player: PlayerState }) {
           ))}
         </div>
       )}
-      <h4 className="font-display text-[19px] mt-4 mb-2">{t("visibleAttrs", lang)}</h4>
-      <AttrBars attrs={player.attrs} />
     </div>
   );
 });
+
+function LifeRead({ player }: { player: PlayerState }) {
+  const lang = useLang();
+  const read = trajectoryOf(player.seasonHistory);
+  const band = read.band > 0 ? ` ±${read.band}` : "";
+  return (
+    <div className="pt-3 fade-in">
+      <div className="trajectory-read" data-confidence={read.confidence}>
+        <b>
+          {read.bestSoFar === null
+            ? t("trajNone", lang)
+            : tf("trajBest", { n: read.bestSoFar, band }, lang)}
+        </b>
+        <p>
+          {read.confidence === "none"
+            ? t("trajNoneNote", lang)
+            : read.confidence === "early"
+              ? t("trajEarly", lang)
+              : read.confidence === "forming"
+                ? t("trajForming", lang)
+                : t("trajClear", lang)}
+        </p>
+      </div>
+      <h4 className="font-display text-[19px] mb-2">{t("visibleAttrs", lang)}</h4>
+      <div className="attr-block">
+        <AttrBars attrs={player.attrs} />
+      </div>
+    </div>
+  );
+}
 
 function AttrBars({ attrs }: { attrs: Record<AttrKey, number> }) {
   const lang = useLang();
@@ -2636,6 +2713,10 @@ function ResultView({
         </div>
         <p className="feel-line">{nx(comment, lang)}</p>
       </div>
+      <h4 className="stats-heading">{t("finalAttrs", lang)}</h4>
+      <div className="attr-block">
+        <AttrBars attrs={player.attrs} />
+      </div>
       <LegacyBlock entry={shown} />
       <h4 className="stats-heading">{t("traitsRevealed", lang)}</h4>
       {(Object.keys(HIDDEN_LABELS) as HiddenKey[]).map((k) => (
@@ -2649,8 +2730,6 @@ function ResultView({
           </div>
         </div>
       ))}
-      <h4 className="stats-heading">{t("finalAttrs", lang)}</h4>
-      <AttrBars attrs={player.attrs} />
       <button className="primary-btn mt-6" onClick={onReplay}>
         <RotateCcw className="inline size-4 mr-1" aria-hidden="true" /> {t("anotherLife", lang)}
       </button>

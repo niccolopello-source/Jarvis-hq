@@ -433,6 +433,29 @@ body,
   font-size: 19px;
   margin: 18px 0 8px;
 }
+.trajectory-read {
+  margin: 0 0 16px;
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--color-wood);
+  background: transparent;
+}
+.trajectory-read b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.15;
+  color: var(--color-chalk);
+  font-weight: 500;
+}
+.trajectory-read p {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+.attr-block {
+  margin: 0 0 8px;
+}
 .chart-cap,
 .empty-hint {
   font-size: 12.5px;
@@ -736,9 +759,9 @@ body,
   box-shadow: inset 3px 0 0 var(--color-wood);
 }
 .attr-bar-track {
-  height: 6px;
+  height: 8px;
   background: var(--color-plank);
-  border-radius: 3px;
+  border-radius: 4px;
   overflow: hidden;
 }
 .attr-bar-fill {
