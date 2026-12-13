@@ -318,4 +318,10 @@ export const ES_CHROME: Record<Msg, string> = {
   royPointer: "Eres {n}.º · clasificación completa en Liga",
   pendingBadge: "{n} decisión pendiente",
   newDot: "novedad",
+  trajNone: "El pico todavía no está escrito.",
+  trajNoneNote: "Hace falta al menos una temporada cerrada. El potencial no es un número en la ficha.",
+  trajBest: "Mejor overall hasta ahora {n}{band}",
+  trajEarly: "Es pronto. El número todavía puede moverse, arriba o abajo.",
+  trajForming: "La trayectoria toma forma. No es un techo.",
+  trajClear: "El mejor overall de las temporadas ya jugadas. El futuro no está prometido.",
 };

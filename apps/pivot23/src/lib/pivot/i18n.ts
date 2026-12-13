@@ -347,6 +347,12 @@ const IT = {
     royPointer: "Sei {n}° · classifica completa in Lega",
     pendingBadge: "{n} scelta in attesa",
     newDot: "novità",
+    trajNone: "Il picco non è ancora scritto.",
+    trajNoneNote: "Serve almeno una stagione chiusa. Il potenziale non è un numero in scheda.",
+    trajBest: "Miglior overall finora {n}{band}",
+    trajEarly: "È presto. Il numero può ancora muoversi, in su o in giù.",
+    trajForming: "La traiettoria prende forma. Non è un tetto.",
+    trajClear: "Il miglior overall delle stagioni già giocate. Il futuro non è garantito.",
   /*@@IT@@*/
 } as const;
 
@@ -664,6 +670,12 @@ const EN: Record<Msg, string> = {
     royPointer: "You're #{n} · full race in League",
     pendingBadge: "{n} choice pending",
     newDot: "new",
+    trajNone: "Your peak is not written yet.",
+    trajNoneNote: "It takes at least one finished season. Potential is not a number on the card.",
+    trajBest: "Best overall so far {n}{band}",
+    trajEarly: "It's early. The number can still move, up or down.",
+    trajForming: "The trajectory is taking shape. This is not a ceiling.",
+    trajClear: "The best overall of the seasons already played. Nothing about the future is promised.",
   /*@@EN@@*/
 };
 
