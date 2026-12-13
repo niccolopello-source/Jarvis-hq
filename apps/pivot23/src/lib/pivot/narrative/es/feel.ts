@@ -269,7 +269,7 @@ export const ES_FEEL: Readonly<Record<string, string>> = {
   "Coprire, ruotare, parlare. Il talento senza voce, in questa piazza, non basta.": "Cubre, rota, habla. El talento sin voz no basta en esta ciudad.",
   "I quintetti piccoli, le uscite lunghe. {LAB} come grammatica.": "Quintetos pequeños, salidas largas. {LAB} como gramática.",
   "Ti danno il lato. Il resto è tuo, per meglio o per peggio.": "Te dan el lado. El resto es tuyo, para bien o para mal.",
-  "Creare dal palleggio è il mestiere, non l'eccezione. Lo staff non chiede scuse.": "Crear desde el bote es el trabajo, no la excepción. El cuerpo técnico no pide perdón.",
+  "Creare dal palleggio è il mestiere, non l'eccezione. Lo staff non chiede scuse.": "Crear desde el bote es el trabajo, no la excepción. El cuerpo técnico no pide excusas.",
   "La palla deve uscire. Se la tieni, lo schema si offende.": "El balón tiene que circular. Si lo retienes, el sistema se ofende.",
   "Ogni possesso è un contatto. Le braccia alzano prima della testa.": "Cada posesión es contacto. Los brazos suben antes que la cabeza.",
   "Sotto, si paga in spalle. Qui il corpo è il regolamento non scritto.": "Abajo se paga con los hombros. Aquí el cuerpo es la regla no escrita.",

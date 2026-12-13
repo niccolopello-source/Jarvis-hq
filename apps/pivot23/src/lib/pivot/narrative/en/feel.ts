@@ -232,7 +232,7 @@ export const EN_FEEL: Readonly<Record<string, string>> = {
   "Niente alibi di circolazione. Isolamento vuole dire responsabilità, nuda.": "No ball-movement alibis. In isolation, it's all on you.",
   "Il tempo morto avversario arriva quando tieni tu. È un complimento scomodo.": "The opponent's timeout comes when you've got it going. It's an uncomfortable compliment.",
   "Un metro quadro, un difensore, il resto della squadra a guardare. Così si gioca, qui.": "One square meter, one defender, the rest of the team watching. That's how it's played here.",
-  "Creare dal palleggio è il mestiere, non l'eccezione. Lo staff non chiede scuse.": "Creating off the dribble is the role, not the exception. The staff doesn't apologize.",
+  "Creare dal palleggio è il mestiere, non l'eccezione. Lo staff non chiede scuse.": "Creating off the dribble is the role, not the exception. The staff doesn't want excuses.",
   "La palla ti cerca tardi, di proposito. Devi essere pronto senza riscaldamento.": "The ball finds you late, on purpose. You have to be ready without a warm-up.",
   "Chiudere in isolamento. Se sbagli, il palazzetto lo sa prima di te.": "Closing out in isolation. If you miss, the arena knows it before you do.",
   "La palla deve uscire. Se la tieni, lo schema si offende.": "The ball has to move. If you hold it, the system takes offense.",

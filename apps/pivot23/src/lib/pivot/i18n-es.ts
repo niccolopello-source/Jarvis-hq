@@ -256,7 +256,7 @@ export const ES_CHROME: Record<Msg, string> = {
   ambCompetitive: "playoffs",
   ambContender: "aspirante al título",
   ambChampionship: "favorito al título",
-  sysDefense: "Encajan {v} puntos. La defensa es el oficio de este equipo.",
+  sysDefense: "Encajan {v} puntos. La defensa es la identidad de este equipo.",
   sysPace: "Ritmo {v}. Aquí el partido corre, y quien no aguanta el paso se queda fuera.",
   sysThreePoint: "El tiro de tres abre la cancha. Quien no lo tira, lo sufre.",
   sysBallMovement: "El balón circula antes del tiro. En este vestuario el ego cuenta menos.",
