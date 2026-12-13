@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DEMO_LANGS, awardLabel, chromeGaps, demoLang, difficultyFace, msgKeys, t, tf } from "./i18n.ts";
+import { NARRATIVE_EN } from "./narrative/catalog-en.ts";
+import { NARRATIVE_ES } from "./narrative/catalog-es.ts";
 import { loadNarrativeEn, loadNarrativeEs, loadNarrativeZh, nx } from "./narrative/index.ts";
 import { confLabel, dossierPlace, nationLabel, playoffResultLabel, roleLabel, roundLabel } from "./labels.ts";
 
@@ -41,6 +43,21 @@ test("chrome copy uses basketball terms, not calques (2026-12-13)", async () => 
   assert.equal(nx(line, "en").includes("managing your body"), true);
   assert.equal(nx(line, "es").includes("oficio de gestión"), false);
   assert.equal(nx("Resti professionale.", "zh"), "你保持职业态度。");
+});
+
+test("English narrative no longer says the job; Spanish oficio is only the reviewed idioms", () => {
+  const job = Object.entries(NARRATIVE_EN)
+    .filter(([, v]) => /\bthe job\b/i.test(v))
+    .map(([k]) => k.slice(0, 70));
+  assert.deepEqual(job, []);
+  const kept = new Set([
+    "Una primavera, un rival. {OPP}. El resto es oficio.",
+    "No es hambre. Es oficio, en el momento justo.",
+    "Durar ya es un oficio.",
+    "Identidad defensiva, mitad de la tabla. Un sitio para aprender el oficio.",
+  ]);
+  const oficio = Object.values(NARRATIVE_ES).filter((v) => /\boficio\b/i.test(v) && !kept.has(v));
+  assert.deepEqual(oficio, []);
 });
 
 test("award names stay official on every language", () => {

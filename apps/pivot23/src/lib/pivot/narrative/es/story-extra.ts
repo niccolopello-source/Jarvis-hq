@@ -32,7 +32,7 @@ export const ES_STORY_EXTRA: Readonly<Record<string, string>> = {
   "Ti schieri con il quartiere": "Te pones del lado del barrio",
   "Il palazzetto è di chi ci vive intorno.": "El pabellón es de quien vive a su alrededor.",
   "Parli solo di parquet": "Solo hablas de parqué",
-  "Un campo migliore, un mestiere migliore.": "Una cancha mejor, un oficio mejor.",
+  "Un campo migliore, un mestiere migliore.": "Una cancha mejor, un juego mejor.",
   "Il pullman resta al buio per un'ora": "El autobús se queda a oscuras durante una hora",
   "Una strada di campagna, il motore spento, una gara che non aspetta.": "Una carretera comarcal, motor apagado, un partido que no espera.",
   "Chiudi gli occhi, conservi le gambe": "Cierras los ojos y ahorras piernas",

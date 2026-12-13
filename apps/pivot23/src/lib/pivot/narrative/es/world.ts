@@ -7,7 +7,7 @@ export const ES_WORLD: Readonly<Record<string, string>> = {
   "{OLD} cede il passo. A {TEAM} arriva la nuova generazione.": "{OLD} deja paso. A {TEAM} llega la nueva generación.",
   "{OLD} esce. {TEAM} punta su un nome nuovo dal draft.": "{OLD} se va. {TEAM} apuesta por un nombre nuevo del Draft.",
   "Scambio da testata: {A} va a {TO}. {B}, in cambio, a {FROM}.": "Traspaso de titular: {A} va a {TO}. {B}, a cambio, a {FROM}.",
-  "{FROM} cede gli anni, {TO} cede il mestiere: {A} per {B}.": "{FROM} cede juventud, {TO} cede oficio: {A} por {B}.",
+  "{FROM} cede gli anni, {TO} cede il mestiere: {A} per {B}.": "{FROM} cede juventud, {TO} cede experiencia: {A} por {B}.",
   "Fine di un ciclo a {FROM}: {NAME} atterra a {DEST}, progetto {GOAL}.": "Fin de un ciclo en {FROM}: {NAME} aterriza en {DEST}, proyecto {GOAL}.",
   "{FROM} smonta il volto. {A} va a {TO}, in cambio {B}.": "{FROM} desmonta su cara. {A} va a {TO}, a cambio llega {B}.",
   "Cambio di ciclo: {A} ({YA} anni) verso {TO}, {B} ({YB} anni) verso {FROM}.": "Cambio de ciclo: {A} ({YA} años) a {TO}, {B} ({YB} años) a {FROM}.",
