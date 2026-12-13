@@ -374,6 +374,7 @@ export function PivotApp() {
   const lang = useLang();
   const [newLife, setNewLife] = useState<NewLifeDialog | null>(null);
   const newLifeBusy = useRef(false);
+  const newLifeClosedAt = useRef(0);
   const [storageOff] = useState(() => typeof window !== "undefined" && !persistentStorageAvailable());
   const [loadNotice, setLoadNotice] = useState<LiveLoadReport | null>(() =>
     bootReport.state === "corrupt" || bootReport.state === "future" || bootReport.state === "incompatible" || bootReport.state === "migrated"
@@ -1128,6 +1129,7 @@ export function PivotApp() {
   /** "Nuova vita" / "Un'altra vita": asks first whenever something could be lost. */
   function requestNewLife(origin: NewLifeOrigin) {
     if (!livePersistenceAllowed()) return;
+    if (performance.now() - newLifeClosedAt.current < 80) return;
     if (newLifeBusy.current || newLife) return;
     const ask = newLifeAsk(careerFacts());
     if (ask === "none") {
@@ -1417,10 +1419,20 @@ export function PivotApp() {
         open={!!newLife}
         className="confirm-sheet"
         title={t(newLife?.ask === "unarchived" ? "nlTitleUnarchived" : "nlTitleRunning", lang)}
-        onCancel={() => setNewLife(null)}
+        onCancel={() => {
+          newLifeClosedAt.current = performance.now();
+          setNewLife(null);
+        }}
         actions={
           <>
-            <button type="button" className="guide-next" onClick={() => setNewLife(null)}>
+            <button
+              type="button"
+              className="guide-next"
+              onClick={() => {
+                newLifeClosedAt.current = performance.now();
+                setNewLife(null);
+              }}
+            >
               {t("nlCancel", lang)}
             </button>
             {newLife?.ask === "unarchived" ? (

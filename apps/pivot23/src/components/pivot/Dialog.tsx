@@ -63,8 +63,19 @@ export function ModalDialog({
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
+      // Closing removes the button under the pointer. The click that closed the
+      // dialog can land on whatever sits below (often "Un'altra vita") and reopen it.
+      const shield = (event: MouseEvent) => {
+        event.preventDefault();
+        event.stopPropagation();
+        document.removeEventListener("click", shield, true);
+      };
+      document.addEventListener("click", shield, true);
+      window.setTimeout(() => document.removeEventListener("click", shield, true), 30);
       const back = opener.current;
-      if (back && document.contains(back)) back.focus();
+      requestAnimationFrame(() => {
+        if (back && document.contains(back)) back.focus();
+      });
     };
   }, [open, initialFocus]);
 
