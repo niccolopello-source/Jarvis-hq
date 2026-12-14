@@ -16,8 +16,13 @@ function histOf(xs: number[]) {
  * Run locally with `pnpm test:stats`; `pnpm test:all` runs everything.
  */
 
-test("1,000 Pro careers meet the P0-LIFE age distribution without changing the peak window", () => {
-  const careers = Array.from({ length: 1000 }, (_, i) =>
+test("5,000 Pro careers meet the P0-LIFE age distribution without changing the peak window", () => {
+  // 7 Dec 2026 (Pello): Dallak option A. The lab-miss check is a rate on 5,000 Pro careers
+  // (same P0-LIFE schema, fixed seeds), not "0 cases on 1,000". Definition unchanged:
+  // labMiss ⇔ potential ≥ 85 && peakOverall ≤ potential − 8. Threshold 2.0% sits above the
+  // Wilson 95% upper bound of the current 2.26 tail (~1.01%) and still catches a doubling.
+  const N = 5000;
+  const careers = Array.from({ length: N }, (_, i) =>
     playCareerSim({
       name: "P0-LIFE",
       role: (["PG", "SG", "SF", "PF", "C"] as const)[i % 5],
@@ -32,7 +37,7 @@ test("1,000 Pro careers meet the P0-LIFE age distribution without changing the p
   const endingAges = careers.map(careerEndAge);
   const early = careers.filter((career) => careerEndAge(career) < 34);
 
-  assert.ok(early.length >= 150, `${early.length}/1000 ended before age 34`);
+  assert.ok(early.length >= Math.round(N * 0.15), `${early.length}/${N} ended before age 34`);
   assert.ok(endingAges.some((age) => age === 36), "no career reached age 36");
   assert.ok(endingAges.every((age, i) => age === careers[i]?.seasonHistory.at(-1)?.age),
     "career ending age differs from the last recorded season");
@@ -49,9 +54,15 @@ test("1,000 Pro careers meet the P0-LIFE age distribution without changing the p
   const voided = careers.filter(extraYearVoided);
   assert.equal(voided.length, 0, "an accepted age-36 season is played");
   const diagnosed = careers.map(bustDiagnosis);
-  assert.equal(diagnosed.filter((d) => d.labMiss).length, 0, "lab progression bust (pot≥85, peak≤pot−8)");
+  const nHi = careers.filter((c) => c.potential >= 85).length;
+  const labMiss = diagnosed.filter((d) => d.labMiss).length;
+  assert.ok(nHi >= 400, `nHi ${nHi} < 400 (not enough pot≥85 careers to measure the lab-miss rate)`);
+  const rate = labMiss / nHi;
+  // Printed so CI and local logs keep the measured rate even when the assertion passes.
+  process.stdout.write(`P0-LIFE lab-miss: ${labMiss}/${nHi} = ${(100 * rate).toFixed(2)}% (cap 2.0%)\n`);
+  assert.ok(rate <= 0.02, `lab-miss rate ${labMiss}/${nHi} = ${(100 * rate).toFixed(2)}% exceeds 2.0%`);
   const official = diagnosed.filter((d) => d.official).length;
-  assert.ok(official >= 120 && official <= 180, `official busts ${official} left the 12–18% band`);
+  assert.ok(official >= Math.round(N * 0.12) && official <= Math.round(N * 0.18), `official busts ${official}/${N} left the 12–18% band`);
 });
 
 

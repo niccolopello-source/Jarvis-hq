@@ -1,5 +1,5 @@
 
-import { A1_BARS_SINCE, TUNING, usesStatsOvr, usesOvrCurve, usesOvrCurve225, usesDepthMood225, usesCareerState, seedUnit, scriptSlotFor, scriptWindowsOf, seedHash, versionAtLeast, worldOf } from "./tuning";
+import { A1_BARS_SINCE, TUNING, usesStatsOvr, usesOvrCurve, usesOvrCurve225, usesDepthMood225, usesCareerState, seedUnit, scriptSlotFor, scriptWindowsOf, seedHash, versionAtLeast, worldOf, usesExp226, durabilityRef226 } from "./tuning";
 import { careerStateOf, careerStateSummer, choiceMorale } from "./career-state";
 import { INJURY_KINDS, INJURY_SEVERITY, loadInjuryAt, usesInjuryEvents, type InjuryKind } from "./injuries";
 import {
@@ -19,6 +19,7 @@ import {
 } from "./data";
 import {
   SERIES_LOSS_LINES,
+  SERIES_LOSS_LINES_226,
   SERIES_WIN_LINES,
   SINGLE_GAME_LOSS_LINES,
   SINGLE_GAME_WIN_LINES,
@@ -655,7 +656,9 @@ export function freshPlayer(
   }
   withPlayer(s, () => {
     s.hidden.clutch = 42 + randInt(0, 10);
-    s.hidden.durability = 48 + randInt(0, 12);
+    // 2.26 expansion (durability lever): a wider rookie roll, same single draw.
+    const durRoll = usesExp226({ engineVersion: potentialRulesVersion }, "durability") ? TUNING.exp226.dur : { rollBase: 48, rollSpan: 12 };
+    s.hidden.durability = durRoll.rollBase + randInt(0, durRoll.rollSpan);
     s.hidden.workEthic = 50 + randInt(0, 10);
     s.hidden.ego = 32 + randInt(0, 14);
     s.hidden.chemistry = 50 + randInt(0, 8);
@@ -1909,6 +1912,12 @@ export function draftOpportunity(pick: number, min: number): number {
   return 1 + (lot - 1) * minuteShare;
 }
 
+/** 2.26 expansion (durability lever): extra games missed (negative = fewer) against the typical durability at that age. */
+function durabilityMiss226(s: PlayerState): number {
+  if (!usesExp226(s, "durability")) return 0;
+  return (durabilityRef226(s.age) - s.hidden.durability) * TUNING.exp226.dur.missK;
+}
+
 function leagueGames(s: PlayerState) {
   return s.league === "EuroLega" ? 34 : 82;
 }
@@ -1942,7 +1951,8 @@ function simulateRegularSeasonInner(s: PlayerState, n: number): SeasonRow {
             (ovr >= 88 && s.age >= 31 ? 1.8 : 0) +
             ((100 - s.hidden.motor) / 100) * 3.2 +
             s.gamesPenalty +
-            missRoll) *
+            missRoll +
+            durabilityMiss226(s)) *
           d.injury *
           (games === 34 ? 0.55 : 1);
   const gp = Math.round(clamp(games - miss, games === 34 ? 16 : 24, games));
@@ -2450,7 +2460,7 @@ function resolvePlayoffRoundInner(
   imprint(s, -0.1);
   const line = sayOr(
     s,
-    oneGame ? SINGLE_GAME_LOSS_LINES : SERIES_LOSS_LINES,
+    oneGame ? SINGLE_GAME_LOSS_LINES : usesCareerState(s) ? SERIES_LOSS_LINES_226 : SERIES_LOSS_LINES,
     { OPP: opponent.name, SCORE: lineScore },
     oneGame ? `Sconfitta $SCORE contro $OPP. Stagione finita.` : `Eliminati $SCORE da $OPP.`,
   );
@@ -3193,6 +3203,22 @@ export function verdictOf(s: PlayerState) {
     verdict = "Giocatore di rotazione";
     closing = "Una carriera onesta, fatta di minuti guadagnati, non regalati.";
     card = "bronze";
+  }
+  // 2.26: the score above ignores bench awards and a lost Finals, so three Sixth Man of the Year and a Finals run could
+  // close as "Carriera in ombra". 2.26 careers keep at least a rotation verdict with one Sixth Man or a Finals appearance,
+  // and at least "Comprimario solido" with two or more Sixth Man (older careers: unchanged).
+  if (usesCareerState(s)) {
+    const sixth = s.seasonHistory.filter((r) => (r.awards ?? []).includes("Sixth Man")).length;
+    const finals = s.seasonHistory.some((r) => r.playoff === "Campione" || /^Elim\. (?:Finali NBA|Finale Eurolega) /.test(r.playoff ?? ""));
+    if (sixth >= 2 && (verdict === "Carriera in ombra" || verdict === "Giocatore di rotazione")) {
+      verdict = "Comprimario solido";
+      closing = "Il compagno che ogni squadra da titolo vorrebbe avere accanto.";
+      card = "silver";
+    } else if ((sixth >= 1 || finals) && verdict === "Carriera in ombra") {
+      verdict = "Giocatore di rotazione";
+      closing = "Una carriera onesta, fatta di minuti guadagnati, non regalati.";
+      card = "bronze";
+    }
   }
   const origin: Record<string, string> = {
     NCAA: " Tutto è partito da un campus universitario.",

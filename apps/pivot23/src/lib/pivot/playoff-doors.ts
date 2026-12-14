@@ -1,5 +1,6 @@
 
 import { labelIdentity } from "./world";
+import { usesCareerState } from "./tuning";
 import type { Fx, PlayoffChoice, PlayerState, Role, TeamIdentity } from "./types";
 
 /** Porte playoff: tre, sempre diverse per età / turno di serie / identità. Deterministiche sul seed. */
@@ -1053,18 +1054,45 @@ function labKey(lab: string): string {
     .trim();
 }
 
+/**
+ * 2.26: NBA rounds 1 and 2 share the "early" band, and round 2 already avoids round 1's three doors, so a prime player
+ * saw the whole early pool (6 generic doors) every spring. In 2.26 the second round may also draw conference doors.
+ */
+function bandsFor(s: PlayerState, round: number): RoundBand[] {
+  const band = roundBandOf(s, round);
+  if (usesCareerState(s) && s.league !== "EuroLega" && round === 1) return [band, "conf"];
+  return [band];
+}
+
+/** 2.26: door labels picked earlier this spring and in the two previous ones (choice log), kept out when possible.
+ *  (The round-to-round check below rebuilds earlier rounds from the current state, so it can miss a door really offered.) */
+function recentPicks(s: PlayerState): Set<string> {
+  const out = new Set<string>();
+  if (!usesCareerState(s)) return out;
+  const season = s.season || 0;
+  for (const c of s.choiceLog ?? []) {
+    if (!c || typeof c.pick !== "string" || !(c.season <= season && c.season >= season - 2)) continue;
+    out.add(labKey(c.pick));
+  }
+  return out;
+}
+
 function eligible(s: PlayerState, round: number): DoorSrc[] {
   const age = ageBandOf(s);
-  const band = roundBandOf(s, round);
+  const bands = bandsFor(s, round);
   const ident = s.world?.teams[s.team.abbr]?.identity;
-  return POOL.filter((d) => {
+  const all = POOL.filter((d) => {
     if (!d.ages.includes(age)) return false;
-    if (!d.rounds.includes(band)) return false;
+    if (!bands.some((b) => d.rounds.includes(b))) return false;
     if (d.roles && !d.roles.includes(s.role)) return false;
     if (d.identities && ident && !d.identities.includes(ident)) return false;
     if (d.identities && !ident) return false;
     return true;
   });
+  const recent = recentPicks(s);
+  if (!recent.size) return all;
+  const fresh = all.filter((d) => !recent.has(labKey(d.label)));
+  return fresh.length >= 3 ? fresh : all;
 }
 
 function takeFrom(

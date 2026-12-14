@@ -1,7 +1,7 @@
 
 /** Curva d'età, picco osservato 26–28, overall intero in display. */
 import { SIM } from "./config";
-import { TUNING, usesStatsOvr, injuryRetireBarsOf, minutesRetireBarOf, retireBarScaleOf, twilightBaseWearOf, usesBustB, usesBustB81, usesDecisions, usesRetireSpread, usesOvrCurve, usesOvrCurve225, usesCareerState, ovrCurveOf, seedUnit } from "./tuning";
+import { TUNING, usesStatsOvr, injuryRetireBarsOf, minutesRetireBarOf, retireBarScaleOf, twilightBaseWearOf, usesBustB, usesBustB81, usesDecisions, usesRetireSpread, usesOvrCurve, usesOvrCurve225, usesCareerState, usesExp226, ovrCurveOf, seedUnit } from "./tuning";
 import { careerStateOvr, softLift, stateAddAt } from "./career-state";
 import { ROLES } from "./data";
 import { NAT_ORIGIN } from "./teams";
@@ -245,7 +245,7 @@ export function realizationOf(s: PlayerState): number {
       (ethic - 0.5) * 0.24 +
       (cons - 0.5) * 0.12 +
       (motor - 0.5) * 0.06 +
-      (dur - 0.5) * 0.06 +
+      (dur - 0.5) * (usesExp226(s, "durability") ? TUNING.exp226.dur.realW : 0.06) +
       finite(s.development, 0) * (TUNING.bust === "choices" ? 0.02 : 0.01) -
       finite(s.injuryDrag, 0) * (TUNING.bust === "events" ? 0.04 : 0.018) +
       imprint * (TUNING.bust === "choices" ? 0.025 : 0.01) +

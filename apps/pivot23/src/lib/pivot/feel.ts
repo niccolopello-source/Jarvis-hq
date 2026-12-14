@@ -1,6 +1,7 @@
 
 import { rand } from "./rng";
 import { say } from "./voice";
+import { usesCareerState } from "./tuning";
 import { labelIdentity } from "./world";
 import { ROLES, natAdj } from "./data";
 import type { Conference, PlayerState, SeasonRow } from "./types";
@@ -563,11 +564,43 @@ export function playoffNerves(s: PlayerState, roundLabel: string, opponent: stri
   );
 }
 
+/** 2.26: the beat shown with this summer label (latest dev row with that label), or "". */
+function summerBeatOf(s: PlayerState, label: string): string {
+  const rows = Array.isArray(s.devLog) ? s.devLog : [];
+  for (let i = rows.length - 1; i >= 0; i--) if (rows[i]?.label === label) return rows[i]?.line ?? "";
+  return "";
+}
+
+const clausesOf = (t: string) =>
+  t
+    .toLowerCase()
+    .replace(/\$[a-z]+/gi, "")
+    .split(/[.,;:!?]+/)
+    .map((x) => x.trim())
+    .filter((x) => x.length >= 12);
+
+/**
+ * 2.26: summer feel lines that fit the beat. Drops a line that repeats a clause of the beat ("Sei tornato più
+ * leggero." twice) and, for a streetball summer ("Senza staff, solo tiri."), lines about staff, gym or an empty room.
+ */
+export function summerFeelPool226(pool: readonly string[], beat: string, label: string): string[] {
+  const seen = new Set(clausesOf(beat));
+  const ctx = `${label} ${beat}`.toLowerCase();
+  const street = /senza staff|campett|asfalto|ferro storto/.test(ctx);
+  return pool.filter(
+    (line) => !clausesOf(line).some((c) => seen.has(c)) && !(street && /staff|palestra|specchio|senza pubblico|stanza senza/i.test(line)),
+  );
+}
+
 export function summerFeel(s: PlayerState, label: string): string {
+  // 2.26: the summer line is this feel + the event beat. Never repeat a beat clause, never contradict it.
+  const beat = usesCareerState(s) ? summerBeatOf(s, label) : null;
+  const sayS = (p: PlayerState, pool: readonly string[], vars?: Record<string, string>) =>
+    say(p, beat === null ? pool : summerFeelPool226(pool, beat, label), vars);
   const t = label.toLowerCase();
   if (/scambio|mosso|ceduto|altra maglia|nome ha girato|voci di scambio|dirigenza ha fatto|piazza nuova|corridoio di voci|scambio, parlato/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "L'armadietto, per un mese, ha saputo di attesa. Poi settembre è arrivato lo stesso.",
         "Non hai firmato niente. Hai ascoltato le voci, e hai tenuto il mestiere.",
         "Il mercato fa rumore a luglio. Tu, per ora, resti dove sei.",
@@ -580,7 +613,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (/europa|eurolega|ultimo atto/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "Una voce da un altro fuso. Palazzetti più stretti, un ultimo atto nominato, non firmato.",
         "Europa resta una frase. A quest'età le frasi pesano, e questa di più.",
         "Il ruolo, la voce, poi — se serve — l'Europa. Per ora è solo una porta socchiusa.",
@@ -592,7 +625,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (/nazionale|finestra di nazionale|tua nazionale/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "Tre gare, un aereo, una maglia che non sta nel contratto. L'hai già indossata.",
         "La tua Nazionale non paga i minuti di club. Paga un altro debito, e tu lo sai.",
       ]) || label || "L'estate è già chiusa."
@@ -600,7 +633,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (s.age >= 32 || /recuper|ghiaccio|fisio|tregua|manutenzione|carico/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "Estate corta. Pesi leggeri, sonno lungo, un fisioterapista che ormai conosce i tuoi silenzi.",
         "Il corpo ha chiesto tregua. Gliel'hai data, a pezzi, come si dà da bere a qualcuno che non deve spegnersi.",
         "Niente trekking, niente show. Solo la manutenzione di ciò che resta.",
@@ -611,7 +644,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (/pro-am|proam|torneo estivo|asfalto|partite vere|senza staff|palazzetto piccolo|campetti|ferro storto/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "Partite vere, senza staff. Sudore diverso, e una fame che a volte si era spenta.",
         "Un palazzetto piccolo. Il gesto, lì, è tornato a essere solo un gesto.",
         "Asfalto, un pubblico che non ti doveva niente. Tu hai tirato lo stesso, e il polso se n'è ricordato.",
@@ -621,7 +654,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (/video|filmati estiv|telefono/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "L'estate è finita su un telefono. Tu hai spento, e sei rimasto in palestra.",
         "Un filmato, troppi occhi. Il lavoro, sotto, è rimasto lo stesso di sempre.",
         "Hai spento la telecamera. Il gesto, senza pubblico, è tornato tuo.",
@@ -630,7 +663,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (/sala video|schemi|studio avversari|appunti|matita/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "Niente sudore da copertina. A ottobre le letture arriveranno un tempo prima.",
         "Estate in una stanza buia. I possessi degli altri, a volume basso.",
         "Hai riletto una serie. Hai trovato un possesso che non avevi visto. Basta quello.",
@@ -639,7 +672,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (/campus|tutore|insegn/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "Hai corretto un polso. Il ragazzo ha fatto canestro. La voce, usata così, è un mestiere.",
         "Hai insegnato, e il gesto è tornato. Strano, e giusto.",
       ]) || label || "L'estate è già chiusa."
@@ -647,7 +680,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (/quota|aria sottile|più in alto/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "Due settimane in quota. Sei sceso con un altro serbatoio, e ottobre lo sentirà.",
         "Aria sottile, gambe dure. Il primo contropiede di ottobre è più lungo.",
       ]) || label || "L'estate è già chiusa."
@@ -655,7 +688,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (/beneficenza|per qualcuno|per altro/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "Hai giocato per altri. Il gesto è rimasto tuo, la sera è stata di qualcun altro.",
         "Un palazzetto pieno, niente classifica. Sei tornato più leggero.",
       ]) || label || "L'estate è già chiusa."
@@ -663,7 +696,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (/a casa|tavola di luglio|mestiere non entra/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "Due settimane a casa. Il mestiere, spento, ti ha restituito un pezzo di te.",
         "Casa, tavola, silenzio. Il corpo ha ringraziato senza chiedere scusa.",
       ]) || label || "L'estate è già chiusa."
@@ -671,7 +704,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (/mobilit|anca|caviglia|gradi/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "Estate di gradi, non di chili. A ottobre il primo passo è più lungo.",
         "Hai lavorato dove non si vede. Le ginocchia, a novembre, non presentano il conto in anticipo.",
       ]) || label || "L'estate è già chiusa."
@@ -679,7 +712,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (/campetti|ferro storto/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "Asfalto, un ferro storto, una fame dritta. Sei tornato con le mani segnate.",
         "Niente minutaggi. Solo tiri, e un pubblico che non ti doveva niente.",
       ]) || label || "L'estate è già chiusa."
@@ -687,7 +720,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (/arbitri|fischio, studiato|regolamento/.test(t)) {
     return (
-      say(s, [
+      sayS(s, [
         "Hai visto il contatto dall'altra sponda. A ottobre le mani sono più basse.",
         "Due giorni di regolamento. Lo staff trova un giocatore che legge il palmo, non lo discute.",
       ]) || label || "L'estate è già chiusa."
@@ -695,7 +728,7 @@ export function summerFeel(s: PlayerState, label: string): string {
   }
   if (s.age <= 23) {
     return (
-      say(s, [
+      sayS(s, [
         "Palestra vuota, musica bassa. A quest'età l'estate è un secondo campionato.",
         "Sei tornato a casa una settimana. Poi il campo ti è mancato prima delle persone, e ti sei vergognato un poco.",
         "Agosto sapeva di sudore e di fame. I compagni di scuola avevano già un lavoro. Tu avevi questo.",
@@ -708,7 +741,7 @@ export function summerFeel(s: PlayerState, label: string): string {
     );
   }
   return (
-    say(
+    sayS(
       s,
       [
         `$LAB. Sudore, ripetizioni, la stessa voce nello specchio.`,

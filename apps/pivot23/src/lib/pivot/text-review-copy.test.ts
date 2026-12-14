@@ -209,7 +209,7 @@ test("rendered careers: no leftover tokens, no nudo in Italian, no Italian leaks
 
 /* Same seeds and hash as engine-invariants.test.ts GOLDEN (live 2.26; the 2.24 values are GOLDEN_2_24 there).
    A display-only change must not move these; an engine change must update both pins on purpose. */
-const INVARIANT_GOLDEN = ["a734b0a83cc8931e", "2bb234e70fc10d0b", "93999500a2274de6"];
+const INVARIANT_GOLDEN = ["68bab7585b7c7633", "a363eb7a38e69650", "cc94dc806dde68fe"];
 const DIFFS = ["esordio", "pro", "allstar", "leggenda"] as const;
 const PATHS = ["NCAA", "Europa", "G-League"] as const;
 const DRAFTS = ["random", "best", "worst", "mixed"] as const;
