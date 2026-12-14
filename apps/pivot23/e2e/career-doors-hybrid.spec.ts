@@ -201,7 +201,10 @@ test("Anno opens on the latest completed season (exact label from the save) afte
 });
 
 const GONE: Record<string, RegExp> = { it: /non è più disponibile/, en: /no longer available/, es: /ya no está disponible/, zh: /不再可用/ };
-for (const [label, seedNo] of [["NBA", 1], ["EuroLega", 4242]] as const) {
+/* Seed 1 is still NBA on 2.26. Seed 4242 was EuroLega on 2.24 and is NBA on 2.26:
+   the league of a new career is allowed to move. Seed 9 is EuroLega on 2.26 and still
+   has a standings row, awards and a champion, which is all this sheet checks. */
+for (const [label, seedNo] of [["NBA", 1], ["EuroLega", 9]] as const) {
   test(`Lega on a compacted ${label} save: full table only when the rows exist, a clear note otherwise (IT/EN/ES/ZH)`, async ({ browser, baseURL }) => {
     test.setTimeout(240_000);
     const done = playCareerSim({ seed: seedNo, difficulty: "pro" });

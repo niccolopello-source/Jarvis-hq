@@ -17,6 +17,7 @@ Prove su questo branch, semi nuovi, non i set di taratura:
   - MVP a carriera: Esordio 22,7%→27,7%, Pro 7,7%→10,3%, All-Star 3,7%→6,3%, Leggenda 6,3%→3,7% (la leva −2,5).
   - Salti di overall sopra 6, età sopra 36, picco sotto una stagione già giocata: zero in tutto il campione.
 - La #174 non entra in questo merge. La durabilità più larga cambia il numero pescato, anche se la chiamata resta una.
+- L'e2e `career-doors-hybrid` chiedeva che il seme 4242 finisse in EuroLega. Su 2.24 lo è; su 2.26 è NBA. Non è un invariante: EuroLega resta nel campione (9 semi su 1–80). Il fixture ora usa il seme 9, che su 2.26 è EuroLega e ha classifica, premi e campione. Il test locale delle due leghe è passato.
 
 ## In produzione
 
