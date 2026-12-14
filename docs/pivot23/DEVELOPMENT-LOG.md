@@ -1,9 +1,20 @@
 # PIVOT 23 — registro di sviluppo
 
-Aggiornato il 14 dicembre 2026. Audit delle 138 frasi con «mestiere», delle PR #172 e #174, e delle nazionalità. Due frasi di scambio e le bandiere dei codici vecchi sono in produzione dalla #193. L'audit linguistico non è chiuso.
+Aggiornato il 14 dicembre 2026. Il motore 2.26 è in produzione dalla #172. L'audit linguistico non è chiuso. La #174 non è unita.
 
 
-## Motore 2.26, validato su questo branch, non ancora su main
+## Motore 2.26, in produzione
+
+Il merge è `2a4b6bd`, pull request [#172](https://github.com/niccolopello-source/Jarvis-hq/pull/172), head `e058417`. I check richiesti su quel head erano verdi: tre e2e di produzione (13m54s sul push, 14m54s sulla pull request, 14m20s sul mirror dei docs) e tre controlli statistici (6m3s / 6m49s / 7m11s). Il primo push, `5836507`, era rosso su un solo e2e: il seme 4242 non è più EuroLega. Non è stato unito. Deployment produzione `dpl_4jFvi5S2uUSqvg5kbvJTLakkQKSf`, READY. Smoke su pivot23.com, HTML `last-modified` Mon, 14 Dec 2026 13:45:00 GMT, cache MISS.
+
+- `index-DSPKBehw.js`: `2.26.0-beta` una volta, `setPointerCapture` due, `data-door` due, «Scambio di ciclo tra» e «Scambio di ciclo:», chiavi «cede il mestiere» e «Giovane per veterano» ancora presenti, chiavi inglesi «The voice becomes part of the job.» e «The job is already working.» quattro volte, letture «The voice becomes part of the work.» e «The role is already working.» una volta. `ITA` ancora nel bundle.
+- `narrative-D8pKEBff.js`: `engine226` è `` `on` ``, la porta è `engine226===on` e `engineVersion >= 2.26.0`. «Your peak is not written yet.» c'è. La stringa `2.24.0` resta, per il confronto.
+- `catalog-en-DfiWs2O0.js`: «swap cycles» e «A cycle swap», zero «gives up youth».
+- `catalog-es-aaqhLGAP.js` e `catalog-zh-BUzt4S2X.js` hanno lo stesso hash della #193: «cierran un ciclo» e «完成一轮交换», zero «juventud» e zero «送出年轻».
+
+Le carriere già salvate tengono il loro `engineVersion`. Una carriera nuova nasce `2.26.0-beta`. `SAVE_VERSION` 11 e `LIVE_SAVE_VERSION` 2 non cambiano. La #174 resta fuori.
+
+## Motore 2.26, prove prima del merge
 
 Il branch è stato allineato a main `0f36104` con un merge, senza rebase forzato. `SAVE_VERSION` 11 e `LIVE_SAVE_VERSION` 2 non cambiano. Le carriere 2.24 tengono `engineVersion` e non leggono il Career State.
 
@@ -107,5 +118,5 @@ Non è emerso un crash di onboarding, un buco nel draft o un errore di salvatagg
 
 1. Le altre 124 frasi con «mestiere» (79 naturali, 45 rigide) non si toccano se non diventano false. Le chiavi non si rinominano.
 2. I nomi delle CPU restano il pool unico. Una bandiera derivata dal nome è una decisione, non un ritocco del RNG.
-3. La #174 resta ferma finché la #172 non è in produzione e la durabilità non ha una misura sua.
+3. La #172 è in produzione. La #174 si misura da sola, sulla durabilità, dopo un rebase su questo main. Non si unisce nel stesso passo.
 4. Nessuna candidatura, nessuna spesa. Code & Create 2027 è nel tracker. I Webby del 18 dicembre 2026 sono a pagamento.
