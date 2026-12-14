@@ -6,6 +6,7 @@ import { ES_CHROME } from "./i18n-es.ts";
 import { ZH_CHROME } from "./i18n-zh.ts";
 import { confLabel, countWord, seedConfLabel, nationLabel, playoffResultLabel, roleLabel, roundLabel } from "./labels.ts";
 import { legacyKeys, lt, pickLabel } from "./legacy-i18n.ts";
+import { NARRATIVE_EN } from "./narrative/catalog-en.ts";
 import { NARRATIVE_ES } from "./narrative/catalog-es.ts";
 import { NARRATIVE_ZH } from "./narrative/catalog-zh.ts";
 import { playCareerTexts } from "./narrative/harness.ts";
@@ -16,7 +17,8 @@ import type { PlayerState } from "./types.ts";
 
 /*
  * Spanish and Simplified Chinese (owner decision 2026-11-09). Translations are NOT reviewed by
- * native speakers: these tests pin structure (keys, placeholders, fallbacks, determinism), not style.
+ * native speakers. These tests pin structure: every generated line resolves in es/zh, placeholders
+ * match, proper names stay names. They do not close the linguistic audit.
  */
 
 await loadNarrativeEn();
@@ -92,17 +94,41 @@ test("labels never fall back to Italian in es/zh", () => {
   for (const l of DEMO_LANGS) assert.equal(awardLabel("MVP", l), awardLabel("MVP", "it"));
 });
 
+test("catalog values keep New York and New Orleans as names", () => {
+  const names = ["New York", "New Orleans"];
+  const bad: string[] = [];
+  for (const [lang, cat] of [
+    ["en", NARRATIVE_EN],
+    ["es", NARRATIVE_ES],
+    ["zh", NARRATIVE_ZH],
+  ] as const) {
+    for (const [k, v] of Object.entries(cat)) {
+      for (const name of names) if (k.includes(name) && !v.includes(name)) bad.push(`${lang} ${name}: ${k.slice(0, 70)}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
 const SEEDS = Array.from({ length: 8 }, (_, k) => 41000 + k * 17);
 
 test("runtime: harness careers in es/zh never show Italian prose (own text or English fallback)", () => {
   const leaks: string[] = [];
+  const names: string[] = [];
   const own = { es: [0, 0], zh: [0, 0] };
+  const leftover = /\{[\w$]+(?::ord)?(?:\|[^}]*)?\}|\$[A-Z][A-Z0-9_]*/;
   for (const [i, seed] of SEEDS.entries()) {
     for (const seen of playCareerTexts(seed, (["esordio", "pro", "allstar", "leggenda"] as const)[i % 4])) {
+      for (const city of ["New York", "New Orleans"]) {
+        if (!seen.text.includes(city)) continue;
+        for (const l of ["it", "en", "es", "zh"] as const) {
+          if (!nx(seen.text, l).includes(city)) names.push(`${l} lost ${city}: ${seen.text.slice(0, 80)}`);
+        }
+      }
       for (const l of EXTRA) {
         const out = nx(seen.text, l);
         const marker = l === "es" ? IT_ONLY : IT_PROSE;
         if (marker.test(out)) leaks.push(`${l} ${seen.where}: ${out.slice(0, 90)}`);
+        if (leftover.test(out)) leaks.push(`${l} leftover ${seen.where}: ${out.slice(0, 90)}`);
         own[l][1]++;
         if (nxOwn(seen.text, l).ok) own[l][0]++;
       }
@@ -110,8 +136,9 @@ test("runtime: harness careers in es/zh never show Italian prose (own text or En
   }
   for (const l of EXTRA) console.log(`[i18n] ${l} own-catalog line coverage: ${own[l][0]}/${own[l][1]} (${((100 * own[l][0]) / own[l][1]).toFixed(1)}%)`);
   assert.deepEqual([...new Set(leaks)].slice(0, 40), []);
-  // Floor raised on 2026-11-09 after the full ES/ZH narrative pass (100% on these seeds); raise it as the catalogs grow, never lower it.
-  for (const l of EXTRA) assert.ok(own[l][0] / own[l][1] >= 0.99, `${l} own coverage ${own[l][0]}/${own[l][1]}`);
+  assert.deepEqual([...new Set(names)].slice(0, 20), []);
+  // These seeds are fully covered. Do not lower the floor. This is not a native-speaker sign-off.
+  for (const l of EXTRA) assert.equal(own[l][0], own[l][1], `${l} own coverage ${own[l][0]}/${own[l][1]}`);
 });
 
 test("zh output is tidy: no ASCII space between two ideographs, no Italian ordinal marker", () => {

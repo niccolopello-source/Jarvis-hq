@@ -1,6 +1,17 @@
 # PIVOT 23 — registro di sviluppo
 
-Aggiornato il 14 dicembre 2026. Il motore 2.26 è in produzione dalla #172. L'audit linguistico non è chiuso. La #174 non è unita: la durabilità resta fuori. New York e New Orleans non diventano più «Novità».
+Aggiornato il 14 dicembre 2026. Il motore 2.26 è in produzione dalla #172. L'audit linguistico non è chiuso. La #174 non è unita e non si unisce intera. New York e New Orleans non diventano più «Novità».
+
+## Estate 2.26, separata dalla #174
+
+Il confronto `5f87874...c3edb79` è ancora un pacchetto: durabilità, porte playoff, filtro dell'estate, e i testi di serie e verdetto già entrati con la #196. Si tiene solo l'estate, e solo in una forma che non aggiunge un tiro.
+
+- Durabilità: fuori. Il tiro da rookie resta una sola `randInt`, ma il valore cambia (`42+randInt(0,24)` al posto di `48+randInt(0,12)`) e le partite perse si spostano. La misura sul tree della #174, prima di #196 e #197, 200 carriere per difficoltà, semi `1700000–1700199`: picchi quasi fermi, disponibilità giù di meno di un punto, divario fragile/durevole più largo. Non è una prova sul main attuale. Non basta per aprire una PR.
+- Porte playoff: fuori. Il filtro entra in `takeFrom` e `fillThree`, che possono chiamare `rng()` un numero di volte diverso. Non è neutro.
+- Estate: `summerFeel` pesca ancora una volta dal pozzo intero. Se la riga ripete una clausola del fatto, o parla di staff dopo un'estate in strada, a schermo esce un'altra riga dello stesso pozzo. Nessun secondo tiro. `rngState` e `heardLines` restano quelli della riga pescata. Una carriera 2.24 non passa dal filtro. Nessuna chiave italiana nuova. I quattro hash di resume 2.24 coincidono ancora.
+- Lingue: sulle 8 carriere del harness, spagnolo e cinese proprio sono `33642/33642`. Il test ora fallisce se manca una riga, se resta un token, o se un catalogo perde `New York` o `New Orleans`. Inglese sul corpus più largo: `85012/85012`. Non è una revisione di madrelingua. L'audit non è chiuso.
+
+Prove locali su questo branch, non i check di GitHub: `pnpm test` 540 verdi e `test:point4` 9 verdi. eslint sui file toccati e `tsc --noEmit` puliti. `test:stats` e l'e2e di produzione non sono stati lanciati qui: li fa la CI.
 
 ## Nomi delle città, in produzione
 
