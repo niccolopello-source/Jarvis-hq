@@ -1328,6 +1328,15 @@ export const SERIES_LOSS_LINES = [
   `Fuori $SCORE da $OPP. La primavera si chiude in punta, senza discorso.`,
 ];
 
+/**
+ * 2.26 careers: the score token is written from our side ("1-4" after a lost series), so a line
+ * where the opponent is the subject of that score ("$OPP passa $SCORE") reads backwards.
+ * Those lines stay in SERIES_LOSS_LINES for older careers. Every remaining line is already in the catalogs.
+ */
+export const SERIES_LOSS_LINES_226 = SERIES_LOSS_LINES.filter(
+  (line) => !/\$OPP (?:passa|chiude|va avanti)\b[^.]*\$SCORE/.test(line),
+);
+
 export const TITLE_LINES = [
   `È il titolo. $OPP cede $SCORE, e l'anello pesa al dito.`,
   `$SCORE in finale. Confetti, ghiaccio, silenzio — poi il rumore.`,

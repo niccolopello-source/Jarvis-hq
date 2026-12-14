@@ -1,11 +1,23 @@
 # PIVOT 23 — registro di sviluppo
 
-Aggiornato il 14 dicembre 2026. Il motore 2.26 è in produzione dalla #172. L'audit linguistico non è chiuso. La #174 non è unita.
+Aggiornato il 14 dicembre 2026. Il motore 2.26 è in produzione dalla #172. L'audit linguistico non è chiuso. La #174 non è unita: qui entra solo il testo della serie persa e del verdetto, non la durabilità.
 
+
+## Holdout Esordio, main `0039a87`
+
+Semi nuovi `1600000–1600999`, 1.000 carriere Esordio, percorso a rotazione, draft casuale. Picco salvato ≥ potenziale+3: 102/1000 = 10,2% (intervallo 95% 8,3–12,1). Età sopra 36: zero. Salti di overall sopra 6: zero. Il bordo 7,3% del campione precedente non si ripete. Il motore non si ritocca per quel bordo.
+
+## Testo 2.26, su questo branch, non ancora in produzione
+
+Dalla #174, solo due pezzi. Nessuna leva di durabilità, nessun filtro dell'estate, nessuna porta playoff nuova.
+
+- Una serie persa scrive il punteggio dal nostro lato (`1-4`). Quattro frasi in cui l'avversario è il soggetto di quel punteggio («$OPP passa $SCORE») escono dal pozzo delle carriere 2.26. Restano nel pozzo delle carriere vecchie. Non si aggiunge una frase: le altre 13 sono già nei cataloghi.
+- Due o più Sixth Man, o una finale, non chiudono più come «Carriera in ombra» se il punteggio era quello. I verdetti usati esistono già.
+- 120 carriere, 30 per difficoltà, semi `1700000` e seguenti: picco, overall, potenziale, età, premi, partite, lega e stato RNG identici al main. I verdetti di quel campione non si sono mossi. Il caso sintetico del test sì.
 
 ## Motore 2.26, in produzione
 
-Il merge è `2a4b6bd`, pull request [#172](https://github.com/niccolopello-source/Jarvis-hq/pull/172), head `e058417`. I check richiesti su quel head erano verdi: tre e2e di produzione (13m54s sul push, 14m54s sulla pull request, 14m20s sul mirror dei docs) e tre controlli statistici (6m3s / 6m49s / 7m11s). Il primo push, `5836507`, era rosso su un solo e2e: il seme 4242 non è più EuroLega. Non è stato unito. Deployment produzione `dpl_4jFvi5S2uUSqvg5kbvJTLakkQKSf`, READY. Smoke su pivot23.com, HTML `last-modified` Mon, 14 Dec 2026 13:45:00 GMT, cache MISS.
+Il merge è `2a4b6bd`, pull request [#172](https://github.com/niccolopello-source/Jarvis-hq/pull/172), head `e058417`. I check richiesti su quel head erano verdi: tre e2e di produzione (13m54s sul push, 14m54s sulla pull request, 14m20s sul mirror dei docs) e tre controlli statistici (6m3s / 6m49s / 7m11s). Il primo push, `5836507`, era rosso su un solo e2e: il seme 4242 non è più EuroLega. Non è stato unito. Deployment produzione `dpl_4jFvi5S2uUSqvg5kbvJTLakkQKSf`, READY. Il registro [#195](https://github.com/niccolopello-source/Jarvis-hq/pull/195) è `0039a87`, deployment `dpl_GRELX7xDKeHCieqGDnfK6Ze749Fx`, READY. Lo stesso `index-DSPKBehw.js` è ancora sul sito (HTML `last-modified` Mon, 14 Dec 2026 15:54:44 GMT).
 
 - `index-DSPKBehw.js`: `2.26.0-beta` una volta, `setPointerCapture` due, `data-door` due, «Scambio di ciclo tra» e «Scambio di ciclo:», chiavi «cede il mestiere» e «Giovane per veterano» ancora presenti, chiavi inglesi «The voice becomes part of the job.» e «The job is already working.» quattro volte, letture «The voice becomes part of the work.» e «The role is already working.» una volta. `ITA` ancora nel bundle.
 - `narrative-D8pKEBff.js`: `engine226` è `` `on` ``, la porta è `engine226===on` e `engineVersion >= 2.26.0`. «Your peak is not written yet.» c'è. La stringa `2.24.0` resta, per il confronto.
