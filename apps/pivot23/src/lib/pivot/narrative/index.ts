@@ -168,6 +168,9 @@ const IT_DISPLAY_FIXES: ReadonlyArray<readonly [RegExp, string | ((...m: string[
   // the craft is not a person: display only, the stored line stays
   [/il mestiere ti guarda dall'alto/g, "la lega ti guarda dall'alto"],
   [/come il mestiere ti sta attraversando/g, "come il gioco ti sta formando"],
+  // Age-swap trade copy names a direction the engine never checked (either side can be the younger player).
+  [/(.+?) cede gli anni, (.+?) cede il mestiere: (.+?) per (.+?)\./g, "Scambio di ciclo tra $1 e $2: $3 per $4."],
+  [/Giovane per veterano: (.+?) a (.+?), (.+?) a (.+?)\. Due progetti, uno scambio\./g, "Scambio di ciclo: $1 verso $2, $3 verso $4."],
   // story-late.ts: "Fuori Elim. Primo turno 2-4" (Elim. already in last.playoff)
   [/Fuori Elim\. (.+?) (\d+-\d+)/g, (_m: string, round: string, score: string) => formatEliminatedIt(round, score)],
   // leftover stored "Elim. <round> <score>" inside running text

@@ -12,7 +12,7 @@ test('team/location copy is grammatical without modifying stored text', async ()
 
 import { contextualText, developmentText, archivedRival } from './copy-context';
 import { seasonsLabel, legacyAwardLabel, timelineLine, fmtDec } from './legacy-i18n';
-import { nationLabel, roleLabel, italianTeamPreposition } from './labels';
+import { nationLabel, roleLabel, italianTeamPreposition, canonicalNation } from './labels';
 import { t } from './i18n';
 import { NBA_TEAMS, EURO_TEAMS } from './teams';
 import { playCareerSim } from './engine';
@@ -75,6 +75,10 @@ test('roles, countries and plural honors are presentation labels, unknown ids re
   assert.equal(nationLabel(id,'it'),it);assert.equal(nationLabel(id,'en'),en);
  }
  assert.equal(nationLabel('Unknown','en'),'Unknown');
+ assert.equal(canonicalNation('ITA'),'Italia');
+ assert.equal(canonicalNation('NGR'),'Nigeria');
+ assert.equal(canonicalNation('Italia'),'Italia');
+ assert.equal(canonicalNation('USA'),'USA');
  assert.equal(timelineLine({kind:'move',subject:'Atlanta Hawks',yearLabel:'2026-27'},'it'),'Passa agli Atlanta Hawks');
  assert.equal(seasonsLabel(1,'it'),'1 stagione');assert.equal(seasonsLabel(2,'it'),'2 stagioni');
  assert.equal(seasonsLabel(1,'en'),'1 season');assert.equal(seasonsLabel(2,'en'),'2 seasons');

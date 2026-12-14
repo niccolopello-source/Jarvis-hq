@@ -1,6 +1,6 @@
 # PIVOT 23 — registro di sviluppo
 
-Aggiornato il 14 dicembre 2026. La [#191](https://github.com/niccolopello-source/Jarvis-hq/pull/191) è in produzione. L'audit linguistico non è chiuso: le chiavi italiane con «mestiere» restano, e due chiavi inglesi vecchie restano i byte del salvataggio.
+Aggiornato il 14 dicembre 2026. Audit delle 138 frasi con «mestiere», delle PR #172 e #174, e delle nazionalità. Due frasi di scambio e le bandiere dei codici vecchi sono corrette solo a schermo, in questo branch, non ancora in produzione. L'audit linguistico non è chiuso.
 
 ## In produzione
 
@@ -41,28 +41,52 @@ CI sul commit `e92dac0`, prima del merge: tre «lint, types, unit, build, e2e» 
 
 - Le due frasi «The voice becomes part of the job.» e «The job is already working.» non sono scritte dalle carriere nuove. Stanno solo nel catalogo inverso e nella fixture dei salvataggi inglesi vecchi. La chiave resta il byte nel salvataggio, anche nel bundle di produzione. A schermo, se un vecchio salvataggio le riapre: EN «part of the work» / «The role is already working.»; IT «La voce diventa parte del lavoro.» / «Il ruolo funziona già.»; ES «parte del trabajo» / «El rol ya funciona.»; ZH «工作的一部分» / «这个角色已经奏效。». Questo è in produzione dalla #191. Non è un permesso di rinominare le chiavi.
 - Due personificazioni italiane, fuorvianti, corrette solo in lettura. La riga salvata non cambia. «il mestiere ti guarda dall'alto» si legge «la lega ti guarda dall'alto». «come il mestiere ti sta attraversando» si legge «come il gioco ti sta formando». Il cinese di quella riga non dice più che la professione ti guarda: dice 联盟. Inglese e spagnolo erano già «the league» / «la liga». Anche questo è in produzione dalla #191.
-- Classificazione delle 143 frasi italiane uniche con «mestiere» nelle fonti del motore (167 occorrenze tra virgolette, fuori dai cataloghi tradotti). Non è stata fatta una sostituzione di massa.
-  - Naturali o voce del gioco: circa 106. «Imparare il mestiere», «un mestiere da veterano», «il resto è mestiere». Restano.
-  - Comprensibili ma rigide: circa 50 con «il mestiere,» come soggetto astratto. Restano, finché non sono false.
-  - Già riscritte in lettura, chiave vecchia tenuta: le righe con «nudo» e «fatto mestiere» che stanno in `IT_LINE_REWRITES`.
-  - Fuorvianti, toccate: solo le due personificazioni sopra. «Un mestiere di gestione» resta in italiano; in inglese è già «managing your body».
+- Il conteggio precedente, «circa 143» e «circa 106 / 50», è sostituito dal conteggio esatto più sotto: 138 stringhe, 79 / 45 / 13 / 1. «Un mestiere di gestione» resta: la frase dopo parla del corpo, e non è un fatto falso.
 - L'audit non è completo. Le chiavi italiane non si rinominano.
 
-## Nazionalità: architettura, nessuna modifica al generatore
+## Audit «mestiere», conteggio esatto
 
-Il giocatore ha un id stabile (`Italia`, `USA`, …, 18 valori in `NATIONALITIES`). L'etichetta a schermo passa da `nationLabel` (IT/EN/ES/ZH). La bandiera è `FlagMark` sullo stesso id, non sull'etichetta tradotta. I 18 id hanno un `case` in `flagArt`. Le CPU della lega non hanno nazionalità: `makeStar` chiama `newName`, che fa `pick(FIRST)` e `pick(LAST)` su un pool unico. Ogni `pick` consuma il RNG.
+138 stringhe italiane uniche tra virgolette, fuori dai cataloghi tradotti e dai test. Non si sovrappongono. Le quattro regex di lettura e il commento nel motore non sono frasi.
 
-Un pool di nomi per nazione, anche con lo stesso numero di chiamate, cambierebbe la stringa pescata e quindi lo stato della lega e le impronte delle carriere. Non è stato implementato. Proposta, ferma qui: tenere gli id, le etichette e le bandiere come sono; se un giorno i nomi devono seguire la nazione, serve un motore nuovo con le golden di regressione, non un ritocco del `pick` attuale. I salvataggi esistenti non vanno riscritti.
+- Naturali, voce del gioco: 79. Idiomi («imparare il mestiere», «per mestiere», «il resto è mestiere», «un mestiere da veterano») e scelte brevi. Restano.
+- Rigide ma corrette: 45. «Il mestiere» è il soggetto astratto («il mestiere, qui, è…»). Il senso è il lavoro, non un fatto falso. Non sono state toccate per uniformità.
+- Già riscritte in lettura, chiave tenuta: 13. Le due personificazioni, le righe «nudo» e «fatto mestiere».
+- False a schermo, una: `world.ts`, pool `COPY_TRADE_AGE`. «$FROM cede gli anni, $TO cede il mestiere: $A per $B.» Il pool scatta se uno dei due ha ≤24 anni e l'altro ≥28, ma non ordina chi è il giovane. A può essere l'uno o l'altro. Inglese, spagnolo e cinese ripetevano la direzione («youth» / «juventud» / «年轻»). La sorella senza «mestiere», «Giovane per veterano: $A a $TO, $B a $FROM», ha lo stesso difetto.
+
+In questo branch le due chiavi restano i byte salvati. A schermo: «Scambio di ciclo tra …» e «A cycle swap». Test `age-swap trade lines`. Nessuna sostituzione globale.
+
+## Nazionalità: soluzione, non implementata sui nomi
+
+Il giocatore ha un id stabile (`Italia`, `USA`, …, 18 valori in `NATIONALITIES`). L'etichetta passa da `nationLabel`. La bandiera è `FlagMark` sullo stesso id. `freshPlayer` salva l'id. Il default di simulazione è `pick(NATIONALITIES).id`: allungare l'elenco cambierebbe la distribuzione.
+
+I codici vecchi (`ITA`, `ESP`, …) erano già tradotti da `nationLabel`, ma `FlagMark` confrontava la stringa grezza e cadeva sulla bandiera generica. In questo branch `canonicalNation` è condiviso: lo schermo mostra la bandiera dell'id stabile, il salvataggio resta `ITA`. Non è una migrazione.
+
+Le CPU non hanno nazionalità. `makeStar` chiama `newName`: `pick(FIRST)` e `pick(LAST)` su un pool unico, fino a 24 tentativi, poi `pick(ROOKIE_NAMES)` e `randInt`. Ogni `pick` consuma il RNG. Un pool per nazione, anche con lo stesso numero di chiamate, cambia il nome e quindi lo stato della lega.
+
+Soluzione che non si implementa qui, perché è una decisione di prodotto e non un bug: non si tocca `newName`. Se un giorno una CPU deve avere una bandiera, la si deriva a schermo dal nome già pescato, con una tabella pura, senza campo nuovo nel salvataggio e senza una chiamata RNG in più. I nomi già salvati restano. Non si riassegna la nazionalità del giocatore.
 
 ## Motore 2.26, ancora no
 
-- [#172](https://github.com/niccolopello-source/Jarvis-hq/pull/172), bozza, head `1ec6b73`. Il testo dice di non unire senza Pello. `ENGINE_VERSION` 2.26.0-beta e `TUNING.engine226` acceso: il merge attiverebbe la 2.26 solo per le carriere nuove. I salvataggi 2.24 tengono il loro `engineVersion`. `SAVE_VERSION` 11. Il merge-base con il main di oggi è ancora `ffb6517`, venti commit indietro.
-- [#174](https://github.com/niccolopello-source/Jarvis-hq/pull/174), bozza impilata sul branch della #172, non su main. Durability e altre frasi. Non unita.
-- Raccomandazione: non unire. Prima l'approvazione di Pello, poi un rebase sul main attuale e una batteria di carriere di regressione. Non è stata eseguita su questo branch.
+`git merge-tree` di oggi: sia [#172](https://github.com/niccolopello-source/Jarvis-hq/pull/172) (head `1ec6b73`) sia [#174](https://github.com/niccolopello-source/Jarvis-hq/pull/174) (head `987d69a`, impilata sulla #172) si applicano sul main `a0dbdf1` senza conflitti di testo. Non è un permesso di unire. Il testo della #172 dice ancora di non unire senza l'approvazione esplicita di Pello. Il merge attiverebbe `ENGINE_VERSION` 2.26.0-beta e `TUNING.engine226` per le carriere nuove.
+
+- Dietro/avanti rispetto a main: 24 / 10. Merge-base `ffb6517`. `SAVE_VERSION` 11. `LIVE_SAVE_VERSION` 2. Il campo `cs?` è additivo.
+- Cosa cambia, solo se `engineVersion >= 2.26.0`: Career State (morale di scelta, tetto per difficoltà, `liftSoft`), Sesto Uomo escluso se c'è All-Star o All-NBA Third nella stessa stagione, MVP Leggenda −2,5. I termini morale/fiducia della 2.25 si spengono per non contarli due volte.
+- La #174, solo sulle carriere 2.26, aggiunge: tiro di durabilità più largo (stessa chiamata `randInt`, intervallo diverso, quindi un altro numero), partite perse legate alla durabilità, verdetto che non chiude un Sesto Uomo o una finale come «Carriera in ombra», porte playoff e frasi estive filtrate. Le carriere 2.24 non leggono questi rami.
+- Salvataggi: sul branch, `legacy-saves.test.ts` è 20/20, compresi i resume 2.20–2.25 sotto il motore 2.26. I quattro hash `MAIN_2_24_RESUME` (4101 `cad46aca4c8420ee`, 4202 `97434eff3be4bea2`, 4303 `0818ed7f6dcb935a`, 4404 `7c47d267ec478978`) ricalcolati sul main di oggi, con lo stesso flusso, coincidono. Non è stata rilanciata la batteria statistica da quattro minuti.
+- La #172 aggiunge attese da 200 ms nel test e2e `save-safety`, non nel prodotto. Il dialog in produzione usa già `setPointerCapture`. Un merge non deve reintrodurre un lucchetto a tempo nel componente.
+- Test isolati, senza merge: sul head `1ec6b73`, `engine-226.test.ts` e `legacy-saves.test.ts` 20/20. Sul head `987d69a`, `engine-226-expansion.test.ts` e `engine-226-narrative.test.ts` 6/6.
+
+Piano prima di qualsiasi merge, e solo dopo un sì esplicito: rebase sul main del momento; rieseguire golden 2.24, determinismo, resume e la batteria statistica; controllare che le frasi nuove della #174 abbiano le chiavi EN/ES/ZH; non attivare la 2.26 per le carriere già salvate.
+
+## Qualità di gioco, problemi riproducibili
+
+Non è una lista di gusti. Due fatti, entrambi a schermo, corretti in questo branch e coperti da test: lo scambio che assegna la gioventù al lato sbagliato, e la bandiera generica sui codici `ITA`/`ESP`/… mentre l'etichetta era già quella giusta.
+
+Non è emerso un crash di onboarding, un buco nel draft o un errore di salvataggio nuovo. Il dialog «Annulla» è già a `setPointerCapture` dalla #186. Le porte, la traiettoria e le lingue EN/ES/ZH del catalogo narrativo sono in produzione dalla #191.
 
 ## Prossimo giro
 
-1. Le altre frasi con «mestiere» si toccano solo se sono false, tenendo la chiave.
-2. I nomi per nazione restano una proposta. Non si tocca `newName` senza le golden.
-3. Non aprire il motore 2.26 senza l'approvazione esplicita e senza carriere di regressione sul main attuale.
-4. Il pacchetto candidature resta documentazione. Code & Create 2027 ha una riga nel tracker, letta dal sito ufficiale il 14 dicembre 2026. Nessuna submission, nessuna spesa. La scadenza Webby del 18 dicembre 2026 è a pagamento: non si decide da qui.
+1. Le altre 124 frasi con «mestiere» (79 naturali, 45 rigide) non si toccano se non diventano false. Le chiavi non si rinominano.
+2. I nomi delle CPU restano il pool unico. Una bandiera derivata dal nome è una decisione, non un ritocco del RNG.
+3. Non aprire il motore 2.26 senza il sì esplicito e senza la batteria sul main di quel momento.
+4. Nessuna candidatura, nessuna spesa. Code & Create 2027 è nel tracker. I Webby del 18 dicembre 2026 sono a pagamento.
