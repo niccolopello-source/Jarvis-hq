@@ -1,6 +1,13 @@
 # PIVOT 23 — registro di sviluppo
 
-Aggiornato il 14 dicembre 2026. Il motore 2.26 è in produzione dalla #172. L'audit linguistico non è chiuso. La #174 non è unita: qui entra solo il testo della serie persa e del verdetto, non la durabilità.
+Aggiornato il 14 dicembre 2026. Il motore 2.26 è in produzione dalla #172. L'audit linguistico non è chiuso. La #174 non è unita: la durabilità resta fuori. New York e New Orleans non diventano più «Novità».
+
+## Nomi delle città, in produzione
+
+`nx` in italiano tagliava `New York` e `New Orleans` come se `New` fosse la fine di una frase, e la parola chrome `new` diventava `novità`. Il taglio ora esige che il pezzo a sinistra abbia già uno spazio. Un `new` isolato resta `novità`.
+
+Il merge è `b605436`, pull request [#197](https://github.com/niccolopello-source/Jarvis-hq/pull/197), head `3fe3c5b`. I check richiesti erano verdi: due e2e (14m42s, 14m32s) e due batterie statistiche (5m5s, 6m12s). Deployment `dpl_DZWG5jsoAFHkBrhQmdPs66D25gJ1`, READY. Smoke su pivot23.com, HTML `last-modified` Mon, 14 Dec 2026 16:31:20 GMT. `index-Dpt40SEL.js` ha il nuovo lookbehind una volta e il vecchio zero volte; restano `passa|chiude|va avanti`, `setPointerCapture` due, `data-door` due, `2.26.0-beta` e «Scambio di ciclo». `narrative-D8pKEBff.js` è ancora lo stesso hash.
+
 
 
 ## Holdout Esordio, main `0039a87`
