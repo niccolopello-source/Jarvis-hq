@@ -13,6 +13,8 @@ Il confronto `5f87874...c3edb79` è ancora un pacchetto: durabilità, porte play
 
 Prove locali su questo branch, non i check di GitHub: `pnpm test` 540 verdi e `test:point4` 9 verdi. eslint sui file toccati e `tsc --noEmit` puliti. `test:stats` e l'e2e di produzione non sono stati lanciati qui: li fa la CI.
 
+Il merge è `3ec9976`, pull request [#200](https://github.com/niccolopello-source/Jarvis-hq/pull/200), head `c335a0a`. I check richiesti erano verdi: e2e 15m58s, 15m17s e 14m44s, statistica 6m14s, 8m13s e 7m48s. Deployment `dpl_w6UtqXBd6ynMdc8jh3MMuhAq1QQf`, READY. Smoke su pivot23.com, HTML `last-modified` Mon, 14 Dec 2026 21:25:32 GMT. `index-DMw7EyOv.js` ha il lookbehind nuovo una volta e il vecchio zero; restano `passa|chiude|va avanti`, `setPointerCapture` due, `data-door` due, `2.26.0-beta` e «Scambio di ciclo» due. `narrative-DNhwek5y.js` ha `2.26.0-beta` e, una volta ciascuno, i filtri `campett|asfalto`, `senza pubblico|stanza senza` e `staff|palestra|specchio`. La riga «Sei tornato più leggero» resta nel pozzo. La #184 è stata chiusa: la mappa è `display: none` sotto i 1100px di altezza desktop, e il branch era in conflitto. La #174 resta aperta e non si unisce.
+
 ## Nomi delle città, in produzione
 
 `nx` in italiano tagliava `New York` e `New Orleans` come se `New` fosse la fine di una frase, e la parola chrome `new` diventava `novità`. Il taglio ora esige che il pezzo a sinistra abbia già uno spazio. Un `new` isolato resta `novità`.
