@@ -214,6 +214,12 @@ test("stored chrome strings follow the language both ways", () => {
   assert.equal(nx(t("resumeGo", "en"), "it"), t("resumeGo", "it"));
 });
 
+test("a Knicks or Pelicans offer keeps the city name in Italian", () => {
+  assert.equal(nx("New York Knicks · 2×$24.8M", "it"), "New York Knicks · 2×$24.8M");
+  assert.equal(nx("New Orleans Pelicans · 3×$12M", "it"), "New Orleans Pelicans · 3×$12M");
+  assert.equal(nx("new", "it"), "novità");
+});
+
 test("a realistic Italian save round-trips and its stored prose reads in English", () => {
   const played = playCareerSim({ seed: 8801, difficulty: "pro", name: "Marco Ferrara", nationality: "Italia", number: 23, role: "SF", path: "NCAA" });
   const raw = JSON.parse(JSON.stringify(buildLiveSave(played, null, [], "career", "log", 1))) as { player: PlayerState };

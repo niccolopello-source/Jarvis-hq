@@ -271,8 +271,9 @@ export function segment(raw: string, ctx: Ctx): Result {
       }
     }
     if (!alt?.ok) {
-      // Last resort: fragments glued without punctuation ("già giocata Hai messo…").
-      const glued = n.split(/(?<=\p{Ll}) (?=\p{Lu}\p{Ll})/u);
+      // Last resort: two sentences glued without punctuation ("già giocata Hai messo…").
+      // The left piece must already contain a space, so a proper name ("New York") stays whole.
+      const glued = n.split(/(?<=\s\p{L}*\p{Ll}) (?=\p{Lu}\p{Ll})/u);
       if (glued.length > 1) {
         const r = joinPieces(glued, " ", ctx);
         if (r?.ok) alt = r;
