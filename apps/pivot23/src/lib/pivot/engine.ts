@@ -19,6 +19,7 @@ import {
 } from "./data";
 import {
   SERIES_LOSS_LINES,
+  SERIES_LOSS_LINES_226,
   SERIES_WIN_LINES,
   SINGLE_GAME_LOSS_LINES,
   SINGLE_GAME_WIN_LINES,
@@ -2450,7 +2451,7 @@ function resolvePlayoffRoundInner(
   imprint(s, -0.1);
   const line = sayOr(
     s,
-    oneGame ? SINGLE_GAME_LOSS_LINES : SERIES_LOSS_LINES,
+    oneGame ? SINGLE_GAME_LOSS_LINES : usesCareerState(s) ? SERIES_LOSS_LINES_226 : SERIES_LOSS_LINES,
     { OPP: opponent.name, SCORE: lineScore },
     oneGame ? `Sconfitta $SCORE contro $OPP. Stagione finita.` : `Eliminati $SCORE da $OPP.`,
   );
@@ -3193,6 +3194,21 @@ export function verdictOf(s: PlayerState) {
     verdict = "Giocatore di rotazione";
     closing = "Una carriera onesta, fatta di minuti guadagnati, non regalati.";
     card = "bronze";
+  }
+  // 2.26 only. The score above ignores a Sixth Man award and a lost Finals, so that career could
+  // close as "Carriera in ombra". Older careers keep the score. No new sentence: both verdicts already exist.
+  if (usesCareerState(s)) {
+    const sixth = s.seasonHistory.filter((r) => (r.awards ?? []).includes("Sixth Man")).length;
+    const finals = s.seasonHistory.some((r) => r.playoff === "Campione" || /^Elim\. (?:Finali NBA|Finale Eurolega) /.test(r.playoff ?? ""));
+    if (sixth >= 2 && (verdict === "Carriera in ombra" || verdict === "Giocatore di rotazione")) {
+      verdict = "Comprimario solido";
+      closing = "Il compagno che ogni squadra da titolo vorrebbe avere accanto.";
+      card = "silver";
+    } else if ((sixth >= 1 || finals) && verdict === "Carriera in ombra") {
+      verdict = "Giocatore di rotazione";
+      closing = "Una carriera onesta, fatta di minuti guadagnati, non regalati.";
+      card = "bronze";
+    }
   }
   const origin: Record<string, string> = {
     NCAA: " Tutto è partito da un campus universitario.",
