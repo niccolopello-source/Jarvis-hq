@@ -1,7 +1,8 @@
 
 import { rand } from "./rng";
-import { say } from "./voice";
+import { fillVars, pickFresh, say, sceneVars } from "./voice";
 import { labelIdentity } from "./world";
+import { usesCareerState } from "./tuning";
 import { ROLES, natAdj } from "./data";
 import type { Conference, PlayerState, SeasonRow } from "./types";
 
@@ -563,7 +564,58 @@ export function playoffNerves(s: PlayerState, roundLabel: string, opponent: stri
   );
 }
 
+const clausesOf = (t: string) =>
+  t
+    .toLowerCase()
+    .replace(/\$[a-z]+/gi, "")
+    .split(/[.,;:!?]+/)
+    .map((x) => x.trim())
+    .filter((x) => x.length >= 12);
+
+/**
+ * 2.26: summer lines that fit this beat. Drops a line that repeats a clause of the beat, and, after a
+ * streetball summer, lines about staff, a gym or an empty room. Pure: it does not draw.
+ * An empty result means every line clashes. The caller keeps the original draw.
+ */
+export function summerFeelPool226(pool: readonly string[], beat: string, label: string): string[] {
+  const seen = new Set(clausesOf(beat));
+  const ctx = `${label} ${beat}`.toLowerCase();
+  const street = /senza staff|campett|asfalto|ferro storto/.test(ctx);
+  return pool.filter(
+    (line) => !clausesOf(line).some((c) => seen.has(c)) && !(street && /staff|palestra|specchio|senza pubblico|stanza senza/i.test(line)),
+  );
+}
+
+function summerBeatOf(s: PlayerState, label: string): string {
+  const rows = Array.isArray(s.devLog) ? s.devLog : [];
+  for (let i = rows.length - 1; i >= 0; i--) if (rows[i]?.label === label) return rows[i]?.line ?? "";
+  return "";
+}
+
+/**
+ * Same draw as say(): one pickFresh on the full pool. rngState and heardLines stay on the line that was
+ * drawn, including when 2.26 shows a different line from that pool. No second draw.
+ */
+function summerVoice(
+  s: PlayerState,
+  pool: readonly string[],
+  vars: Record<string, string> | undefined,
+  label: string,
+): string {
+  const raw = pickFresh(s, pool);
+  if (!raw) return "";
+  const all = { ...sceneVars(s), ...vars };
+  if (!usesCareerState(s)) return fillVars(raw, all);
+  const beat = summerBeatOf(s, label);
+  if (!beat) return fillVars(raw, all);
+  const ok = summerFeelPool226(pool, beat, label);
+  if (!ok.length || ok.includes(raw)) return fillVars(raw, all);
+  return fillVars(ok[0]!, all);
+}
+
 export function summerFeel(s: PlayerState, label: string): string {
+  // Local shadow: every pool below still draws once on the full list. 2.26 may display another line.
+  const say = (p: PlayerState, pool: readonly string[], vars?: Record<string, string>) => summerVoice(p, pool, vars, label);
   const t = label.toLowerCase();
   if (/scambio|mosso|ceduto|altra maglia|nome ha girato|voci di scambio|dirigenza ha fatto|piazza nuova|corridoio di voci|scambio, parlato/.test(t)) {
     return (
