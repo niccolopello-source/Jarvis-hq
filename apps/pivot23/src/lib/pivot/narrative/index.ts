@@ -10,7 +10,7 @@
 import { italianTeamPreposition, formatEliminatedIt, formatPlayoffScoreLine } from "../labels";
 import { NBA_TEAMS, EURO_TEAMS } from "../teams";
 import { chromePairs, chromePairsFor, type Lang } from "../i18n";
-import { LEGACY_EN_IT } from "./legacy-it";
+import { LEGACY_EN_IT, LEGACY_JOB_FACE } from "./legacy-it";
 import { EN_PROSE, IT_PROSE } from "./markers";
 import { agreeTeamsEn } from "./agreement";
 import { buildCatalog, translateWith, type Catalog } from "./translate";
@@ -165,6 +165,12 @@ const IT_DISPLAY_FIXES: ReadonlyArray<readonly [RegExp, string | ((...m: string[
   [/Quattro maglie, o più\. (\d+) (squadre|città)\./g, (_m: string, n: string, w: string) => w === "città" ? `${n} città diverse.` : `${n} maglie diverse.`],
   // feel.ts: "Dalla G-League al salto." -> official spelling
   [/\bG-League\b/g, "G League"],
+  // the craft is not a person: display only, the stored line stays
+  [/il mestiere ti guarda dall'alto/g, "la lega ti guarda dall'alto"],
+  [/come il mestiere ti sta attraversando/g, "come il gioco ti sta formando"],
+  // Age-swap trade copy names a direction the engine never checked (either side can be the younger player).
+  [/(.+?) cede gli anni, (.+?) cede il mestiere: (.+?) per (.+?)\./g, "Scambio di ciclo tra $1 e $2: $3 per $4."],
+  [/Giovane per veterano: (.+?) a (.+?), (.+?) a (.+?)\. Due progetti, uno scambio\./g, "Scambio di ciclo: $1 verso $2, $3 verso $4."],
   // story-late.ts: "Fuori Elim. Primo turno 2-4" (Elim. already in last.playoff)
   [/Fuori Elim\. (.+?) (\d+-\d+)/g, (_m: string, round: string, score: string) => formatEliminatedIt(round, score)],
   // leftover stored "Elim. <round> <score>" inside running text
@@ -312,6 +318,8 @@ export function itDisplay(text: string): string {
 /** Stored narrative text -> text in `lang`. Unknown text comes back exactly as stored. */
 export function nx(text: string | null | undefined, lang: Lang): string {
   if (!text) return text ?? "";
+  const faced = lang === "it" ? undefined : LEGACY_JOB_FACE[lang][text];
+  if (faced) return faced;
   if (lang === "es" || lang === "zh") return extraNx(text, lang);
   if (lang === "en") {
     const r = translateWith(enCatalog(), text, IT_PROSE);
