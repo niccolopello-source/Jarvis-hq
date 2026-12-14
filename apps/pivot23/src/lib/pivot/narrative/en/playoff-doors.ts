@@ -85,7 +85,7 @@ export const EN_PLAYOFF_DOORS: Readonly<Record<string, string>> = {
   "Niente urla. I possessi, tenuti.": "No shouting. Possessions, held.",
   "Chiudi un quarto con un gesto piccolo. Pesano più dei trenta punti.": "You close out a quarter with a small gesture. It weighs more than thirty points.",
   "Prendi il loro, anche se costa": "Take their best man, even if it costs you",
-  "Il compito che i giovani non vogliono.": "The job the young guys don't want.",
+  "Il compito che i giovani non vogliono.": "The assignment the young guys don't want.",
   "Il loro migliore ti guarda diverso al terzo quarto. È il rispetto giusto.": "Their best player looks at you differently in the third quarter. It's the right kind of respect.",
   "Un possesso, la voce che hai guadagnato": "One possession, the voice you've earned",
   "Se arriva a te, è perché deve. A quest'età il coraggio è un possesso tenuto, non un urlo.": "If it comes to you, it's because it has to. At this age, courage is a possession held, not a scream.",

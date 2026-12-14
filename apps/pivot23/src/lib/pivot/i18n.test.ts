@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DEMO_LANGS, awardLabel, chromeGaps, demoLang, difficultyFace, msgKeys, t, tf } from "./i18n.ts";
+import { NARRATIVE_EN } from "./narrative/catalog-en.ts";
+import { NARRATIVE_ES } from "./narrative/catalog-es.ts";
+import { NARRATIVE_ZH } from "./narrative/catalog-zh.ts";
+import { loadNarrativeEn, loadNarrativeEs, loadNarrativeZh, nx } from "./narrative/index.ts";
 import { confLabel, dossierPlace, nationLabel, playoffResultLabel, roleLabel, roundLabel } from "./labels.ts";
 
 // Owner decision 2026-11-09 ("PIVOT 23 è sbarcato in Cina"): the selector offers Italian, English, Spanish and
@@ -22,6 +26,58 @@ test("chrome strings exist in Italian, English and Spanish", () => {
   assert.equal(t("saveMiss", "it").includes("$"), false);
   assert.equal(t("saveMiss", "en").includes("$"), false);
   assert.equal(t("saveMiss", "es").includes("$"), false);
+});
+
+test("chrome copy uses basketball terms, not calques (2026-12-13)", async () => {
+  await Promise.all([loadNarrativeEn(), loadNarrativeEs(), loadNarrativeZh()]);
+  assert.equal(t("yearRole", "en"), "Position");
+  assert.equal(t("pendingChoice", "en"), "Choice pending");
+  assert.equal(t("seasonNext", "en"), "Next season");
+  assert.equal(t("resumeSub", "en").includes("The team"), true);
+  assert.equal(t("resumeSub", "en").includes("group"), false);
+  assert.equal(t("sysThreePoint", "en").startsWith("The three-point shot"), true);
+  assert.equal(t("resumeSub", "es").includes("El equipo"), true);
+  assert.equal(t("pendingChoice", "zh"), "还有选择没做");
+  assert.equal(t("leagueSheetEuro", "zh"), "EuroLeague 赛季");
+  const line = "Una stagione intera è un mestiere di gestione. Tu non sei di vetro, e non sei di ferro.";
+  assert.equal(nx(line, "en").includes("job of management"), false);
+  assert.equal(nx(line, "en").includes("managing your body"), true);
+  assert.equal(nx(line, "es").includes("oficio de gestión"), false);
+  assert.equal(nx("Resti professionale.", "zh"), "你保持职业态度。");
+});
+
+test("banned English calques stay out of the narrative catalog", () => {
+  const banned = [/job of management/i, /the profession does/i, /\bthe craft\b/i];
+  const hits: string[] = [];
+  for (const [k, v] of Object.entries(NARRATIVE_EN)) {
+    if (banned.some((re) => re.test(v))) hits.push(`${k.slice(0, 70)} => ${v.slice(0, 70)}`);
+  }
+  assert.deepEqual(hits, []);
+});
+
+test("English narrative no longer says the job; Spanish oficio is only the reviewed idioms", () => {
+  const job = Object.entries(NARRATIVE_EN)
+    .filter(([, v]) => /\bthe job\b/i.test(v))
+    .map(([k]) => k.slice(0, 70));
+  assert.deepEqual(job, []);
+  const kept = new Set([
+    "Una primavera, un rival. {OPP}. El resto es oficio.",
+    "No es hambre. Es oficio, en el momento justo.",
+    "Durar ya es un oficio.",
+    "Identidad defensiva, mitad de la tabla. Un sitio para aprender el oficio.",
+  ]);
+  const oficio = Object.values(NARRATIVE_ES).filter((v) => /\boficio\b/i.test(v) && !kept.has(v));
+  assert.deepEqual(oficio, []);
+});
+
+test("non chiede scuse is not an apology, and Spanish defense chrome is not oficio", () => {
+  const key = "Creare dal palleggio è il mestiere, non l'eccezione. Lo staff non chiede scuse.";
+  assert.equal(NARRATIVE_EN[key], "Creating off the dribble is the role, not the exception. The staff doesn't want excuses.");
+  assert.equal(NARRATIVE_ES[key], "Crear desde el bote es el trabajo, no la excepción. El cuerpo técnico no pide excusas.");
+  assert.equal(NARRATIVE_ZH[key], "运球创造机会是本职，不是例外。教练组不接受借口。");
+  assert.match(t("sysDefense", "es"), /\{v\}/);
+  assert.equal(/oficio/i.test(t("sysDefense", "es")), false);
+  assert.match(t("sysDefense", "es"), /identidad/);
 });
 
 test("award names stay official on every language", () => {
