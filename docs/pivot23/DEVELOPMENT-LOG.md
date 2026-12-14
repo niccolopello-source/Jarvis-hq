@@ -2,6 +2,23 @@
 
 Aggiornato il 14 dicembre 2026. Audit delle 138 frasi con «mestiere», delle PR #172 e #174, e delle nazionalità. Due frasi di scambio e le bandiere dei codici vecchi sono in produzione dalla #193. L'audit linguistico non è chiuso.
 
+
+## Motore 2.26, validato su questo branch, non ancora su main
+
+Il branch è stato allineato a main `0f36104` con un merge, senza rebase forzato. `SAVE_VERSION` 11 e `LIVE_SAVE_VERSION` 2 non cambiano. Le carriere 2.24 tengono `engineVersion` e non leggono il Career State.
+
+Prove su questo branch, semi nuovi, non i set di taratura:
+
+- `engine-226.test.ts`, `legacy-saves.test.ts`, `rng-determinism.test.ts`: 27/27. I quattro hash di resume 2.24 coincidono ancora.
+- 300 carriere per difficoltà, semi `1400000–1400299`, `1401000–1401299`, `1402000–1402299`, `1403000–1403299`, stesso seme su 2.24.0-beta e 2.26.0-beta. `playCareerSim`, ruolo a rotazione, percorso NCAA/Europa/G League, draft casuale. Tempo 59 s.
+  - Picco medio 2.26 meno 2.24: Esordio +0,19, Pro −0,08, All-Star −0,44, Leggenda −0,34.
+  - Stagioni con picco salvato ≥ potenziale+3: 2.24 è 0, perché il tetto è potenziale+1,4. 2.26: 14,0% / 11,7% / 9,0% / 11,3%. Il 14% di Esordio su 300 è rumore: su altri 1.000 semi `1500000–1500999` Esordio è 9,1% (intervallo 95% 7,3–10,9). Unito ai 300, 133/1300 = 10,2%.
+  - Sesto uomo insieme ad All-Star o All-NBA Third: 2.24 ha 1 / 8 / 30 / 39 casi. 2.26 ne ha zero.
+  - MVP a carriera: Esordio 22,7%→27,7%, Pro 7,7%→10,3%, All-Star 3,7%→6,3%, Leggenda 6,3%→3,7% (la leva −2,5).
+  - Salti di overall sopra 6, età sopra 36, picco sotto una stagione già giocata: zero in tutto il campione.
+- La #174 non entra in questo merge. La durabilità più larga cambia il numero pescato, anche se la chiamata resta una.
+- L'e2e `career-doors-hybrid` chiedeva che il seme 4242 finisse in EuroLega. Su 2.24 lo è; su 2.26 è NBA. Non è un invariante: EuroLega resta nel campione (9 semi su 1–80). Il fixture ora usa il seme 9, che su 2.26 è EuroLega e ha classifica, premi e campione. Il test locale delle due leghe è passato.
+
 ## In produzione
 
 - `b5e4b2d` — merge della [#193](https://github.com/niccolopello-source/Jarvis-hq/pull/193). I check richiesti sul head `5d1b2ea` erano verdi prima del merge (tre e2e, 13m41s / 13m43s / 14m13s, e tre controlli statistici). Deployment produzione `dpl_CkYfy1mtcDnCDJ7HHniyS4xfaE9t`, READY. Smoke su pivot23.com, HTML `last-modified` Mon, 14 Dec 2026 00:25:16 GMT. `index-Dahj7rZV.js` ha «Scambio di ciclo tra» e «Scambio di ciclo:», e ancora le chiavi «cede il mestiere» e «Giovane per veterano». `catalog-en-CibCKIMA.js` ha «swap cycles» e «A cycle swap», zero «gives up youth». `catalog-es-aaqhLGAP.js` ha «cierran un ciclo», zero «juventud». `catalog-zh-BUzt4S2X.js` ha «完成一轮交换», zero «送出年轻». La mappa `ITA` / `ESP` / `NGR` è nel bundle. `data-door` e `setPointerCapture` ancora due.
@@ -67,9 +84,9 @@ Le CPU non hanno nazionalità. `makeStar` chiama `newName`: `pick(FIRST)` e `pic
 
 Soluzione che non si implementa qui, perché è una decisione di prodotto e non un bug: non si tocca `newName`. Se un giorno una CPU deve avere una bandiera, la si deriva a schermo dal nome già pescato, con una tabella pura, senza campo nuovo nel salvataggio e senza una chiamata RNG in più. I nomi già salvati restano. Non si riassegna la nazionalità del giocatore.
 
-## Motore 2.26, ancora no
+## Motore 2.26, stato prima di questa validazione
 
-`git merge-tree` di oggi: sia [#172](https://github.com/niccolopello-source/Jarvis-hq/pull/172) (head `1ec6b73`) sia [#174](https://github.com/niccolopello-source/Jarvis-hq/pull/174) (head `987d69a`, impilata sulla #172) si applicano sul main `a0dbdf1` senza conflitti di testo. Non è un permesso di unire. Il testo della #172 dice ancora di non unire senza l'approvazione esplicita di Pello. Il merge attiverebbe `ENGINE_VERSION` 2.26.0-beta e `TUNING.engine226` per le carriere nuove.
+La sezione in cima sostituisce questo blocco. Qui resta il quadro di allora: #172 head `1ec6b73`, #174 head `987d69a`, merge-base `ffb6517`. Il sì per provare la 2.26 è arrivato dopo. La #174 resta fuori.
 
 - Dietro/avanti rispetto a main: 24 / 10. Merge-base `ffb6517`. `SAVE_VERSION` 11. `LIVE_SAVE_VERSION` 2. Il campo `cs?` è additivo.
 - Cosa cambia, solo se `engineVersion >= 2.26.0`: Career State (morale di scelta, tetto per difficoltà, `liftSoft`), Sesto Uomo escluso se c'è All-Star o All-NBA Third nella stessa stagione, MVP Leggenda −2,5. I termini morale/fiducia della 2.25 si spengono per non contarli due volte.
@@ -90,5 +107,5 @@ Non è emerso un crash di onboarding, un buco nel draft o un errore di salvatagg
 
 1. Le altre 124 frasi con «mestiere» (79 naturali, 45 rigide) non si toccano se non diventano false. Le chiavi non si rinominano.
 2. I nomi delle CPU restano il pool unico. Una bandiera derivata dal nome è una decisione, non un ritocco del RNG.
-3. Non aprire il motore 2.26 senza il sì esplicito e senza la batteria sul main di quel momento.
+3. La #174 resta ferma finché la #172 non è in produzione e la durabilità non ha una misura sua.
 4. Nessuna candidatura, nessuna spesa. Code & Create 2027 è nel tracker. I Webby del 18 dicembre 2026 sono a pagamento.
