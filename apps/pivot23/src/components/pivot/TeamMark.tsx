@@ -1,5 +1,6 @@
 
 import { useEffect, useId, useRef } from "react";
+import { canonicalNation } from "@/lib/pivot/labels";
 import { isUnsigned } from "@/lib/pivot/teams";
 import type { Team } from "@/lib/pivot/types";
 
@@ -488,6 +489,7 @@ export function TeamLabel({
 /** Bandiera geometrica della nazione scelta. Non emoji, non etichetta di difficoltà. */
 export function FlagMark({ nation, size = 22 }: { nation: string; size?: number }) {
   const uid = useId().replace(/:/g, "");
+  const id = canonicalNation(nation);
   const w = size * 1.5;
   const h = size;
   const r = Math.max(2, size * 0.16);
@@ -498,13 +500,13 @@ export function FlagMark({ nation, size = 22 }: { nation: string; size?: number 
       viewBox="0 0 24 16"
       className="flag-mark"
       role="img"
-      aria-label={nation}
+      aria-label={id}
     >
-      <title>{nation}</title>
+      <title>{id}</title>
       <clipPath id={`fg-${uid}`}>
         <rect x="0.35" y="0.35" width="23.3" height="15.3" rx={r} />
       </clipPath>
-      <g clipPath={`url(#fg-${uid})`}>{flagArt(nation)}</g>
+      <g clipPath={`url(#fg-${uid})`}>{flagArt(id)}</g>
       <rect
         x="0.35"
         y="0.35"

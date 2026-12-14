@@ -75,9 +75,19 @@ const NATION_ZH: Record<string, string> = {
   USA: "美国", Canada: "加拿大", Brasile: "巴西", Argentina: "阿根廷", Australia: "澳大利亚", Nigeria: "尼日利亚",
 };
 
+/** Old saves stored ISO-like codes. The screen uses the stable Italian id. The stored value is not rewritten. */
+const LEGACY_NATION: Record<string, string> = {
+  ITA: "Italia", ESP: "Spagna", FRA: "Francia", SRB: "Serbia", GRE: "Grecia", LTU: "Lituania",
+  GER: "Germania", SLO: "Slovenia", CRO: "Croazia", TUR: "Turchia", LAT: "Lettonia", GEO: "Georgia",
+  CAN: "Canada", BRA: "Brasile", ARG: "Argentina", AUS: "Australia", NGR: "Nigeria",
+};
+
+export function canonicalNation(id: string): string {
+  return LEGACY_NATION[id] ?? id;
+}
+
 export function nationLabel(id: string, lang: UiLang): string {
-  const codes: Record<string,string> = { ITA:"Italia", ESP:"Spagna", FRA:"Francia", SRB:"Serbia", GRE:"Grecia", LTU:"Lituania", GER:"Germania", SLO:"Slovenia", CRO:"Croazia", TUR:"Turchia", LAT:"Lettonia", GEO:"Georgia", CAN:"Canada", BRA:"Brasile", ARG:"Argentina", AUS:"Australia", NGR:"Nigeria" };
-  const name = codes[id] ?? id;
+  const name = canonicalNation(id);
   if (lang === "es") return NATION_ES[name] ?? NATION_EN[name] ?? name;
   if (lang === "zh") return NATION_ZH[name] ?? NATION_EN[name] ?? name;
   return lang === "en" ? NATION_EN[name] ?? name : name === "USA" ? "Stati Uniti" : name;

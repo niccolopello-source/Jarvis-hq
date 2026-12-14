@@ -15,7 +15,10 @@ import { LEGACY_EN_IT, LEGACY_JOB_FACE } from "./legacy-it.ts";
 import { EN_PROSE, IT_PROSE } from "./markers.ts";
 import { NOT_PROSE } from "./not-prose.ts";
 import { LEGACY_PRIOR_EN, legacyPitchEn, legacyProcEn } from "./__fixtures__/legacy-en.ts";
+import { EN_WORLD } from "./en/world.ts";
+import { ES_WORLD } from "./es/world.ts";
 import { ZH_FEEL } from "./zh/feel.ts";
+import { ZH_WORLD } from "./zh/world.ts";
 
 /* Measured, not estimated: every number below is counted on the real sources and real careers. */
 
@@ -178,6 +181,31 @@ test("legacy job lines stay stored as keys and do not say the job on screen", ()
   const watched = "Hai {AGE} anni e il mestiere ti guarda dall'alto. Tu rispondi coi possessi, non con le interviste.";
   assert.equal(ZH_FEEL[watched], "你{AGE}岁了，联盟居高临下地看着你。你用回合回应，而不是采访。");
   assert.equal(ZH_FEEL[watched].includes("职业"), false);
+});
+
+test("age-swap trade lines do not assign youth to a side the engine never checked", () => {
+  const ageKey = "{FROM} cede gli anni, {TO} cede il mestiere: {A} per {B}.";
+  const youngKey = "Giovane per veterano: {A} a {TO}, {B} a {FROM}. Due progetti, uno scambio.";
+  assert.equal(ageKey in EN_WORLD, true);
+  assert.equal(youngKey in EN_WORLD, true);
+  assert.equal(EN_WORLD[ageKey], "{FROM} and {TO} swap cycles: {A} for {B}.");
+  assert.equal(EN_WORLD[youngKey], "A cycle swap: {A} to {TO}, {B} to {FROM}.");
+  assert.equal(ES_WORLD[ageKey], "{FROM} y {TO} cierran un ciclo: {A} por {B}.");
+  assert.equal(ES_WORLD[youngKey], "Cambio de ciclo: {A} a {TO}, {B} a {FROM}.");
+  assert.equal(ZH_WORLD[ageKey], "{FROM}与{TO}完成一轮交换：{A}换{B}。");
+  assert.equal(ZH_WORLD[youngKey], "一轮交换：{A}去{TO}，{B}去{FROM}。");
+  const olderLeaves = "BOS cede gli anni, MIA cede il mestiere: Malik Crowe per Asher Quinn.";
+  const youngerLeaves = "MIA cede gli anni, BOS cede il mestiere: Asher Quinn per Malik Crowe.";
+  assert.equal(nx(olderLeaves, "it"), "Scambio di ciclo tra BOS e MIA: Malik Crowe per Asher Quinn.");
+  assert.equal(nx(youngerLeaves, "it"), "Scambio di ciclo tra MIA e BOS: Asher Quinn per Malik Crowe.");
+  assert.equal(nx(olderLeaves, "en"), "BOS and MIA swap cycles: Malik Crowe for Asher Quinn.");
+  assert.equal(nx(youngerLeaves, "en"), "MIA and BOS swap cycles: Asher Quinn for Malik Crowe.");
+  const chip = "Giovane per veterano: Malik Crowe a MIA, Asher Quinn a BOS. Due progetti, uno scambio.";
+  assert.equal(nx(chip, "it"), "Scambio di ciclo: Malik Crowe verso MIA, Asher Quinn verso BOS.");
+  assert.equal(nx(chip, "en"), "A cycle swap: Malik Crowe to MIA, Asher Quinn to BOS.");
+  for (const text of [olderLeaves, youngerLeaves, chip]) {
+    assert.equal(/youth|veteran|juventud|经验|年轻/.test(nx(text, "en") + nx(text, "it")), false);
+  }
 });
 
 test("stored chrome strings follow the language both ways", () => {
