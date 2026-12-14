@@ -7,13 +7,17 @@ Aggiornato il 14 dicembre 2026. Il motore 2.26 è in produzione dalla #172. L'au
 
 Semi nuovi `1600000–1600999`, 1.000 carriere Esordio, percorso a rotazione, draft casuale. Picco salvato ≥ potenziale+3: 102/1000 = 10,2% (intervallo 95% 8,3–12,1). Età sopra 36: zero. Salti di overall sopra 6: zero. Il bordo 7,3% del campione precedente non si ripete. Il motore non si ritocca per quel bordo.
 
-## Testo 2.26, su questo branch, non ancora in produzione
+## Testo 2.26, in produzione
 
 Dalla #174, solo due pezzi. Nessuna leva di durabilità, nessun filtro dell'estate, nessuna porta playoff nuova.
 
 - Una serie persa scrive il punteggio dal nostro lato (`1-4`). Quattro frasi in cui l'avversario è il soggetto di quel punteggio («$OPP passa $SCORE») escono dal pozzo delle carriere 2.26. Restano nel pozzo delle carriere vecchie. Non si aggiunge una frase: le altre 13 sono già nei cataloghi.
 - Due o più Sixth Man, o una finale, non chiudono più come «Carriera in ombra» se il punteggio era quello. I verdetti usati esistono già.
 - 120 carriere, 30 per difficoltà, semi `1700000` e seguenti: picco, overall, potenziale, età, premi, partite, lega e stato RNG identici al main. I verdetti di quel campione non si sono mossi. Il caso sintetico del test sì.
+
+
+
+Il merge è `e2a3935`, pull request [#196](https://github.com/niccolopello-source/Jarvis-hq/pull/196), head `32d1ffb`. I check richiesti erano verdi: tre e2e (14m3s, 13m47s, 13m37s) e tre batterie statistiche (8m55s, 6m8s, 5m50s). Deployment `dpl_Dp6d3G8JGFv21PH92orXr2WNZDCv`, READY. Smoke su pivot23.com, HTML `last-modified` Mon, 14 Dec 2026 16:16:02 GMT, cache MISS. `index-CuihpQVJ.js` contiene il filtro `passa|chiude|va avanti`. `narrative-D8pKEBff.js` è lo stesso hash della #172. `setPointerCapture` e `data-door` ancora due. `2.26.0-beta` ancora una volta.
 
 ## Motore 2.26, in produzione
 
