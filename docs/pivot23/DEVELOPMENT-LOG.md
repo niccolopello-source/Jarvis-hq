@@ -1,6 +1,6 @@
 # PIVOT 23 — registro di sviluppo
 
-Aggiornato il 14 dicembre 2026. Il motore 2.26 è in produzione dalla #172. L'audit linguistico non è chiuso. La #174 non è unita e non si unisce intera. New York e New Orleans non diventano più «Novità».
+Aggiornato il 15 dicembre 2026. Il motore 2.26 è in produzione dalla #172. L'audit linguistico non è chiuso. La #174 non è unita e non si unisce intera. New York e New Orleans non diventano più «Novità».
 
 ## Scheda di fine carriera
 
@@ -8,6 +8,8 @@ Due difetti di lettura. Nessun redesign, nessuna stella, nessun cambio di motore
 
 - Un nome di 32 caratteri senza spazi veniva tagliato: la scheda ha `overflow: hidden` e il nome non andava a capo. Ora il nome e la riga sotto vanno a capo.
 - In cinese l'archivio scriveva `3 个冠军` con uno spazio, e l'età di fine carriera `19–36 岁`. Il classificatore si attacca al numero, come già fa `countWord`. Italiano, inglese e spagnolo tengono lo spazio.
+
+Il merge è `318cc34`, pull request [#202](https://github.com/niccolopello-source/Jarvis-hq/pull/202), head `0547340`. I check richiesti erano verdi: e2e 13m47s, 14m48s e 14m20s, statistica 6m13s, 6m7s e 5m55s. Deployment `dpl_BS3nuvv2Xb3tjmfb728Aj9Yj1hQN`, READY. Smoke su pivot23.com, HTML `last-modified` Tue, 15 Dec 2026 10:36:18 GMT. `index-CY_JXWxD.js` ha il lookbehind nuovo, `passa|chiude|va avanti`, `setPointerCapture` due, `data-door` due, `2.26.0-beta` e «Scambio di ciclo» due. `index-BwJ0jqkH.css` ha `overflow-wrap:anywhere` su `.result-name` e `.result-span`. `narrative-DNhwek5y.js` è lo stesso hash della #200.
 
 ## Estate 2.26, separata dalla #174
 
