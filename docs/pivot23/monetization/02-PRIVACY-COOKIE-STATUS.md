@@ -7,13 +7,13 @@ Bozze in `docs/pivot23/legal/` (PR #98, unita in main da Pello il 2026-10-15, co
 ## Campi mancanti / Missing fields
 | Campo | Dove | Chi |
 |---|---|---|
-| `[TITOLARE]` (nome/ragione sociale del titolare) | PRIVACY-POLICY it/en, COOKIE-POLICY it/en | Pello |
-| `[INDIRIZZO]` | idem | Pello |
-| `[EMAIL CONTATTO]` | idem (8 occorrenze) | Pello |
+| `[TITOLARE]` | Bozza privacy/cookie, 12 dicembre 2026: Niccolò Pello. Non sul sito. | Pello |
+| `[INDIRIZZO]` | Bozza, 12 dicembre 2026: Via del Mass 6, 31049 Valdobbiadene (TV). Non sul sito. | Pello |
+| `[EMAIL CONTATTO]` | Bozza, 12 dicembre 2026: pivot23.marketing@gmail.com. Non sul sito. | Pello |
 | `[DATA]` / `[DATE]` (data di efficacia) | it/en | Pello + legale |
 | `[DURATA]` / `[DURATION]` (conservazione) | it/en | legale |
 | `[POSIZIONE NEL SITO — DA DEFINIRE]` / `[LOCATION — TBD]` link "Preferenze cookie" | COOKIE-POLICY | Pello |
 | Posizione della frase "nessun tracciamento" (non trovata nel codice) | IN-GAME-TRACKING-COPY.md | Pello/Lucille |
 | Minori < 14 (art. 2-quinquies), base giuridica, elenco cookie Google effettivi (dalla preview) | tutte | legale |
 
-Non inserire questi dati nel repository finché Pello non decide dove pubblicarli.
+Pello ha indicato titolare, indirizzo ed email il 12 dicembre 2026 per la sola bozza nel repository. Non pubblicare questi testi sul sito finché un legale non li ha rivisti.
