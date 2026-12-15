@@ -816,11 +816,13 @@ body,
   font-size: 22px;
   letter-spacing: -0.04em;
   margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 .result-span {
   font-size: 13px;
   color: var(--color-muted);
   margin: 6px 0 10px;
+  overflow-wrap: anywhere;
 }
 .result-close {
   font-size: 15px;

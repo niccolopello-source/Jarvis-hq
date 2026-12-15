@@ -70,6 +70,11 @@ export function seasonCountLabel(count: number, lang: Lang = "it"): string {
   return `${n} ${word}`;
 }
 
+/** "19–36 anni" / "19–36 years". Chinese measure word 岁 attaches to the range, no space. */
+export function ageSpanLabel(start: number, end: number, years: string, lang: Lang): string {
+  return lang === "zh" ? `${start}–${end}${years}` : `${start}–${end} ${years}`;
+}
+
 export function formatCareerTotal(value: number, lang: Lang): string {
   const locale = LOCALES[lang] ?? LOCALES.it;
   const rounded = Math.round(value);
