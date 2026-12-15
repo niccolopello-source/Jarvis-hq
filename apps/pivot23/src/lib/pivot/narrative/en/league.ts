@@ -1,5 +1,7 @@
 /* English narrative for league. Key: Italian source text (see ../key.ts). */
 export const EN_LEAGUE: Readonly<Record<string, string>> = {
+  // League leaders tile (league.ts stat id "VITTORIE"): all-caps, so the extractor skips it (review 2026-12-06).
+  VITTORIE: "WINS",
   "{0} punti, {1} vittorie": "{0} points, {1} wins",
   "{0} punti, {1}-{2}": "{0} points, {1}-{2}",
   "Miglior difesa, {0} punti subiti": "Best defense, {0} points allowed",
