@@ -15,6 +15,7 @@ import {
   consequenceSchedule,
   formatCareerTotal,
   seasonCountLabel,
+  ageSpanLabel,
   getSeasonDisplayLabel,
   isGenuineFinalsRound,
   isHighStakesPresentation,
@@ -100,6 +101,13 @@ test("one season is singular", () => {
   assert.equal(seasonCountLabel(2), "2 stagioni");
   assert.equal(seasonCountLabel(1, "en"), "1 season");
   assert.equal(seasonCountLabel(2, "en"), "2 seasons");
+});
+
+test("an age range keeps a space except before the Chinese measure word", () => {
+  assert.equal(ageSpanLabel(19, 36, "anni", "it"), "19–36 anni");
+  assert.equal(ageSpanLabel(19, 36, "years", "en"), "19–36 years");
+  assert.equal(ageSpanLabel(19, 36, "años", "es"), "19–36 años");
+  assert.equal(ageSpanLabel(19, 36, "岁", "zh"), "19–36岁");
 });
 
 test("gold is only the real championship rounds and MVP cards", () => {

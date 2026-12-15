@@ -2,6 +2,13 @@
 
 Aggiornato il 14 dicembre 2026. Il motore 2.26 è in produzione dalla #172. L'audit linguistico non è chiuso. La #174 non è unita e non si unisce intera. New York e New Orleans non diventano più «Novità».
 
+## Scheda di fine carriera
+
+Due difetti di lettura. Nessun redesign, nessuna stella, nessun cambio di motore.
+
+- Un nome di 32 caratteri senza spazi veniva tagliato: la scheda ha `overflow: hidden` e il nome non andava a capo. Ora il nome e la riga sotto vanno a capo.
+- In cinese l'archivio scriveva `3 个冠军` con uno spazio, e l'età di fine carriera `19–36 岁`. Il classificatore si attacca al numero, come già fa `countWord`. Italiano, inglese e spagnolo tengono lo spazio.
+
 ## Estate 2.26, separata dalla #174
 
 Il confronto `5f87874...c3edb79` è ancora un pacchetto: durabilità, porte playoff, filtro dell'estate, e i testi di serie e verdetto già entrati con la #196. Si tiene solo l'estate, e solo in una forma che non aggiunge un tiro.

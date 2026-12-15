@@ -4,7 +4,7 @@ import { Component, memo, useEffect, useLayoutEffect, useMemo, useRef, useState,
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { LeaguePanel, PersonalAwards, TeamDossier } from "@/components/pivot/LeaguePanel";
 import { CourtMark, FlagMark, TeamCrest, TeamMark } from "@/components/pivot/TeamMark";
-import { CAREER_NAME_MAX, careerName, chipsFromFx, chipsFromSnapshot, consequenceSchedule, endSentence, formatCareerTotal, getSeasonDisplayLabel, tidyText, isGenuineFinalsRound, isHighStakesPresentation, NBA_FINALS_LABEL, seasonCountLabel } from "@/components/pivot/presentation";
+import { CAREER_NAME_MAX, careerName, chipsFromFx, chipsFromSnapshot, consequenceSchedule, endSentence, formatCareerTotal, getSeasonDisplayLabel, tidyText, isGenuineFinalsRound, isHighStakesPresentation, NBA_FINALS_LABEL, seasonCountLabel, ageSpanLabel } from "@/components/pivot/presentation";
 import { MiniGuide } from "@/components/pivot/Guide";
 import { InstagramLink } from "@/components/pivot/InstagramLink";
 import { SoonSocials } from "@/components/pivot/SoonSocials";
@@ -2694,7 +2694,7 @@ function ResultView({
           {player.name} · N.{player.number}
         </div>
         <div className="result-span">
-          {roleLabel(player.role, lang)} · {p.startAge}–{p.endAge} {t("years", lang)} · {seasonCountLabel(p.seasons, lang)} · {t("peak", lang)} {displayedPeak(player.seasonHistory, p.peak)}
+          {roleLabel(player.role, lang)} · {ageSpanLabel(p.startAge, p.endAge, t("years", lang), lang)} · {seasonCountLabel(p.seasons, lang)} · {t("peak", lang)} {displayedPeak(player.seasonHistory, p.peak)}
         </div>
         <div className={`hof-seal ${hof}`}>{t(hof === "hall" ? "hofHall" : hof === "borderline" ? "hofBorder" : "hofOut", lang)}</div>
         <p className="result-close">{nx(v.closing, lang)}</p>
@@ -2803,7 +2803,7 @@ function ArchiveView({
               : seasonCountLabel(c.seasons, lang)}
             {" · "}
             {roleLabel(c.role, lang)} · {nx(c.verdict, lang)}
-            {c.titles ? ` · ${c.titles} ${t(c.titles === 1 ? "titleOne" : "titleMany", lang)}` : ""}
+            {c.titles ? ` · ${countWord(c.titles, t(c.titles === 1 ? "titleOne" : "titleMany", lang), lang)}` : ""}
             {c.difficulty ? ` · ${difficultyFace(c.difficulty, lang).label}` : ""}
             {c.simulated ? " · sim" : ""}
             {archiveIssues(c).length ? ` · ⚠ ${t("archiveIntegrityFlag", lang)}` : ""}
