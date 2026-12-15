@@ -1,0 +1,53 @@
+/*
+ * Visual polish, 10 Dec 2026 (Lucille). Small, display-only CSS fixes found in a 320/375/390/768/1280 sweep
+ * (IT, EN, ES, ZH, light and dark). Nothing here touches game state, engine or saves.
+ * Kept in its own file, imported once from styles.css, so it does not collide with the open feedback,
+ * legacy and text-fit work. Selectors carry a .pivot-app / ID prefix because the base rules are unlayered
+ * and load after this file.
+ */
+
+/* F3 · How-to-play sheet: the step dots touched the last line of text and the "01 / 04" kicker touched the
+   paragraph. */
+.guide-sheet .guide-body > .guide-kicker {
+  margin-bottom: 6px;
+}
+.guide-sheet .guide-body > .guide-pips {
+  margin: 14px 0 0;
+}
+
+/* F4 · The base rule .pivot-app h2 { margin: 0 } outranks .page-title, so the heading sat flush against what
+   follows: «Archivio» touched the first career card and the setup title touched its description. */
+.pivot-app h2.page-title + .archive-card {
+  margin-top: 10px;
+}
+.pivot-app #setup-title {
+  margin-bottom: 8px;
+}
+
+/* F6 · Home language chips: at 320 px 中文 wrapped alone onto a second row. Tighter padding keeps four chips on one row;
+   360 px and up are unchanged. */
+@media (max-width: 359px) {
+  .pivot-app .lang-btn {
+    padding-inline: 10px;
+  }
+}
+
+/* F7 · Dark mode: the red kicker on a tinted card reached only 3.4:1 (WCAG AA needs 4.5:1 for 11 px text).
+   A lighter red on dark keeps the brand hue and passes. Light mode is unchanged (#E10600 stays). */
+@media (prefers-color-scheme: dark) {
+  .pivot-app .title-kicker {
+    color: color-mix(in oklab, var(--color-court) 60%, white);
+  }
+}
+
+/* F8 · Vita tab at 320 px: in ZH the three career totals broke inside the number ("11,45 / 4"). Slightly
+   tighter tile padding and type keep each number on one line; 360 px and up are unchanged. */
+@media (max-width: 359px) {
+  .pivot-app .grid-cols-3 > .bg-panel > .font-display.text-wood {
+    font-size: 20px;
+    white-space: nowrap;
+  }
+  .pivot-app .grid-cols-3 > .bg-panel.p-3 {
+    padding-inline: 6px;
+  }
+}
