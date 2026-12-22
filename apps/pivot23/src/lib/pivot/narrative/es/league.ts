@@ -1,5 +1,7 @@
 /* Spanish narrative for league. Key: Italian source text (see ../key.ts). NOT reviewed by a native speaker (2026-11-09). Missing keys fall back to English. */
 export const ES_LEAGUE: Readonly<Record<string, string>> = {
+  // League leaders tile (league.ts stat id "VITTORIE"): all-caps, so the extractor skips it (review 2026-12-06).
+  VITTORIE: "VICTORIAS",
   "{0} punti, {1}-{2}": "{0} puntos, {1}-{2}",
   "Il salto di qualità della stagione": "El gran salto de la temporada",
   "Dalla panchina, {0} punti": "Desde el banquillo, {0} puntos",

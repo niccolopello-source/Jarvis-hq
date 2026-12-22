@@ -175,7 +175,7 @@ export function LegacyReportView({ report, uid }: { report: LegacyReport; uid: s
       <Section title={lt("story", lang)} id={`${uid}-story`}>
         {narrativeOf(r, lang).map((s) => <p key={s} className="lr-story">{s}</p>)}
         {r.bust ? <p className="lr-story" data-bust>{lt("bust", lang)}</p> : null}
-        <p className="lr-story lr-close">{nx(r.closing, lang)}</p>
+        {/* The closing line is already shown right above the report (result header, archive): not repeated here. */}
       </Section>
       <Section title={lt("identity", lang)} id={`${uid}-id`}>
         <Facts

@@ -1,5 +1,7 @@
 /* Simplified Chinese (zh-CN) narrative for league. Key: Italian source text (see ../key.ts). NOT reviewed by a native speaker (2026-11-09). Missing keys fall back to English. */
 export const ZH_LEAGUE: Readonly<Record<string, string>> = {
+  // League leaders tile (league.ts stat id "VITTORIE"): all-caps, so the extractor skips it (review 2026-12-06).
+  VITTORIE: "胜场",
   "{0} punti, {1}-{2}": "{0}分，{1}-{2}",
   "Il salto di qualità della stagione": "本赛季最大的进步",
   "Dalla panchina, {0} punti": "替补出场，{0}分",
