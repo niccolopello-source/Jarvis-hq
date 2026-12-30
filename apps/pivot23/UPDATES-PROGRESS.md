@@ -35,6 +35,7 @@
 - Palette refinement notes (Torino red anchor)
 - Analysis summary and resolution status
 - Final status document
+- PR summary
 - Integration docs and critical restore notes (one-step git checkout)
 - Branch ready status
 - New components exported from UI index
