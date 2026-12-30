@@ -6,6 +6,7 @@
 import { storySeed, seededPick } from "./story-seed";
 import { INTRO_FLAVOR, AWARD_LINES, RETIREMENT_LINES, DIFFICULTY_FLAVOR } from "./narrative-pools";
 import { nationalityLine } from "./nationality-flavor";
+import { roleLine } from "./role-flavor";
 import type { CareerCard } from "./card";
 
 export function uniqueCardNarrative(card: CareerCard & {
@@ -25,6 +26,7 @@ export function uniqueCardNarrative(card: CareerCard & {
   const close = seededPick(RETIREMENT_LINES, seed + 13);
   const difficultyLine = DIFFICULTY_FLAVOR[card.difficulty]?.[seed % 2] ?? "";
   const natLine = nationalityLine(card.nationality, seed + 7);
+  const rLine = roleLine(card.role, seed + 11);
   const awardLine = card.mvps > 0 || card.championships > 0
     ? seededPick(AWARD_LINES, seed + 29)
     : "";
@@ -32,6 +34,7 @@ export function uniqueCardNarrative(card: CareerCard & {
   const parts = [
     intro,
     natLine,
+    rLine,
     difficultyLine,
     `${card.seasons} stagioni, picco ${card.peakOverall}.`,
     awardLine,
