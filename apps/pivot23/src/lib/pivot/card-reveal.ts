@@ -1,8 +1,9 @@
 /**
  * Lightweight helper for revealing a Career Card with unique narrative
- * and optional award glow. Performance-friendly.
+ * and optional award glow. Performance-friendly and reduced-motion aware.
  */
 import { uniqueCardNarrative } from "./card-narrative";
+import { awardGlowClass } from "./reduced-motion";
 import type { CareerCard } from "./card";
 
 export function prepareCardReveal(card: CareerCard & {
@@ -15,6 +16,6 @@ export function prepareCardReveal(card: CareerCard & {
   return {
     narrative,
     hasAward,
-    className: hasAward ? "has-award" : "",
+    className: awardGlowClass(hasAward),
   };
 }
