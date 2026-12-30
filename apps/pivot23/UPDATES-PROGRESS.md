@@ -4,7 +4,9 @@
 
 - Rotating Balun Speed banner for desktop right rail (`BalunBanner.tsx` + integration)
   - UTM tracking + impression/click helpers (`banner-tracking.ts`)
+  - Image placement notes
 - Base feedback/rating schema (`feedback.ts`) + `RatingStars` component
+- Career-end rating persistence helper (`career-end-rating.ts`)
 - Extra nationalities prepared (`nationalities-extra.ts` + `merge-nationalities.ts`)
 - CSS notes + `JerseyNumber` component for matching the logo "23" font
 - Procedural story uniqueness seed helper (`story-seed.ts`)
