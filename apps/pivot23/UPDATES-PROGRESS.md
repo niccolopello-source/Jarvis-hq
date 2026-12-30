@@ -26,6 +26,7 @@
 - Performance notes (keep effects light)
 - i18n review and expansion notes
 - Palette refinement notes (Torino red anchor)
+- Analysis summary and resolution status
 - Integration docs and critical restore notes
 - New components exported from UI index
 - Running questions log
