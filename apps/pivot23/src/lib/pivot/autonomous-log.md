@@ -15,6 +15,7 @@ Latest additions:
 - Practical wiring checklist
 - Lightweight award particle stub (ready for future expansion)
 - Final status document
+- PR summary
 
 Critical item remains: restore data.ts from main (one-step git checkout).
 All other work is independent and ready for incremental wiring.
