@@ -1,0 +1,51 @@
+/**
+ * Extra nationalities to merge into NATIONALITIES in data.ts.
+ * Add these + corresponding NAT_ADJECTIVE entries.
+ */
+export const EXTRA_NATIONALITIES = [
+  { id: "Portogallo", label: "Portogallo", region: "Europa" },
+  { id: "Polonia", label: "Polonia", region: "Europa" },
+  { id: "Rep. Ceca", label: "Rep. Ceca", region: "Europa" },
+  { id: "Ungheria", label: "Ungheria", region: "Europa" },
+  { id: "Romania", label: "Romania", region: "Europa" },
+  { id: "Svezia", label: "Svezia", region: "Europa" },
+  { id: "Finlandia", label: "Finlandia", region: "Europa" },
+  { id: "Danimarca", label: "Danimarca", region: "Europa" },
+  { id: "Belgio", label: "Belgio", region: "Europa" },
+  { id: "Paesi Bassi", label: "Paesi Bassi", region: "Europa" },
+  { id: "Svizzera", label: "Svizzera", region: "Europa" },
+  { id: "Austria", label: "Austria", region: "Europa" },
+  { id: "Regno Unito", label: "Regno Unito", region: "Europa" },
+  { id: "Irlanda", label: "Irlanda", region: "Europa" },
+  { id: "Giappone", label: "Giappone", region: "Mondo" },
+  { id: "Cina", label: "Cina", region: "Mondo" },
+  { id: "Corea del Sud", label: "Corea del Sud", region: "Mondo" },
+  { id: "Filippine", label: "Filippine", region: "Mondo" },
+  { id: "Senegal", label: "Senegal", region: "Mondo" },
+  { id: "Angola", label: "Angola", region: "Mondo" },
+  { id: "Messico", label: "Messico", region: "Americhe" },
+];
+
+export const EXTRA_NAT_ADJECTIVE: Record<string, string> = {
+  Portogallo: "portoghese",
+  Polonia: "polacca",
+  "Rep. Ceca": "ceca",
+  Ungheria: "ungherese",
+  Romania: "rumena",
+  Svezia: "svedese",
+  Finlandia: "finlandese",
+  Danimarca: "danese",
+  Belgio: "belga",
+  "Paesi Bassi": "olandese",
+  Svizzera: "svizzera",
+  Austria: "austriaca",
+  "Regno Unito": "britannica",
+  Irlanda: "irlandese",
+  Giappone: "giapponese",
+  Cina: "cinese",
+  "Corea del Sud": "sudcoreana",
+  Filippine: "filippina",
+  Senegal: "senegalese",
+  Angola: "angolana",
+  Messico: "messicana",
+};
