@@ -45,10 +45,28 @@ export const RETIREMENT_LINES = [
   "L'ultima partita è stata silenziosa. Poi è arrivato l'applauso.",
 ];
 
+/** Aligned to real DifficultyId from difficulty.ts */
 export const DIFFICULTY_FLAVOR: Record<string, string[]> = {
-  rookie: ["Tutto sembrava più grande del previsto.", "Ogni possesso era una lezione."],
-  pro: ["Il ritmo era quello che conosceva. Doveva solo reggerlo.", "Niente regali."],
-  legend: ["Ogni errore costava caro.", "Il parquet non perdonava."],
+  esordio: [
+    "Tutto sembrava più grande del previsto.",
+    "Ogni possesso era una lezione.",
+    "Il parquet lo insegnava piano, ma insegnava.",
+  ],
+  pro: [
+    "Il ritmo era quello che conosceva. Doveva solo reggerlo.",
+    "Niente regali.",
+    "Il mestiere si imparava possessione dopo possesso.",
+  ],
+  allstar: [
+    "Ogni errore costava caro.",
+    "Il parquet non perdonava.",
+    "I minuti si guadagnavano, non si chiedevano.",
+  ],
+  leggenda: [
+    "Solo chi resisteva restava in piedi.",
+    "Il corpo e la testa dovevano essere entrambi d'accordo.",
+    "Niente alibi. Solo il parquet.",
+  ],
 };
 
 export function pickFromPool(pool: string[], seed: number) {
