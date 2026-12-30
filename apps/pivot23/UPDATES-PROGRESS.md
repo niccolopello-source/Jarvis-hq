@@ -4,6 +4,7 @@
 
 - Rotating Balun Speed banner for desktop right rail (`BalunBanner.tsx` + integration)
   - UTM tracking + impression/click helpers (`banner-tracking.ts`)
+  - IntersectionObserver impression tracking (`banner-impression.ts`)
   - Image placement notes
   - Analytics notes for data collection
 - Base feedback/rating schema (`feedback.ts`) + `RatingStars` component
