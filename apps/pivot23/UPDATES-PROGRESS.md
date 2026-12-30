@@ -19,7 +19,7 @@
 - Expanded narrative pools with real DifficultyId flavor (`narrative-pools.ts`)
 - Example wiring of seed into narrative selection (`wire-story-seed.ts`)
 - Unique narrative summary for career cards with nationality + role flavor (`card-narrative.ts`)
-- Light card reveal helper (`card-reveal.ts`)
+- Light card reveal helper with reduced-motion (`card-reveal.ts` + `reduced-motion.ts`)
 - Enhanced CareerCard with narrative + award glow notes (`CareerCardEnhanced.tsx` + `card-effects.css`)
 - Award effects notes (particles / glow on high-stakes cards)
 - Engine & feel integration notes (extend, don't replace)
@@ -32,6 +32,7 @@
 - Integration docs and critical restore notes
 - New components exported from UI index
 - Running questions log
+- Autonomous work log
 
 ## Critical pending
 - Restore `src/lib/pivot/data.ts` from main (placeholder). See `CRITICAL-DATA-TS.md` and `RESTORE-NOTE.md`.
