@@ -8,14 +8,17 @@
 - Extra nationalities prepared (`nationalities-extra.ts` + `merge-nationalities.ts`)
 - CSS notes + `JerseyNumber` component for matching the logo "23" font
 - Procedural story uniqueness seed helper (`story-seed.ts`)
+- Base narrative pools (`narrative-pools.ts`)
+- i18n review notes
 - Integration docs and critical restore notes
+- New components exported from UI index
 
 ## Critical pending
 - Restore `src/lib/pivot/data.ts` from main (placeholder). See `CRITICAL-DATA-TS.md` and `RESTORE-NOTE.md`.
 - Wire RatingStars and JerseyNumber into the setup / end screens.
 - Place banner images in `public/ads/`.
-- i18n grammar pass.
+- Full i18n grammar pass.
 
 ## Next
-- Narrative pool expansions using the seed helper.
+- Expand narrative pools and wire seed helper.
 - More UI wiring.
