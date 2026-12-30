@@ -10,8 +10,9 @@
 - Extra nationalities prepared (`nationalities-extra.ts` + `merge-nationalities.ts`)
 - CSS notes + `JerseyNumber` component for matching the logo "23" font
 - Procedural story uniqueness seed helper (`story-seed.ts`)
-- Base narrative pools (`narrative-pools.ts`)
+- Expanded narrative pools (`narrative-pools.ts`)
 - i18n review notes
+- Palette refinement notes (Torino red anchor)
 - Integration docs and critical restore notes
 - New components exported from UI index
 
@@ -22,5 +23,5 @@
 - Full i18n grammar pass.
 
 ## Next
-- Expand narrative pools and wire seed helper.
+- Wire seed helper into story selection.
 - More UI wiring.
