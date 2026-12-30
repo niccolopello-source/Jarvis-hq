@@ -25,6 +25,7 @@
 - Light card reveal helper with reduced-motion (`card-reveal.ts` + `reduced-motion.ts`)
 - Enhanced CareerCard with narrative + award glow notes (`CareerCardEnhanced.tsx` + `card-effects.css`)
 - Award effects notes (particles / glow on high-stakes cards)
+- Lightweight award particle stub (ready for future expansion)
 - Engine & feel integration notes (extend, don't replace)
 - Performance notes (keep effects light)
 - Practical wiring examples (`wiring-examples.ts`)
