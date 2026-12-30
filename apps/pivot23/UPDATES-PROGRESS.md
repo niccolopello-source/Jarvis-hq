@@ -5,6 +5,7 @@
 - Rotating Balun Speed banner for desktop right rail (`BalunBanner.tsx` + integration)
   - UTM tracking + impression/click helpers (`banner-tracking.ts`)
   - Image placement notes
+  - Analytics notes for data collection
 - Base feedback/rating schema (`feedback.ts`) + `RatingStars` component
 - Career-end rating persistence helper (`career-end-rating.ts`)
 - `CareerEndRating` UI component
@@ -16,8 +17,9 @@
 - Example wiring of seed into narrative selection (`wire-story-seed.ts`)
 - Unique narrative summary for career cards with nationality flavor (`card-narrative.ts`)
 - Enhanced CareerCard with narrative + award glow notes (`CareerCardEnhanced.tsx` + `card-effects.css`)
+- Award effects notes (particles / glow on high-stakes cards)
 - Engine & feel integration notes (extend, don't replace)
-- i18n review notes
+- i18n review and expansion notes
 - Palette refinement notes (Torino red anchor)
 - Integration docs and critical restore notes
 - New components exported from UI index
