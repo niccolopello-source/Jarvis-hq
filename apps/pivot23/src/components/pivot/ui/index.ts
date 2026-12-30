@@ -13,3 +13,5 @@ export { Surface } from "./Surface.tsx";
 export { TeamIdentity } from "./TeamIdentity.tsx";
 export { Timeline } from "./Timeline.tsx";
 export type { TimelineItem } from "./Timeline.tsx";
+export { RatingStars } from "./RatingStars";
+export { JerseyNumber } from "./JerseyNumber";
