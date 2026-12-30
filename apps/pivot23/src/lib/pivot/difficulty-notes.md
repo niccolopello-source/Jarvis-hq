@@ -1,12 +1,11 @@
 # Difficulty-aware narrative
 
-Current difficulty ids should be checked in `difficulty.ts`.
+Real `DifficultyId` values from `difficulty.ts`:
+- `esordio` (Facile)
+- `pro` (Normale)
+- `allstar` (Difficile)
+- `leggenda` (Estremo)
 
-The `DIFFICULTY_FLAVOR` pool in `narrative-pools.ts` currently assumes:
-- rookie
-- pro
-- legend
+`DIFFICULTY_FLAVOR` in `narrative-pools.ts` is now aligned to these ids.
 
-Update the keys to match the real `DifficultyId` values once confirmed.
-
-This feeds unique career cards and story lines so higher difficulty produces more realistic, higher-stakes text.
+Higher difficulty should produce more realistic, higher-stakes text in cards and short lines.
