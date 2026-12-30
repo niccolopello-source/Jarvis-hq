@@ -11,14 +11,16 @@
 - `CareerEndRating` UI component
 - Extra nationalities prepared (`nationalities-extra.ts` + `merge-nationalities.ts`)
 - Light nationality flavor lines (`nationality-flavor.ts`)
+- Light role flavor lines (`role-flavor.ts`)
 - CSS notes + `JerseyNumber` component for matching the logo "23" font
 - Procedural story uniqueness seed helper (`story-seed.ts`)
 - Expanded narrative pools with real DifficultyId flavor (`narrative-pools.ts`)
 - Example wiring of seed into narrative selection (`wire-story-seed.ts`)
-- Unique narrative summary for career cards with nationality flavor (`card-narrative.ts`)
+- Unique narrative summary for career cards with nationality + role flavor (`card-narrative.ts`)
 - Enhanced CareerCard with narrative + award glow notes (`CareerCardEnhanced.tsx` + `card-effects.css`)
 - Award effects notes (particles / glow on high-stakes cards)
 - Engine & feel integration notes (extend, don't replace)
+- Performance notes (keep effects light)
 - i18n review and expansion notes
 - Palette refinement notes (Torino red anchor)
 - Integration docs and critical restore notes
