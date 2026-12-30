@@ -7,6 +7,8 @@ Latest additions:
 - Prioritized next steps
 - Reduced-motion aware award glow
 - Updated card reveal helper
+- Clear one-step restore instructions for data.ts
+- Branch ready status
 
-Critical item remains: restore data.ts from main.
+Critical item remains: restore data.ts from main (one-step git checkout).
 All other work is independent and ready for incremental wiring.
