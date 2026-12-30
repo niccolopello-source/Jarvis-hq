@@ -10,6 +10,7 @@ Latest additions:
 - Clear one-step restore instructions for data.ts
 - Branch ready status
 - Impression tracking (IntersectionObserver) for Balun banner
+- CSS integration notes for enhanced cards
 
 Critical item remains: restore data.ts from main (one-step git checkout).
 All other work is independent and ready for incremental wiring.
