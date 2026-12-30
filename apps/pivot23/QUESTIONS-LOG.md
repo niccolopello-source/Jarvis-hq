@@ -11,6 +11,7 @@ This file collects any clarifying questions that arise during autonomous work.
 - Prefer to extend the existing high-quality feel.ts pools with storySeed, or keep the new lightweight pools as a parallel layer?
 - Want nationality flavor lines expanded for all extra nationalities, or keep them light for now?
 - Preferred intensity for award particle / glow effects (subtle always, or only on major awards)?
+- Want role flavor lines expanded, or keep them light?
 
 ## Resolved
 - Difficulty labels: real ids are esordio / pro / allstar / leggenda (aligned).
