@@ -1,14 +1,14 @@
-# Attention — data.ts needs restore
+# data.ts restore required
 
-During an expansion attempt the file `apps/pivot23/src/lib/pivot/data.ts` was overwritten.
+The file `apps/pivot23/src/lib/pivot/data.ts` on this branch is currently a placeholder and must be restored.
 
-**To fix:**
-1. Checkout the file from main:
-   ```bash
-   git checkout main -- apps/pivot23/src/lib/pivot/data.ts
-   ```
-2. Then merge the extra nationalities from `nationalities-extra.ts` into `NATIONALITIES` and `NAT_ADJECTIVE`.
+**Quick fix (recommended):**
+```bash
+git checkout main -- apps/pivot23/src/lib/pivot/data.ts
+git add apps/pivot23/src/lib/pivot/data.ts
+git commit -m "restore data.ts from main"
+```
 
-The Balun banner changes and other docs are safe and ready.
+Then merge the extra nationalities from `nationalities-extra.ts` into `NATIONALITIES` and `NAT_ADJECTIVE`.
 
-Expanded list is prepared in `nationalities-extra.ts`.
+All other changes on the branch (Balun banner, feedback schema, docs) are safe.
