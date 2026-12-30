@@ -1,9 +1,14 @@
-# Attention
+# Attention — data.ts needs restore
 
-During expansion attempt, `src/lib/pivot/data.ts` was temporarily overwritten with a placeholder.
+During an expansion attempt the file `apps/pivot23/src/lib/pivot/data.ts` was overwritten.
 
-**Action required**: restore `data.ts` from main (or previous commit) and then merge `nationalities-extra.ts` into `NATIONALITIES` and `NAT_ADJECTIVE`.
+**To fix:**
+1. Checkout the file from main:
+   ```bash
+   git checkout main -- apps/pivot23/src/lib/pivot/data.ts
+   ```
+2. Then merge the extra nationalities from `nationalities-extra.ts` into `NATIONALITIES` and `NAT_ADJECTIVE`.
 
-The extra nationalities are ready in `nationalities-extra.ts`.
+The Balun banner changes and other docs are safe and ready.
 
-Other changes (Balun banner) are safe.
+Expanded list is prepared in `nationalities-extra.ts`.
