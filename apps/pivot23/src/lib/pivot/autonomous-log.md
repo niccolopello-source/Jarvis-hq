@@ -11,6 +11,8 @@ Latest additions:
 - Branch ready status
 - Impression tracking (IntersectionObserver) for Balun banner
 - CSS integration notes for enhanced cards
+- Expo / partner data collection notes
+- Practical wiring checklist
 
 Critical item remains: restore data.ts from main (one-step git checkout).
 All other work is independent and ready for incremental wiring.
