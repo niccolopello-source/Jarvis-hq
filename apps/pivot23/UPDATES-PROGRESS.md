@@ -11,10 +11,12 @@
 - CSS notes + `JerseyNumber` component for matching the logo "23" font
 - Procedural story uniqueness seed helper (`story-seed.ts`)
 - Expanded narrative pools (`narrative-pools.ts`)
+- Example wiring of seed into narrative selection (`wire-story-seed.ts`)
 - i18n review notes
 - Palette refinement notes (Torino red anchor)
 - Integration docs and critical restore notes
 - New components exported from UI index
+- Running questions log
 
 ## Critical pending
 - Restore `src/lib/pivot/data.ts` from main (placeholder). See `CRITICAL-DATA-TS.md` and `RESTORE-NOTE.md`.
@@ -23,5 +25,5 @@
 - Full i18n grammar pass.
 
 ## Next
-- Wire seed helper into story selection.
-- More UI wiring.
+- More narrative expansions.
+- UI wiring.
