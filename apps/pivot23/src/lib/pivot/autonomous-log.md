@@ -16,6 +16,7 @@ Latest additions:
 - Lightweight award particle stub (ready for future expansion)
 - Final status document
 - PR summary
+- Exact wiring commands (after data.ts restore)
 
 Critical item remains: restore data.ts from main (one-step git checkout).
 All other work is independent and ready for incremental wiring.
