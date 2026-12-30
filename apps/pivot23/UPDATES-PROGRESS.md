@@ -13,6 +13,8 @@
 - Procedural story uniqueness seed helper (`story-seed.ts`)
 - Expanded narrative pools with difficulty flavor (`narrative-pools.ts`)
 - Example wiring of seed into narrative selection (`wire-story-seed.ts`)
+- Unique narrative summary for career cards (`card-narrative.ts`)
+- Enhanced CareerCard with narrative + award glow notes (`CareerCardEnhanced.tsx` + `card-effects.css`)
 - i18n review notes
 - Palette refinement notes (Torino red anchor)
 - Integration docs and critical restore notes
@@ -21,10 +23,11 @@
 
 ## Critical pending
 - Restore `src/lib/pivot/data.ts` from main (placeholder). See `CRITICAL-DATA-TS.md` and `RESTORE-NOTE.md`.
-- Wire RatingStars / CareerEndRating and JerseyNumber into the setup / end screens.
+- Wire RatingStars / CareerEndRating, JerseyNumber and CareerCardEnhanced into the screens.
 - Place banner images in `public/ads/`.
 - Full i18n grammar pass.
+- Confirm real DifficultyId values for flavor pools.
 
 ## Next
-- More narrative expansions.
+- More narrative expansions and engine integration points.
 - UI wiring.
