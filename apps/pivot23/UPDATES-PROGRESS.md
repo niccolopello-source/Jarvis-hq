@@ -7,6 +7,7 @@
   - IntersectionObserver impression tracking (`banner-impression.ts`)
   - Image placement notes
   - Analytics notes for data collection
+  - Expo / partner data collection notes
 - Base feedback/rating schema (`feedback.ts`) + `RatingStars` component
 - Career-end rating persistence helper (`career-end-rating.ts`)
 - `CareerEndRating` UI component
@@ -16,6 +17,7 @@
 - Light role flavor lines (`role-flavor.ts`)
 - CSS notes + `JerseyNumber` component for matching the logo "23" font
 - Setup font alignment notes
+- CSS integration notes for enhanced cards
 - Procedural story uniqueness seed helper (`story-seed.ts`)
 - Expanded narrative pools with real DifficultyId flavor (`narrative-pools.ts`)
 - Example wiring of seed into narrative selection (`wire-story-seed.ts`)
