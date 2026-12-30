@@ -24,6 +24,8 @@
 - Award effects notes (particles / glow on high-stakes cards)
 - Engine & feel integration notes (extend, don't replace)
 - Performance notes (keep effects light)
+- Practical wiring examples (`wiring-examples.ts`)
+- Prioritized next steps
 - i18n review and expansion notes
 - Palette refinement notes (Torino red anchor)
 - Analysis summary and resolution status
