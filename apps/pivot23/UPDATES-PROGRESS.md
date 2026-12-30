@@ -28,6 +28,7 @@
 - Engine & feel integration notes (extend, don't replace)
 - Performance notes (keep effects light)
 - Practical wiring examples (`wiring-examples.ts`)
+- Practical wiring checklist
 - Prioritized next steps
 - i18n review and expansion notes
 - Palette refinement notes (Torino red anchor)
