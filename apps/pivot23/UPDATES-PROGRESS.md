@@ -29,13 +29,14 @@
 - i18n review and expansion notes
 - Palette refinement notes (Torino red anchor)
 - Analysis summary and resolution status
-- Integration docs and critical restore notes
+- Integration docs and critical restore notes (one-step git checkout)
+- Branch ready status
 - New components exported from UI index
 - Running questions log
 - Autonomous work log
 
 ## Critical pending
-- Restore `src/lib/pivot/data.ts` from main (placeholder). See `CRITICAL-DATA-TS.md` and `RESTORE-NOTE.md`.
+- Restore `src/lib/pivot/data.ts` from main (placeholder). One-step: `git checkout main -- apps/pivot23/src/lib/pivot/data.ts`
 - Wire RatingStars / CareerEndRating, JerseyNumber and CareerCardEnhanced into the screens.
 - Place banner images in `public/ads/`.
 - Full i18n grammar pass.
