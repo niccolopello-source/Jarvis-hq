@@ -9,6 +9,7 @@ export const INTRO_FLAVOR = [
   "La prima volta che ha toccato il parquet da professionista ha sentito il peso.",
   "Qualcuno gli ha detto che non ce l'avrebbe fatta. Ha annuito e ha continuato.",
   "Il draft è passato. Adesso contava solo quello che faceva in campo.",
+  "Aveva firmato. Il resto era ancora da scrivere.",
 ];
 
 export const CLUTCH_LINES = [
@@ -17,6 +18,7 @@ export const CLUTCH_LINES = [
   "Il tiro è partito quando non restava più tempo per pensare.",
   "Ha guardato il tabellone e ha deciso.",
   "Nessuno lo chiamava. Lui si è chiamato da solo.",
+  "Il possesso più importante della stagione è finito nelle sue mani.",
 ];
 
 export const SETBACK_LINES = [
@@ -25,6 +27,7 @@ export const SETBACK_LINES = [
   "Il coach non lo ha chiamato. Lui ha continuato a prepararsi.",
   "Le critiche sono arrivate. Le ha usate come carburante.",
   "Una stagione difficile. L'estate successiva è stata diversa.",
+  "Il mercato non lo ha chiamato. Ha aspettato il momento giusto.",
 ];
 
 export const AWARD_LINES = [
@@ -32,13 +35,21 @@ export const AWARD_LINES = [
   "Ha alzato il trofeo e ha pensato a tutti quelli che lo avevano detto impossibile.",
   "Non era il più spettacolare. Era il più presente.",
   "Il riconoscimento è arrivato dopo anni di lavoro silenzioso.",
+  "Quando hanno chiamato il suo nome, per un secondo non ci ha creduto.",
 ];
 
 export const RETIREMENT_LINES = [
   "Ha appeso le scarpe quando ha sentito che era il momento.",
   "La carriera è finita. La storia no.",
   "Ha lasciato il parquet con la testa alta.",
+  "L'ultima partita è stata silenziosa. Poi è arrivato l'applauso.",
 ];
+
+export const DIFFICULTY_FLAVOR: Record<string, string[]> = {
+  rookie: ["Tutto sembrava più grande del previsto.", "Ogni possesso era una lezione."],
+  pro: ["Il ritmo era quello che conosceva. Doveva solo reggerlo.", "Niente regali."],
+  legend: ["Ogni errore costava caro.", "Il parquet non perdonava."],
+};
 
 export function pickFromPool(pool: string[], seed: number) {
   if (!pool.length) return "";
