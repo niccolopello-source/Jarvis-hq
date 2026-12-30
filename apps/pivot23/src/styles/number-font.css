@@ -1,0 +1,17 @@
+/*
+ * Jersey number selector font alignment.
+ * Apply the same font-family, weight and letter-spacing used by the "23" in the main logo.
+ *
+ * Usage (in setup UI):
+ * .jersey-number, .number-selector {
+ *   font-family: var(--logo-font, inherit);
+ *   font-weight: 700;
+ *   letter-spacing: -0.02em;
+ * }
+ *
+ * Inspect the logo element in the browser to copy the exact computed style.
+ */
+.jersey-number-display {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
