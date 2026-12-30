@@ -15,3 +15,4 @@ export { Timeline } from "./Timeline.tsx";
 export type { TimelineItem } from "./Timeline.tsx";
 export { RatingStars } from "./RatingStars";
 export { JerseyNumber } from "./JerseyNumber";
+export { CareerEndRating } from "./CareerEndRating";
